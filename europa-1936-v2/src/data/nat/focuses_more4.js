@@ -2,6 +2,7 @@
 // malá armáda, průmyslová modernizace, kultura, vnitřní politika a regionální větev podle světadílu. Prefix id `<tag>_p4_`.
 // Cíle hlavně urychlují výzkum, dávají zkušenosti a zásoby; továrnu dává jen „Vlastní zbrojovka“ a „Ocelárna“ (pravidlo cílů).
 import { COUNTRIES } from '../countries.js';
+import { regionOf } from './regions.js';
 
 const stab = (v) => ({ t: 'stab', v });
 const ws = (v) => ({ t: 'ws', v });
@@ -19,27 +20,25 @@ function pair(a, b) {
   return [[...a.slice(0, 5), { ...(a[5] || {}), excl: [b[0]] }], [...b.slice(0, 5), { ...(b[5] || {}), excl: [a[0]] }]];
 }
 
-const AMERICAS = new Set(['CAN', 'MEX', 'GUA', 'HON', 'ELS', 'NIC', 'COS', 'PAN', 'CUB', 'HAI', 'DOM', 'COL', 'VEN', 'ECU', 'PRU', 'BOL', 'CHL', 'ARG', 'URG', 'PAR', 'BRA']);
-const ASIA = new Set(['MAN', 'CHI', 'PRC', 'SIK', 'TIB', 'MON', 'TAN', 'SIA', 'AFG', 'RAJ', 'NEP', 'PHI', 'AST', 'NZL']);
-const MIDEAST_AFRICA = new Set(['TUR', 'EGY', 'IRQ', 'PER', 'SAU', 'OMA', 'YEM', 'ETH', 'LBR', 'SAF']);
 
 /** Regionální větev (pět cílů) podle světadílu země. */
 function regional(tag, q) {
-  if (AMERICAS.has(tag)) return [
+  const r = regionOf(tag);
+  if (r === 'americas') return [
     [q('reg1'), 'Panamerická konference', 35, [], [pp(25), stab(0.02)], { info: 'Státy obou Amerik jednají o společné bezpečnosti.' }],
     [q('reg2'), 'Exportní plodiny', 35, [q('reg1')], [boost('tez1')], { mod: { extract: 0.03 } }],
     [q('reg3'), 'Silnice přes kontinent', 49, [q('reg2')], [infra(), infra()]],
     [q('reg4'), 'Hájení pobřeží', 35, [q('reg1')], [boost('dd2'), xp('sea', 15)]],
     [q('reg5'), 'Americké investice', 49, [q('reg3')], [civ(), stab(-0.02)]],
   ];
-  if (ASIA.has(tag)) return [
+  if (r === 'asia') return [
     [q('reg1'), 'Asijská spolupráce', 35, [], [pp(25)], { info: 'Sousedé hledají společnou cestu mezi mocnostmi.' }],
     [q('reg2'), 'Rýžová pole a zavlažování', 35, [q('reg1')], [stab(0.03), man(0.002)]],
     [q('reg3'), 'Horské průsmyky', 35, [q('reg1')], [boost('inf_hory'), infra()]],
     [q('reg4'), 'Džungle a bažiny', 35, [q('reg3')], [boost('sup_zen'), xp('land', 15)]],
     [q('reg5'), 'Námořní cesty Asie', 49, [q('reg2')], [boost('tr2', 0.2), boost('dd2')]],
   ];
-  if (MIDEAST_AFRICA.has(tag)) return [
+  if (r === 'mideast') return [
     [q('reg1'), 'Ropné koncese', 35, [], [boost('ind_rafin'), pp(20)], { info: 'Zahraniční společnosti hledají ropu – za jakou cenu?' }],
     [q('reg2'), 'Pouštní posádky', 35, [q('reg1')], [boost('sup_dop'), xp('land', 15)]],
     [q('reg3'), 'Kmenové rady', 35, [q('reg1')], [stab(0.04), man(0.002)]],

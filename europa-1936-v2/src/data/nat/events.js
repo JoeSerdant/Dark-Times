@@ -2,6 +2,7 @@
 //  cond  tags, from/until (den hry), flag, noFlag, focus, war, stabBelow/Above, wsBelow/Above, law { obor: id }   mtth  střední doba do spuštění (dny)   cool  odstup opakování (dny), jinak jednorázová
 //  opts  [{ n, fx, ai }]  ai = váha volby pro země bez hráče
 import { HIST_EVENTS } from './events_hist.js';
+import { REGION_EVENTS } from './regions.js';
 import { FOCUS_TREES } from './focuses.js';
 import { IDEOLOGIES } from '../countries.js';
 const E = (id, n, text, cond, opts, extra = {}) => ({ id, n, text, cond, opts, mtth: 1, cool: 0, ...extra });
@@ -97,5 +98,5 @@ for (const tag in FOCUS_TREES) for (const f of FOCUS_TREES[tag]) {
   ], { art: 'crowd' }));
 }
 
-export const EVENTS = [...BASE_EVENTS, ...HIST_EVENTS, ...ALT_EVENTS];
+export const EVENTS = [...BASE_EVENTS, ...HIST_EVENTS, ...ALT_EVENTS, ...REGION_EVENTS];
 export const EVENT_BY_ID = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
