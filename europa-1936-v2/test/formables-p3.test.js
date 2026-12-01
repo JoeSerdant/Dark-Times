@@ -26,9 +26,19 @@ describe('P3: formovatelné národy', () => {
 describe('P3: další cíle', () => {
   it('nové cíle mají existující předpoklady a technologie', () => {
     for (const tree of Object.values(FOCUS_TREES)) for (const f of tree) {
-      if (!/_p[23]/.test(f.id)) continue;
+      if (!/_p[234]/.test(f.id)) continue;
       for (const r of [...f.req, ...f.any]) expect(FOCUS_BY_ID[r], `${f.id} → ${r}`).toBeTruthy();
       for (const e of f.fx) if (e.t === 'boost') expect(TECHS[e.id], `${f.id}: ${e.id}`).toBeTruthy();
+    }
+  });
+});
+
+describe('P4: velké stromy nevelmocí', () => {
+  it('každá nevelmoc má přes 40 cílů P4, velmoci žádné', () => {
+    for (const [tag, tree] of Object.entries(FOCUS_TREES)) {
+      const n = tree.filter((f) => f.id.includes('_p4_')).length;
+      if (['GER', 'SOV', 'ENG', 'FRA', 'ITA', 'USA', 'JAP'].includes(tag)) expect(n, tag).toBe(0);
+      else expect(n, tag).toBeGreaterThanOrEqual(40);
     }
   });
 });
