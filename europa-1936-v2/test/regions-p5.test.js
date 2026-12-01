@@ -52,3 +52,13 @@ describe('P6: duchové nevelmocí', () => {
     expect(t.nat.own[YUG].sp.yug_narody).toBeUndefined();
   });
 });
+
+describe('P7: vůdci všech zemí', () => {
+  it('každá země má vlastnost vůdce se známými klíči', async () => {
+    const { LEADER_TRAITS } = await import('../src/data/politics/people.js');
+    for (const t of Object.keys(COUNTRIES)) {
+      expect(LEADER_TRAITS[t], t).toBeTruthy();
+      for (const k in LEADER_TRAITS[t].mod) expect(['stab', 'ws', 'cons', 'build', 'prod', 'extract', 'imp', 'man', 'research']).toContain(k);
+    }
+  });
+});

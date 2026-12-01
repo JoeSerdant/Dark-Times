@@ -2,13 +2,17 @@
 
 Hra ve stylu Hearts of Iron IV (React + Canvas), vlastní kód, mapa, texty a grafika. Jen pro počítač. Uživatel píše česky.
 
-## Jak pracovat
-- **Velké kroky**: zadání dělej v jedné dávce bez zastavování; jeden PR na dávku, pak merge (merge_method `merge`, přes `gh api`).
-  Po merge: `git fetch origin main && git checkout -B claude/lucid-fermi-tdboqq origin/main && git push --force-with-lease -u origin claude/lucid-fermi-tdboqq`.
-- Kontrola před PR: `npx vitest run`; smoke `URL=http://localhost:5179/ node tools/smoke.mjs 1920 1080` a `1366 768` (po změně rozložení i `1280 720`, `2560 1440`; dev server `npx vite --port 5179 --strictPort`; po smoke vrať `tools/preview`).
-- Změna enginu, AI, hospodářství nebo cílů = simulace `SEED=7|42|99 npm run sim -- milestones` (+ `SEED=7 HIST=0`), výsledky v `sim/out/`. Musí sedět: Polsko 9/1939, Francie 22. 6. 1940, Indočína 2. 10. 1940, Barbarossa 22. 6. 1941, Itálie 27. 8. 1943, Německo 8. 5. 1945, Japonsko 15. 8. 1945.
-- Při změně verze uprav `src/version.js`; změna tvaru stavu = `GAME_VERSION` v `engine/game.js` + `validateState`.
-- Hlášení uživateli krátce česky, jeden doporučený další krok. Nejasné designové rozhodnutí = zeptat se.
+## Jak pracovat (rychle a úsporně)
+- **Velké dávky**: jedno zadání = jedna dávka = jeden PR; nezastavuj se, neptej se na drobnosti, rozumné výchozí volby rozhodni sám. Spoj víc souvisejících věcí do jednoho PR.
+- **Šetři kontext**: nečti celé velké soubory (`grep -n`, `sed -n 'a,bp'`); výstupy příkazů vždy zkracuj (`| tail -3`, `| grep -E "FAIL|Tests "`); nevypisuj zbytečně kód zpět; nečti soubor znovu po úpravě. Mechanické úpravy dělej skriptem (python/sed) v jednom příkazu.
+- **Kontroly podle druhu změny** (spouštěj souběžně na pozadí, nečekej po kouscích):
+  - jen data/obsah (cíle, události, rozhodnutí, duchové, texty): cílené testy + celá sada `npx vitest run 2>&1 | grep -E "FAIL|Tests "` jednou na konci; simulace jen `SEED=7` (jedna).
+  - engine, AI, hospodářství, boj: celá sada + simulace `SEED=7|42|99 npm run sim -- milestones` a `SEED=7 HIST=0` (souběžně, ~15 min; výsledky `sim/out/`, ten je v `.gitignore`). Musí sedět: Polsko 9/1939, Francie 22. 6. 1940, Indočína 2. 10. 1940, Barbarossa 22. 6. 1941, Itálie 27. 8. 1943, Německo 8. 5. 1945, Japonsko 15. 8. 1945.
+  - UI: smoke `URL=http://localhost:5179/ node tools/smoke.mjs 1920 1080` a `1366 768` (dev server `npx vite --port 5179 --strictPort`; pak `git checkout -q tools/preview`); u čistě datových změn smoke vynech.
+  - Dlouhé AI testy při souběžných simulacích občas vyprší (timeout) – spusť je znovu samostatně, nejsou to chyby.
+- **PR a merge** jedním příkazem přes `gh api` (GraphQL/`gh pr` nefunguje): `gh api repos/JoeSerdant/europa-1936/pulls -f title=… -f head=claude/lucid-fermi-tdboqq -f base=main -F body=@soubor --jq .number`, pak `gh api -X PUT …/pulls/N/merge -f merge_method=merge`. Po merge: `git fetch -q origin main && git checkout -q -B claude/lucid-fermi-tdboqq origin/main && git push -q --force-with-lease -u origin claude/lucid-fermi-tdboqq`.
+- Při každé dávce: `src/version.js` (+0.001), krátká poznámka do `SPEC.md`, test v `test/`. Změna tvaru stavu = `GAME_VERSION` v `engine/game.js` + `validateState`.
+- **Hlášení uživateli**: krátce česky (co přibylo, že kontroly prošly, jeden doporučený další krok). Bez dlouhých výčtů.
 
 ## Pevná pravidla
 1. `src/engine/` je čistá logika: bez Reactu/DOM, bez `Math.random`/`Date.now`; náhoda jen `rng.js` nebo hash `rand01`, čas jen `state.tick` (1 tick = 1 h).
