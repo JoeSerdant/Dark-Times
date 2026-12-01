@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   createGame, getWorld, advance, validateState, GAME_VERSION, packGame, unpackGame, polModsOf, politicsOf, applyFx, decisionBlock, takeDecision, changeGov, declareWar, capitulate,
-  SPIRITS, SPIRIT_IDS, SPIRIT_START, addSpirit, removeSpirit, spiritsOf, spiritMods, expireSpirits, NO_POL, POL, DIP, fxText,
+  SPIRITS, SPIRIT_IDS, startSpirits, SPIRIT_START, addSpirit, removeSpirit, spiritsOf, spiritMods, expireSpirits, NO_POL, POL, DIP, fxText,
 } from '../src/engine/index.js';
 
 const W = getWorld();
@@ -33,7 +33,8 @@ describe('stav a bonusy', () => {
   it('země začínají se svými duchy (trvalými) a země bez dat s prázdným seznamem', () => {
     const s = base();
     expect(s.nat.own[GER].sp).toEqual({ zbrojni_horecka: 0, revize_smluv: 0, ukolova_taktika: 0 });
-    expect(s.nat.own[LUX].sp).toEqual({});
+    expect(s.nat.own[LUX].sp).toEqual({ lux_ocel: 0 });   // P6: každá nevelmoc má vlastního ducha
+    expect(startSpirits('XXX')).toEqual({});
     expect(spiritsOf(s, GER).map((x) => x.id)).toEqual(['zbrojni_horecka', 'revize_smluv', 'ukolova_taktika']);
     expect(spiritsOf(s, GER)[0].days).toBe(0);
   });
