@@ -1,6 +1,7 @@
 // P5: regiony menších zemí – regionální události, regionální rozhodnutí a vlastní národní rozhodnutí každé nevelmoci.
 // Vlastní texty a čísla. Velmoci (tier 1) sem nepatří – mají vlastní obsah v events.js a decisions.js.
 import { COUNTRIES } from '../countries.js';
+import { MINOR_SPIRITS, MINOR_START } from './spirits_minor.js';
 
 export const REGION_NAMES = { americas: 'Amerika', asia: 'Asie a Pacifik', mideast: 'Blízký východ a Afrika', europe: 'Evropa' };
 const AMERICAS = ['CAN', 'MEX', 'GUA', 'HON', 'ELS', 'NIC', 'COS', 'PAN', 'CUB', 'HAI', 'DOM', 'COL', 'VEN', 'ECU', 'PRU', 'BOL', 'CHL', 'ARG', 'URG', 'PAR', 'BRA'];
@@ -163,3 +164,9 @@ export const REGION_DECISIONS = [
   ...DEC_MINOR.map((d) => mkDec(d, MINORS, d[0] === 'mn_dec_guarantee' ? 'dip' : 'mil')),
   ...Object.entries(NAT).filter(([t]) => COUNTRIES[t]).map(([t, [n, info, kind]]) => ({ id: `${t.toLowerCase()}_nat_p5`, cat: 'nat', n, info, cost: 50, cd: 99999, when: { tag: [t] }, fx: KIND[kind], ai: true })),
 ];
+// P6: nevelmoc se může jednou za hru zbavit špatného počátečního ducha (od roku 1937, za vysokou cenu)
+for (const [t, id] of Object.entries(MINOR_START)) {
+  const S = MINOR_SPIRITS[id];
+  if (S.tone !== 'bad' || !COUNTRIES[t]) continue;
+  REGION_DECISIONS.push({ id: `${t.toLowerCase()}_unspirit_p6`, cat: 'pol', n: `Překonat: ${S.n}`, info: 'Dlouhá a nákladná snaha zbavit zemi starého břemene.', cost: 90, cd: 99999, when: { tag: [t], year: 1937, stab: [0.4, 1] }, fx: [{ t: 'unspirit', id }, stab(0.02)], ai: true });
+}

@@ -37,3 +37,18 @@ describe('P5: regiony nevelmocí', () => {
     expect(decisionBlock(t, FIN, 'fin_nat_p5')).toBeTruthy();
   });
 });
+
+describe('P6: duchové nevelmocí', () => {
+  it('každá nevelmoc začíná s vlastním duchem; špatného se lze zbavit rozhodnutím', async () => {
+    const { startSpirits, SPIRITS } = await import('../src/engine/index.js');
+    const { MINOR_START } = await import('../src/data/nat/spirits_minor.js');
+    for (const t of MINORS) if (W.ownerIdx[t]) expect(startSpirits(t)[MINOR_START[t]], t).toBe(0);
+    for (const t of MINORS) if (W.ownerIdx[t] && SPIRITS[MINOR_START[t]].tone === 'bad') expect(REGION_DECISIONS.some((d) => d.id === `${t.toLowerCase()}_unspirit_p6`), t).toBe(true);
+    let s = createGame({ player: 'YUG' });
+    const YUG = W.ownerIdx.YUG;
+    s = { ...s, tick: 24 * 400, pol: { ...s.pol, own: s.pol.own.map((x, i) => (i === YUG ? { ...x, pp: 300, stab: 0.6 } : x)) } };
+    expect(s.nat.own[YUG].sp.yug_narody).toBe(0);
+    const t = takeDecision(s, YUG, 'yug_unspirit_p6');
+    expect(t.nat.own[YUG].sp.yug_narody).toBeUndefined();
+  });
+});

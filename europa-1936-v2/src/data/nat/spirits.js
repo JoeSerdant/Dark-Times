@@ -2,6 +2,8 @@
 // stab, ws, cons, build, prod, extract, imp, man, research). Vlastní názvy, texty a čísla.
 //  tone  'good' | 'bad' | 'mixed' – barva na kartě státu
 //  army  vojenské bonusy ducha (M88; klíče z `MOD_KEYS` v engine/army/leaders.js: atk, def, speed, orgRegen, planGain, …) – čte je `modsOf` divizí
+import { MINOR_SPIRITS, MINOR_START } from './spirits_minor.js';
+
 export const SPIRITS = {
   zbrojni_horecka: { n: 'Zbrojní horečka', info: 'Stát lije peníze do zbrojovek na úkor spotřeby.', tone: 'mixed', mod: { prod: 0.05, cons: 0.03 } },
   revize_smluv: { n: 'Touha po revizi smluv', info: 'Společnost nepřijala poválečné uspořádání a je ochotná za jeho změnu bojovat.', tone: 'good', mod: { ws: 0.05 } },
@@ -118,6 +120,7 @@ export const SPIRITS = {
   novy_rezim_neu: { n: 'Vláda silné ruky', info: 'Kabinet úředníků a generálů vládne dekrety.', tone: 'mixed', mod: { stab: 0.04, ws: 0.02, research: -0.02 } },
   kontinuita_vlady: { n: 'Kontinuita vlády', info: 'Země zůstala u osvědčeného kurzu a nic ji nerozptyluje.', tone: 'good', mod: { stab: 0.03, build: 0.02 } },
 };
+Object.assign(SPIRITS, MINOR_SPIRITS);   // P6: duchové nevelmocí
 export const SPIRIT_IDS = Object.keys(SPIRITS);
 
 /** Počáteční duchové zemí (trvalí, dokud je účinek `unspirit` neodstraní). */
@@ -136,3 +139,4 @@ export const SPIRIT_START = {
   HOL: ['tradice_neutrality'], BEL: ['tradice_neutrality'], IRE: ['tradice_neutrality'], POR: ['tradice_neutrality'],
   ROM: ['ropne_bohatstvi'], PER: ['ropne_bohatstvi'], IRQ: ['ropne_bohatstvi'], SAU: ['ropne_bohatstvi'],
 };
+for (const [tag, id] of Object.entries(MINOR_START)) SPIRIT_START[tag] = [...(SPIRIT_START[tag] || []), id];   // P6
