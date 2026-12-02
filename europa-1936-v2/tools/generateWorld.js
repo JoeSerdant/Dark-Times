@@ -1,4 +1,4 @@
-// Generátor světa „Evropa 1936“ → src/data/world.json
+// Generátor světa hry Dark Times → src/data/world.json
 // Spuštění: npm run world   (nejdřív jednou npm run world:fetch)
 // Krok po kroku (každý krok je samostatný modul v tools/world/):
 //   1) vlastníci   – rastr zemí z Natural Earth + převody na stav z r. 1936 + jezera + průlivy

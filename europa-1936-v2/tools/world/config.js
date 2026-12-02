@@ -1,4 +1,4 @@
-// Nastavení generátoru světa „Evropa 1936“ (2. generace).
+// Nastavení generátoru světa hry Dark Times.
 //
 // Svět vzniká z veřejných geodat Natural Earth (dnešní hranice) + našich převodů na stav z r. 1936.
 // Žádná data ani mapa ze hry, která posloužila jako vzor mechanik, se nepoužívá – hranice, jména, čísla jsou naše.
