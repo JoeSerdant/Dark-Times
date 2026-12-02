@@ -1,5 +1,5 @@
 {
-  "name": "europa-1936-v2",
+  "name": "dark-times",
   "private": true,
   "version": "0.3.0",
   "type": "module",
@@ -32,5 +32,5 @@
   "engines": {
     "node": ">=20.19 <25"
   },
-  "description": "Evropa 1936, 2. generace – strategie podle vzoru Hearts of Iron IV (React + Canvas), vlastní kód, mapa i grafika"
+  "description": "Dark Times – velká strategie 1936–1945 podle vzoru Hearts of Iron IV (React + Canvas), vlastní kód, mapa i grafika"
 }
