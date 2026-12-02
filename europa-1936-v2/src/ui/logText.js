@@ -105,5 +105,7 @@ export function logImportant(e, me) {
   if (e.k === 'inv') return e.b === me && !!e.a;
   if (e.k === 'vol') return e.b === me;   // F4: hráč dostal dobrovolníky
   if (e.k === 'elect') return e.o === me;
+  if (e.k === 'emb') return e.b === me;   // P18: embargo proti hráči
+  if (e.k === 'gtrait') return true;   // P17: hráčův velitel se naučil vlastnost (zapisuje se jen hráčova)
   return e.k === 'cap' || e.k === 'cede' || e.k === 'tech' || e.k === 'focus' || e.k === 'sunk' || e.k === 'landing' || e.k === 'lands' || e.k === 'drop' || e.k === 'built' || e.k === 'doctrine' || e.k === 'free';
 }
