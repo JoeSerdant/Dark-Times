@@ -57,7 +57,7 @@ describe('denní počasí (P16)', () => {
         if (x.w === 'sand') expect(['desert', 'semiarid']).toContain(c);
         if (x.t < -1.05) expect(x.mud).toBe(0);   // zamrzlá půda bláto nemá (t je zaokrouhlená)
         for (const k of ['cold', 'mud', 'snow', 'heat']) { expect(x[k]).toBeGreaterThanOrEqual(0); expect(x[k]).toBeLessThanOrEqual(1); }
-        expect(x.atk).toBeLessThanOrEqual(0.4); expect(x.spd).toBeLessThanOrEqual(0.6); expect(x.org).toBeLessThan(1);
+        expect(x.atk).toBeLessThanOrEqual(0.3); expect(x.spd).toBeLessThanOrEqual(0.38); expect(x.org).toBeLessThanOrEqual(0.6);
         expect(x.air).toBeGreaterThan(0); expect(x.air).toBeLessThanOrEqual(1);
       }
     }

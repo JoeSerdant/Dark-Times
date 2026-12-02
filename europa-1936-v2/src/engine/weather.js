@@ -206,9 +206,9 @@ function dayAt(g, d, r) {
   const res = {
     t: Math.round(T * 10) / 10, w: x0.w, i: x0.i, cold, mud, snow, heat, label,
     ground: snow > 0.15 ? 'sníh' : mud > 0.15 ? 'bláto' : T <= -1 ? 'zamrzlá půda' : '',
-    atk: Math.min(CAP.atk, WEATHER.ATK * cold + 0.04 * heat + E.atk + GR.mudAtk * mud + GR.snowAtk * snow),
+    atk: Math.min(CAP.atk, WX.COLD_ATK * cold + 0.04 * heat + E.atk + GR.mudAtk * mud + GR.snowAtk * snow),
     spd: Math.min(CAP.spd, WX.COLD_SPD * cold + 0.1 * heat + E.spd + GR.mudSpd * mud + GR.snowSpd * snow),
-    org: Math.min(CAP.org, WEATHER.ORG * cold + 0.1 * heat + E.org + GR.mudOrg * mud + GR.snowOrg * snow),
+    org: Math.min(CAP.org, WX.COLD_ORG * cold + 0.1 * heat + E.org + GR.mudOrg * mud + GR.snowOrg * snow),
     air: E.air * (1 - 0.25 * cold),
     attr: WEATHER.ATTR * cold + 0.5 * heat + E.attr,
   };
