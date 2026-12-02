@@ -6,6 +6,7 @@ import { getWorld } from '../world.js';
 import { statsOf } from '../army/unit.js';
 import { modsOf } from '../research/core.js';
 import { FUEL } from './constants.js';
+import { tallyOwners } from '../industry/core.js';
 
 export { FUEL } from './constants.js';
 
@@ -53,10 +54,10 @@ export function fuelDay(state, oil, tally) {
   for (let o = 1; o < fuel.length; o++) {
     const f = cur[o];
     if (!f) continue;
-    const gain = (FUEL.PER_OIL * Math.max(0, oil[o] || 0) + FUEL.BASE * (tally[o].civ + tally[o].mil)) * (1 + modsOf(state, o).fuel);   // M82: syntetické palivo (technologie)
+    const gain = (FUEL.PER_OIL * Math.max(0, oil[o] || 0) + FUEL.BASE * (tally[o].civ + tally[o].mil) + FUEL.SYNT * (tally[o].synt || 0)) * (1 + modsOf(state, o).fuel);   // P10: syntetické rafinerie   // M82: syntetické palivo (technologie)
     const avail = f.s + gain, u = use[o];
     const r = u > 1e-9 ? Math.min(1, avail / u) : 1;
-    const s = Math.min(Math.max(FUEL.CAP_MIN, FUEL.CAP_DAYS * gain), Math.max(0, avail - u));
+    const s = Math.min(Math.max(FUEL.CAP_MIN, FUEL.CAP_DAYS * gain) + FUEL.SILO * (tally[o].silo || 0), Math.max(0, avail - u));   // P10: palivové sklady
     fuel[o] = { s, r, g: gain, u };
   }
   return { ...state, ind: { ...state.ind, fuel } };
@@ -65,7 +66,7 @@ export function fuelDay(state, oil, tally) {
 /** Přehled paliva země pro rozhraní: zásoba, kapacita, výroba, spotřeba, poměr a dny do vyčerpání při schodku. */
 export function fuelOf(state, o) {
   const f = state.ind.fuel[o] || { s: 0, r: 1, g: 0, u: 0 };
-  const cap = Math.max(FUEL.CAP_MIN, FUEL.CAP_DAYS * f.g);
+  const cap = Math.max(FUEL.CAP_MIN, FUEL.CAP_DAYS * f.g) + FUEL.SILO * (tallyOwners(state)[o].silo || 0);
   const deficit = f.u - f.g;
   return { stock: f.s, cap, gain: f.g, use: f.u, ratio: f.r, days: deficit > 1e-9 ? f.s / deficit : Infinity, low: f.u > 1e-9 && f.r < FUEL.LOW };
 }

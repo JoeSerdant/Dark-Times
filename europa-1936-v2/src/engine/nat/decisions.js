@@ -6,6 +6,8 @@ import { hasWar, atWar } from '../army/war.js';
 import { applyFx } from './effects.js';
 import { FOCUS_TREES, FOCUS_BY_ID } from '../../data/nat/focuses.js';
 import { dateOfHour } from '../time.js';
+import { missionTargets } from './missions.js';
+import { missionGoalText } from '../../data/nat/missions.js';
 
 /** W6: id cíle v podmínce – '*_px_cmd' = cíl ve stromu vlastní země (vydané a nové země mají výchozí strom s prefixem `def`). */
 export function focusIdFor(tag, id) {
@@ -40,6 +42,7 @@ export function decisionBlock(state, o, id) {
   const p = state.pol.own[o];
   if (c.stab && !inRange(p.stab, c.stab)) return c.stab[0] > 0 ? 'Stabilita je příliš nízká.' : 'Stabilita je příliš vysoká.';
   if (c.ws && !inRange(p.ws, c.ws)) return 'Podpora války nevyhovuje.';
+  if (d.mission && state.nat.own[o].mis && state.nat.own[o].mis[id]) return `Mise probíhá – zbývá ${Math.ceil((state.nat.own[o].mis[id].d - state.tick) / 24)} dní.`;   // P10
   const ready = state.nat.own[o].dec[id] || 0;
   if (ready > state.tick) return `Dostupné za ${Math.ceil((ready - state.tick) / 24)} dní.`;
   if (p.pp < d.cost) return `Chybí politická moc (${Math.ceil(d.cost - p.pp)}).`;
@@ -55,7 +58,7 @@ export function takeDecision(state, o, id) {
   let s = { ...state, pol: { ...state.pol, own: pol } };
   s = applyFx(s, o, d.fx);
   const own = s.nat.own.slice();
-  own[o] = { ...own[o], dec: { ...own[o].dec, [id]: s.tick + d.cd * 24 } };
+  own[o] = { ...own[o], dec: { ...own[o].dec, [id]: s.tick + d.cd * 24 }, ...(d.mission ? { mis: { ...(own[o].mis || {}), [id]: { d: s.tick + d.mission.days * 24, t: missionTargets(state, o, d.mission.goal) } } } : {}) };   // P10: mise
   return { ...s, nat: { ...s.nat, ver: s.nat.ver + 1, own } };
 }
 
@@ -66,6 +69,6 @@ export function decisionsOf(state, o) {
   return DECISIONS.filter((d) => (!d.when.tag || d.when.tag.includes(tag)) && !(d.when.notTag && d.when.notTag.includes(tag))).map((d) => {
     const ready = state.nat.own[o].dec[d.id] || 0;
     const once = d.cd >= 99999 && ready > state.tick;   // jednorázová, už použitá
-    return { ...d, cat: d.cat, catName: DECISION_CATS[d.cat], block: decisionBlock(state, o, d.id), left: Math.max(0, Math.ceil((ready - state.tick) / 24)), used: once, lines: fxLinesOf(d.fx) };
+    return { ...d, cat: d.cat, catName: DECISION_CATS[d.cat], block: decisionBlock(state, o, d.id), left: Math.max(0, Math.ceil((ready - state.tick) / 24)), used: once, lines: d.mission ? [`Cíl do ${d.mission.days} dní: ${missionGoalText(d.mission.goal)}`, ...fxLinesOf(d.mission.ok).map((x) => `Odměna: ${x}`), ...fxLinesOf(d.mission.fail).map((x) => `Při neúspěchu: ${x}`)] : fxLinesOf(d.fx) };
   });
 }

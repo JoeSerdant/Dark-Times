@@ -36,14 +36,14 @@ export function tallyOwners(state) {
   const dmg = ind.dmg || null;   // S8: továrny poškozené bombardováním
   if (hit && hit.ctrl === ctrl && hit.so === so && hit.occ === occSt && hit.law === occLaw && hit.col === occCol && hit.dmg === dmg) return hit.tally;
   const w = getWorld();
-  const tally = Array.from({ length: w.owners.length }, () => ({ civ: 0, mil: 0, dok: 0, res: {}, occ: 0 }));
+  const tally = Array.from({ length: w.owners.length }, () => ({ civ: 0, mil: 0, dok: 0, synt: 0, silo: 0, res: {}, occ: 0 }));
   for (let s = 1; s < w.states.length; s++) {
     const e = ind.st[s], o = so[s];
     if (!e || !o) continue;
     const c = ctrl[w.states[s].cap];
     if (c === o || !c) {
       const d = dmg && dmg[s] ? 1 - dmg[s] : 1, cut = (v) => (d < 1 ? Math.round((v || 0) * d) : v || 0);
-      tally[o].civ += cut(e.civ); tally[o].mil += cut(e.mil); tally[o].dok += cut(e.dok);
+      tally[o].civ += cut(e.civ); tally[o].mil += cut(e.mil); tally[o].dok += cut(e.dok); tally[o].synt += cut(e.synt); tally[o].silo += e.silo || 0;   // P10
       for (const r in e.res) tally[o].res[r] = (tally[o].res[r] || 0) + e.res[r];
     } else {
       tally[o].occ++;

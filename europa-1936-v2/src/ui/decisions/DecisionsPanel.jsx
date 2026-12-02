@@ -6,7 +6,7 @@ import { decisionsOf, DECISION_CATS } from '../../engine/index.js';
 import { playerIdx, useDecision } from '../actions.js';
 import { fmtInt } from '../format.js';
 
-const CAT_ICON = { eco: 'industry', mil: 'army', war: 'swords', tech: 'research', dip: 'dip', pol: 'politics', nat: 'flag' };
+const CAT_ICON = { eco: 'industry', mil: 'army', war: 'swords', tech: 'research', dip: 'dip', pol: 'politics', nat: 'flag', mis: 'target' };   // P10: mise
 
 /** UI7: rozhodnutí jako řádek (jako v HOI4) – ikona, název, stav, cena v PM a tlačítko; podrobnosti ukáže okno při najetí. */
 function Row({ d, onHover }) {

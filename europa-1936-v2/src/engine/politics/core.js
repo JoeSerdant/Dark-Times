@@ -5,6 +5,7 @@ import { getWorld } from '../world.js';
 import { COUNTRIES, IDEOLOGIES } from '../../data/countries.js';
 import { ideologyOf } from './parties.js';
 import { hasWar } from '../army/war.js';
+import { worldTension } from '../overview.js';
 const IDEO_N = Object.fromEntries(Object.entries(IDEOLOGIES).map(([k, v]) => [k, v.name]));
 import { I } from '../industry/constants.js';
 import { POL } from './constants.js';
@@ -108,7 +109,7 @@ export const consOf = (state, o) => Math.min(I.CONS_MAX, Math.max(0, state.ind.c
 
 /** Kontext pro pravidla zákonů (P8): ideologie vlády a zda země válčí. */
 export function lawCtx(state, o) {
-  return { ideo: ideologyOf(state, o), war: hasWar(state.mil, o) };
+  return { ideo: ideologyOf(state, o), war: hasWar(state.mil, o), wt: worldTension(state) };
 }
 
 /** Proč zákon nejde změnit (český text), nebo null. `ctx` z `lawCtx` (bez něj se pravidla ideologie a války nekontrolují). */
@@ -120,6 +121,7 @@ export function lawBlock(own, cat, id, ctx) {
   const r = law.req;
   if (ctx) {
     if (r.war && !ctx.war) return 'Jen za války.';
+    if (r.wt && !ctx.war && ctx.ideo !== 'fascism' && ctx.ideo !== 'communism' && ctx.wt < r.wt - 1e-9) return `Vyžaduje napětí ve světě ${Math.round(r.wt * 100)} % (teď ${Math.round(ctx.wt * 100)} %).`;   // P10
     if (r.ideo && !r.ideo.includes(ctx.ideo) && !(r.ideoWar && ctx.war)) return `Neodpovídá ideologii vlády (${r.ideo.map((i) => IDEO_N[i] || i).join(', ')}).`;
   }
   let ws = r.ws || 0;

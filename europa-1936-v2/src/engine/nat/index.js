@@ -5,6 +5,7 @@ export { NAT } from './constants.js';
 export { focusMods, focusStatus, rand01 } from './core.js';
 export { applyFx } from './effects.js';
 export { takeDecision, decisionsOf, decisionBlock } from './decisions.js';
+export { missionsDay, missionValues } from './missions.js';   // P10
 export { DECISIONS, DECISION_BY_ID, DECISION_CATS } from '../../data/nat/decisions.js';
 export { createNat } from './setup.js';
 export { CONT_FOCUSES, CONT_IDS } from '../../data/nat/continuous.js';

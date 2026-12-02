@@ -16,6 +16,8 @@ export const BUILDINGS = {
   hub: { n: 'Zásobovací uzel', ab: 'ZU', cost: 600, days: 45, slot: false, max: 1, rail: true, info: 'Nový zdroj zásob v hlavní provincii státu (jako železniční uzel): napojený železnicí na hlavní město zásobuje frontu daleko od domova.' },   // F4c
   cfort: { n: 'Pobřežní pevnost', ab: 'PPE', cost: 300, days: 35, slot: false, max: 3, province: true, coast: true, info: 'Opevnění pobřeží: vyloďující se nepřítel ztratí organizaci, na nejvyšší úrovni se vylodit nedokáže.' },   // F4c
   rail: { n: 'Železnice', ab: 'ŽEL', cost: 220, days: 25, slot: false, max: 5, province: true, railNet: true, info: 'Trať v provincii (úroveň 1–5): napojí ji na železniční síť pro zásobování a zrychlí přísun zásob. Staví se jen vedle existující trati.' },   // S6
+  synt: { n: 'Syntetická rafinerie', ab: 'SYN', cost: 500, days: 40, slot: false, max: 3, info: 'Benzín z uhlí: každá úroveň přidá zemi stálou výrobu paliva bez ropy.' },   // P10
+  silo: { n: 'Palivový sklad', ab: 'SKL', cost: 250, days: 25, slot: false, max: 3, info: 'Nádrže a sklady: každá úroveň zvětší zásobu paliva, kterou země udrží.' },   // P10
   inf: { n: 'Infrastruktura', ab: 'INF', cost: 500, days: 30, slot: false, max: 3, info: 'Zlepšuje silnice a železnici státu: rychlejší pochod, lepší zásobování, další stavební slot.' },
 };
 export const BUILDING_IDS = Object.keys(BUILDINGS);

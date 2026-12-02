@@ -4,7 +4,9 @@ export const FUEL = {
   BASE: 0.012,        // základní (syntetická) výroba paliva na továrnu a den – i země bez ropy mají něco
   START: 20,          // počáteční zásoba
   CAP_MIN: 20,        // nejmenší kapacita zásoby
-  CAP_DAYS: 40,       // kapacita = tolik dní denní výroby (nejméně CAP_MIN)
+  CAP_DAYS: 40,
+  SYNT: 0.6,          // P10: palivo za den na úroveň syntetické rafinerie
+  SILO: 40,           // P10: kapacita zásoby na úroveň palivového skladu       // kapacita = tolik dní denní výroby (nejméně CAP_MIN)
   IDLE: 0.2,          // spotřeba stojící divize (podíl spotřeby v pohybu nebo v boji)
   AIR: 0.004,         // spotřeba letounu na misi za den
   SHIP: 0.006,        // spotřeba lodi v pohybu za den

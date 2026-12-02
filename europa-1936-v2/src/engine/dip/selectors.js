@@ -17,7 +17,7 @@ import { pactOf, pactBlock, pactAccepts, breakBlock, improveBlock, pactOffers } 
 
 /** Pakt o neútočení se zemí `t` pro rozhraní: { days (jak dlouho platí), breakBlock } nebo null. */
 const pactView = (state, o, t) => { const p = pactOf(state, o, t); return p ? { days: Math.floor((state.tick - p.t) / 24), breakBlock: breakBlock(state, o, t) } : null; };
-import { warBlock, justReady, peaceBlock, inviteBlock } from './commands.js';
+import { warBlock, justReady, peaceBlock, inviteBlock, justTensionBlock } from './commands.js';
 import { volKind, volCap } from './volunteers.js';
 import { attBlock } from './attache.js';
 import { licOffers } from './licence.js';
@@ -39,15 +39,15 @@ export function diplomacyOf(state, o) {
     if (t === o || isDormant(state, t)) continue;
     const war = atWar(state.mil, o, t);
     const j = state.dip.just.find((x) => x.a === o && x.b === t);
-    const wb = warBlock(state, o, t);
+    const wb = warBlock(state, o, t), jb = wb || justTensionBlock(state, o);   // P10: napětí pro demokracie
     list.push({
       o: t, tag: w.owners[t].tag, name: w.owners[t].name, rel: relOf(state, o, t),
       war, ally: sameFaction(state, o, t), capitulated: hasCapitulated(state, t), exile: exileHost(state, t), faction: factionOf(state, t),   // exile = hostitel exilové vlády (M83)
       just: j ? { ready: j.ready, left: Math.max(0, Math.ceil((j.ready - state.tick) / 24)), done: justReady(state, o, t) } : null,
-      canJustify: !wb && !j && state.dip.just.filter((x) => x.a === o).length < DIP.JUST_MAX && state.pol.own[o].pp >= WARGOALS.tribute.pp,
-      justifyBlock: wb || (j ? 'Už se ospravedlňuje.' : state.dip.just.filter((x) => x.a === o).length >= DIP.JUST_MAX ? 'Příliš mnoho ospravedlnění.' : state.pol.own[o].pp < WARGOALS.tribute.pp ? `Chybí politická moc (${Math.ceil(WARGOALS.tribute.pp - state.pol.own[o].pp)}).` : null),
+      canJustify: !jb && !j && state.dip.just.filter((x) => x.a === o).length < DIP.JUST_MAX && state.pol.own[o].pp >= WARGOALS.tribute.pp,
+      justifyBlock: jb || (j ? 'Už se ospravedlňuje.' : state.dip.just.filter((x) => x.a === o).length >= DIP.JUST_MAX ? 'Příliš mnoho ospravedlnění.' : state.pol.own[o].pp < WARGOALS.tribute.pp ? `Chybí politická moc (${Math.ceil(WARGOALS.tribute.pp - state.pol.own[o].pp)}).` : null),
       canDeclare: !wb && justReady(state, o, t),
-      goals: WARGOAL_IDS.map((g) => ({ id: g, n: WARGOALS[g].n, pp: WARGOALS[g].pp, days: WARGOALS[g].days, info: WARGOALS[g].info, block: wb || (j ? 'Už se ospravedlňuje.' : state.dip.just.filter((x) => x.a === o).length >= DIP.JUST_MAX ? 'Příliš mnoho ospravedlnění.' : state.pol.own[o].pp < WARGOALS[g].pp ? `Chybí politická moc (${Math.ceil(WARGOALS[g].pp - state.pol.own[o].pp)}).` : null) })),
+      goals: WARGOAL_IDS.map((g) => ({ id: g, n: WARGOALS[g].n, pp: WARGOALS[g].pp, days: WARGOALS[g].days, info: WARGOALS[g].info, block: jb || (j ? 'Už se ospravedlňuje.' : state.dip.just.filter((x) => x.a === o).length >= DIP.JUST_MAX ? 'Příliš mnoho ospravedlnění.' : state.pol.own[o].pp < WARGOALS[g].pp ? `Chybí politická moc (${Math.ceil(WARGOALS[g].pp - state.pol.own[o].pp)}).` : null) })),
       garMine: guarantees(state, o, t), garTheirs: guarantees(state, t, o), garBlock: guaranteeBlock(state, o, t),
       pact: pactView(state, o, t), pactBlock: pactBlock(state, o, t), pactOdds: pactAccepts(state, o, t).ok, improveBlock: improveBlock(state, o, t),   // M75
       access: hasAccess(state.dip, o, t), accGiven: hasAccess(state.dip, t, o),   // M67: smíte na jejich území / smějí na vaše
