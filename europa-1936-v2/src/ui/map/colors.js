@@ -29,7 +29,7 @@ export const MODES = [
   { id: 'industry', name: 'Průmysl', hint: 'Továrny ve státech' },
   { id: 'resistance', name: 'Odboj', hint: 'Odboj v okupovaných státech' },
   { id: 'compliance', name: 'Poddajnost', hint: 'Poddajnost okupovaných států' },
-  { id: 'weather', name: 'Počasí', hint: 'Mráz, bláto a vedro podle ročního období' },
+  { id: 'weather', name: 'Počasí', hint: 'Déšť, bouře, sněžení, vánice a písečné bouře, bláto a sníh na zemi' },
   { id: 'airsup', name: 'Vzdušná převaha', hint: 'Kdo ovládá nebe nad strategickými regiony' },   // S8
   { id: 'ideology', name: 'Ideologie', hint: 'Kdo vládne: demokracie, komunismus, fašismus, neutrální vlády' },   // P14
   { id: 'diplo', name: 'Diplomacie', hint: 'Spojenci, nepřátelé a průchod vojsk vzhledem k vaší zemi' },
@@ -71,6 +71,13 @@ const SUPPLY_STOPS = [[0, [128, 52, 38]], [0.12, [186, 84, 52]], [0.4, [227, 177
 export const SUPPLY_CSS = 'linear-gradient(90deg, rgb(128,52,38), rgb(186,84,52), rgb(227,177,63), rgb(168,200,104), rgb(92,172,108))';
 const SUPPLY_FULL = 3;
 /** P14: barvy režimu Diplomacie. */
+// P16: barvy počasí (srážky přes podklad, pod nimi sníh a bláto na zemi, mráz a vedro)
+export const WX_COLORS = { rain: [76, 128, 206], storm: [58, 52, 140], snow: [172, 204, 246], blizzard: [250, 252, 255], sand: [222, 158, 72] };
+const WX_GROUND = { snow: [232, 238, 246], mud: [122, 92, 58], cold: [200, 222, 244], heat: [236, 168, 80] };
+export const WX_LEGEND = [
+  [WX_COLORS.rain, 'Déšť'], [WX_COLORS.storm, 'Bouře'], [WX_COLORS.snow, 'Sněžení'], [WX_COLORS.blizzard, 'Vánice'], [WX_COLORS.sand, 'Písečná bouře'],
+  [WX_GROUND.snow, 'Sníh na zemi'], [WX_GROUND.mud, 'Bláto'], [WX_GROUND.cold, 'Mráz'], [WX_GROUND.heat, 'Vedro'],
+].map(([c, n]) => [`rgb(${c[0]},${c[1]},${c[2]})`, n]);
 export const DIPLO_COLORS = { me: '#d8c25a', ally: '#4f8fd0', access: '#6fb7b0', sub: '#9a7fc8', war: '#c8483a', none: '#5d636b' };
 /** P14: vztah země `o` k hráči `me` pro režim Diplomacie. */
 export function diploRel(game, me, o) {
@@ -160,8 +167,13 @@ export function fillColors(world, game, mode, focus = 0) {
       }
       case 'weather': {
         const wt = weatherAt(game ? game.tick : 0, p);
-        const base = mix(ownerRgb[o], terr[world.terrain[p]], 0.3);
-        c = wt.cold > 0.05 ? mix(base, [226, 238, 250], Math.min(0.92, 0.25 + wt.cold)) : wt.mud ? mix(base, [122, 92, 58], 0.62) : wt.heat > 0.05 ? mix(base, [236, 168, 80], Math.min(0.8, 0.3 + wt.heat)) : mix(base, [110, 170, 110], 0.22);
+        let g = mix(ownerRgb[o], terr[world.terrain[p]], 0.3);
+        if (wt.snow > 0.1) g = mix(g, WX_GROUND.snow, Math.min(0.85, 0.3 + wt.snow * 0.6));
+        else if (wt.mud > 0.1) g = mix(g, WX_GROUND.mud, Math.min(0.75, 0.2 + wt.mud * 0.6));
+        else if (wt.cold > 0.15) g = mix(g, WX_GROUND.cold, Math.min(0.7, 0.2 + wt.cold * 0.5));
+        else if (wt.heat > 0.05) g = mix(g, WX_GROUND.heat, Math.min(0.8, 0.3 + wt.heat));
+        const pc = WX_COLORS[wt.w];   // P16: srážky přes podklad
+        c = pc ? mix(g, pc, wt.w === 'rain' ? 0.45 : 0.62) : g;
         break;
       }
       case 'resistance': case 'compliance': {

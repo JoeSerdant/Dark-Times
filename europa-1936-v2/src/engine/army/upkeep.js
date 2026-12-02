@@ -1,5 +1,6 @@
 // Hodinová údržba divizí: časovače ústupu a výdrže, obnova organizace, ztráty bez zásobování.
 import { weatherAt } from '../weather.js';
+import { WX } from '../../data/world/weather.js';
 import { C } from './constants.js';
 import { TERRAIN_RULES } from '../../data/army/terrain.js';
 import { getWorld } from '../world.js';
@@ -27,7 +28,9 @@ export function upkeepStep(ctx) {
       org = Math.min(cap, org + st.org * C.ORG_REGEN * f);
     }
     if (org > cap) org = Math.max(cap, org - st.org * 0.02);
-    let attr = lack > 0 ? C.SUP_ATTRITION * st.hp * lack * (1 + C.SUP_ATTR_TERRAIN * TERRAIN_RULES[w.terrain[d.p]].attr) * (1 + weatherAt(ctx.tick, d.p).cold) : 0;
+    const wx = weatherAt(ctx.tick, d.p);
+    let attr = lack > 0 ? C.SUP_ATTRITION * st.hp * lack * (1 + C.SUP_ATTR_TERRAIN * TERRAIN_RULES[w.terrain[d.p]].attr) * (1 + wx.attr) : 0;   // P16: mráz, vedro, vánice a písečné bouře
+    if (moving && (wx.w === 'blizzard' || wx.w === 'sand')) attr += WX.ATTR_HP * st.hp;   // P16: pochod ve vánici nebo písečné bouři bere sílu i se zásobami
     if (attr > 0) attr = Math.min(attr, Math.max(0, d.hp - st.hp * C.SUP_ATTR_FLOOR));   // M93: hlad divizi oslabí, ale nezničí (jako v HOI4)
     const needsEdit = org !== d.org || d.rt > 0 || d.hold > 0 || attr > 0;
     if (!needsEdit) continue;

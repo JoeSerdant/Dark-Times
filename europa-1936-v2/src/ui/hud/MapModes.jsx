@@ -1,6 +1,6 @@
 import { useUi } from '../store.js';
 import { Icon } from '../common/Icon.jsx';
-import { MODES, TERRAIN_COLORS, CLIMATE_COLORS, SUPPLY_CSS } from '../map/colors.js';
+import { MODES, TERRAIN_COLORS, CLIMATE_COLORS, SUPPLY_CSS, WX_LEGEND } from '../map/colors.js';
 import { TERRAIN_CS, CLIMATE_CS } from '../../engine/index.js';
 import { setMode } from '../actions.js';
 
@@ -64,7 +64,14 @@ export function Legend() {
       </>
     );
   } else if (mode === 'weather') {
-    body = <p className="legend-note">Bílá = mráz (zpomaluje pochod a obnovu organizace, snižuje útok), hnědá = bláto na jaře a na podzim, oranžová = vedro. Barvy se mění s ročním obdobím.</p>;
+    body = (
+      <>
+        <ul className="swatches two">
+          {WX_LEGEND.map(([c, n]) => <li key={n}><span style={{ background: c }} />{n}</li>)}
+        </ul>
+        <p className="legend-note">Denní počasí strategických regionů: fronty putují od západu. Srážky, bláto a sníh zpomalují pochod a útok, vánice a písečné bouře berou sílu pochodujícím divizím, déšť a bouře tlumí letectvo. Barvy se mění každý den.</p>
+      </>
+    );
   } else if (mode === 'airsup') {
     body = (
       <>

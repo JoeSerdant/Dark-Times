@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useGameSlow } from '../store.js';
 import { Icon } from '../common/Icon.jsx';
 import { Screen } from '../common/Screen.jsx';
-import { airOf, targetsFor, missionBlock, getWorld, PLANES, PLANE_IDS, AIR, afbOf, planesAt, nukeView } from '../../engine/index.js';
+import { airOf, targetsFor, missionBlock, getWorld, PLANES, PLANE_IDS, AIR, afbOf, planesAt, nukeView, weatherOverState } from '../../engine/index.js';
 import { playerIdx, formAirWing, disbandAirWing, reinforceAirWing, setAirMission, selectLabel, nukeState } from '../actions.js';
 import { fmtInt } from '../format.js';
 
@@ -35,6 +35,7 @@ function Wing({ wg, state }) {
       <div className="aw-main">
         <b>{P.n}</b>{wg.a > 0 ? <i className="aw-ace" title="Bonus síly hlídek">{ACE_NAMES[wg.a]}</i> : null}
         <span className="muted">základna {stateName(wg.s)} · dolet {P.range} km</span>
+        {wg.m && wg.to && !P.rocket ? (() => { const x = weatherOverState(state.tick, wg.to); return <span className={`aw-wx ${x.air < 0.7 ? 'bad' : ''}`} title="Počasí nad cílem dnes – déšť, bouře, sněžení a vánice snižují účinnost křídla"><Icon name="weather" size={12} />{x.label} · {Math.round(x.air * 100)} % účinnosti</span>; })() : null}
       </div>
       <div className="aw-n" title="Počet letadel"><b>{fmtInt(wg.n)}</b><i>letadel</i></div>
       <div className="aw-mission">

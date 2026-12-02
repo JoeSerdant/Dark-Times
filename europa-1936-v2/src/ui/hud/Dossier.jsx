@@ -252,7 +252,7 @@ function LandDossier({ p, owner, ctrl }) {
         <div className="st-chips">
           <span title="Terén"><Icon name="terrain" size={15} />{TERRAIN_CS[o.t]}</span>
           <span title="Podnebí"><Icon name="regions" size={15} />{CLIMATE_CS[climate]}</span>
-          <span title="Počasí"><Icon name="weather" size={15} />{weather.label}, {Math.round(weather.t)} °C</span>
+          <span title={wxTitle(weather)}><Icon name="weather" size={15} />{weather.label}, {Math.round(weather.t)} °C{weather.ground ? ` · ${weather.ground}` : ''}</span>
           <span title="Obyvatelé"><Icon name="population" size={15} />{fmtPop(o.p)}</span>
           <span title="Plocha"><Icon name="provinces" size={15} />{fmtArea(o.a)}</span>
           <span title={rail ? `Železnice: úroveň ${rail} z 5` : 'Bez železnice'}><Icon name="road" size={15} />{rail ? <Pips n={rail} max={5} /> : 'bez železnice'}</span>
@@ -356,6 +356,10 @@ function SeaDossier({ l }) {
 }
 
 /** Obsah záložky Oblast: podrobnosti o označené provincii nebo mořské oblasti. */
+/** P16: účinky dnešního počasí v provincii (nápověda u počasí na kartě provincie). */
+const wxTitle = (x) => `Počasí dnes: útok −${Math.round(x.atk * 100)} %, pochod −${Math.round(x.spd * 100)} %, obnova organizace −${Math.round(x.org * 100)} %, letectvo ${Math.round(x.air * 100)} % účinnosti`
+  + (x.mud > 0.15 ? `; bláto ${Math.round(x.mud * 100)} %` : '') + (x.snow > 0.15 ? `; sníh ${Math.round(x.snow * 100)} %` : '');
+
 export function DossierView() {
   const sel = useUi((s) => s.selected);
   const owner = useGame((s) => s.stateOwner);

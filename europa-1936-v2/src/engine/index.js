@@ -9,7 +9,7 @@ export * from './doc/index.js';
 export * from './design/index.js';
 export * from './occ/index.js';
 export * from './spy/index.js';
-export { weatherIn, weatherAt, climateOfProv, WEATHER } from './weather.js';
+export { weatherIn, weatherAt, weatherOverState, climateOfProv, WEATHER } from './weather.js';
 export { applyScenario } from './scenario.js';
 export { SCENARIOS, SCENARIO_IDS } from '../data/scenarios.js';
 export { CMD, ABILITIES, ABILITY_IDS, createCmd, abilityOf, abilityMods, abilityBlock, useAbility, cmdDay, aiCommand } from './cmd/index.js';
