@@ -37,8 +37,8 @@ describe('začátek', () => {
     }
   });
   it('národní hodnoty: Německo odvádí rozšířeně, Británie dobrovolně a s volným obchodem', () => {
-    expect(s.pol.own[GER].laws).toEqual({ eco: 'civ', con: 'ext', trd: 'lim' });
-    expect(s.pol.own[ENG].laws).toEqual({ eco: 'civ', con: 'vol', trd: 'free' });
+    expect(s.pol.own[GER].laws).toEqual({ eco: 'civ', con: 'ext', trd: 'lim', prs: 'state', lab: 'std' });
+    expect(s.pol.own[ENG].laws).toEqual({ eco: 'civ', con: 'vol', trd: 'free', prs: 'state', lab: 'std' });
     expect(s.pol.own[SOV].laws.trd).toBe('closed');
     expect(s.pol.own[GER].ws).toBeGreaterThan(s.pol.own[ENG].ws);
   });
@@ -127,7 +127,7 @@ describe('zákony', () => {
 });
 
 describe('poradci', () => {
-  const BEL_ = idx('BEL');   // obecní poradci (Belgie nemá vlastní osobnosti); osobnosti a vůdce v P1 níže
+  const BEL_ = idx('BEL'), LUX_ = idx('LUX');   // P9: obecní poradci zůstávají ve slotech, kde má země nejvýš jednu osobnost
   const s0 = set(createGame({ player: 'BEL' }), BEL_, { pp: 500 });
   it('najmutí, přepsání a propuštění; špatný slot nebo málo moci nic nezmění', () => {
     const a = hireAdvisor(s0, BEL_, 'sci', 'akademik');
@@ -147,8 +147,8 @@ describe('poradci', () => {
     const a = hireAdvisor(hireAdvisor(s0, BEL_, 'sci', 'akademik'), BEL_, 'ind', 'koncern');
     expect(researchOf(a, 'BEL').speed).toBeCloseTo(researchOf(s0, 'BEL').speed * 1.1, 9);
     expect(polModsOf(a, BEL_).prod).toBeCloseTo(polModsOf(s0, BEL_).prod + 0.05, 9);   // nad bonus národních duchů (M74)
-    const d = hireAdvisor(s0, BEL_, 'pol', 'diplomat');
-    expect(politicsOf(d, 'BEL').target.stab).toBeCloseTo(politicsOf(s0, 'BEL').target.stab + 0.04, 9);
+    const d = hireAdvisor(set(s0, LUX_, { pp: 500 }), LUX_, 'pol', 'diplomat');
+    expect(politicsOf(d, 'LUX').target.stab).toBeCloseTo(politicsOf(s0, 'LUX').target.stab + 0.04, 9);
     const t = startResearch(a, BEL_, 0, 'pusky2');
     expect(researchOf(t, 'BEL').slots[0].eta).toBeLessThan(researchOf(startResearch(s0, BEL_, 0, 'pusky2'), 'BEL').slots[0].eta);
   });

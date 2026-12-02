@@ -7,6 +7,7 @@ import { supplyFlow } from './supply.js';
 import { deriveStats, divisionName } from './stats.js';
 import { C } from './constants.js';
 import { NATIONAL, TPL_KINDS, NAMES, TRAIT_IDS, EQUIP_IDS, EQUIP } from '../../data/army/index.js';
+import { HIST_GENERALS } from '../../data/army/hist_generals.js';
 import { COUNTRIES } from '../../data/countries.js';
 
 export const emptyMil = (nOwners) => ({
@@ -72,6 +73,9 @@ export function makeGeneral(o, rank, tier, cult, rnd, usedNames) {
     if (!usedNames.has(nm)) break;
   }
   usedNames.add(nm);
+  const H = HIST_GENERALS[getWorld().owners[o]?.tag];   // P9: historické jméno (náhoda se spotřebuje stejně jako dřív)
+  const hist = H && (rank === 'M' || tier === 1 ? H[rank] || [] : [...(H.M || []), ...(H.G || [])]).find((x) => !usedNames.has(x));   // nevelmoci bez maršálů: nejznámější jména první
+  if (hist) { nm = hist; usedNames.add(nm); }
   const base = tier === 1 ? 3 : tier === 2 ? 2.4 : 2;
   const sk = () => clamp(Math.round(base + (rnd() * 2 - 1) * 1.2 + (rank === 'M' ? 0.8 : 0)), 1, C.LEADER_MAX_SKILL);
   const tr = [];

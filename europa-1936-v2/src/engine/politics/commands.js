@@ -2,7 +2,7 @@
 // Příkazy nehlídají, komu věc patří vůči hráči – to dělá `ui/actions.js`.
 import { getWorld } from '../world.js';
 import { LAWS, ADVISORS, ADV_SLOT_IDS } from '../../data/politics/index.js';
-import { lawBlock } from './core.js';
+import { lawBlock, lawCtx } from './core.js';
 import { advBlock } from './advisors.js';
 
 const patch = (state, o, own) => {
@@ -16,7 +16,7 @@ const valid = (state, o) => Number.isInteger(o) && o >= 1 && o < getWorld().owne
 export function setLaw(state, o, cat, id) {
   if (!valid(state, o)) return state;
   const own = state.pol.own[o];
-  if (lawBlock(own, cat, id)) return state;
+  if (lawBlock(own, cat, id, lawCtx(state, o))) return state;
   return patch(state, o, { ...own, pp: own.pp - LAWS[cat][id].pp, laws: { ...own.laws, [cat]: id } });
 }
 

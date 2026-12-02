@@ -24,7 +24,7 @@ function Meter({ label, value, target, hint, cls }) {
   );
 }
 
-const LAW_ICON = { eco: 'industry', con: 'recruit', trd: 'trade' };
+const LAW_ICON = { eco: 'industry', con: 'recruit', trd: 'trade', prs: 'scroll', lab: 'build' };   // P8: tisk a práce
 const ADV_ICON = { pol: 'politics', arm: 'army', ind: 'industry', sci: 'research' };
 
 /** Volby slotu jako dlaždice (zákon nebo poradce): název, účinek, cena; aktivní zvýrazněná, zamčená s důvodem v nápovědě. */

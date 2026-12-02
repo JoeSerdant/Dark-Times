@@ -3,7 +3,7 @@ import { getWorld } from '../world.js';
 import { LAWS, LAW_CATS, LAW_CAT_IDS, ADVISORS, ADV_SLOTS, ADV_SLOT_IDS, ADVISOR_IDS } from '../../data/politics/index.js';
 import { tallyOwners } from '../industry/core.js';
 import { POL } from './constants.js';
-import { polModsOf, lawBlock, stabMult, outMult, manMult, consOf } from './core.js';
+import { polModsOf, lawBlock, lawCtx, stabMult, outMult, manMult, consOf } from './core.js';
 import { targetsOf } from './day.js';
 import { advOptions, advBlock } from './advisors.js';
 import { rivalOf, supportBlock, ideologyOf } from './parties.js';
@@ -25,14 +25,14 @@ function partiesView(state, o, own) {
 export function politicsOf(state, o) {
   o = idxOf(o);
   const own = state.pol.own[o];
-  const t = targetsOf(state, o, own, tallyOwners(state)[o].occ);
+  const t = targetsOf(state, o, own, tallyOwners(state)[o].occ), ctx = lawCtx(state, o);
   return {
     o, stab: own.stab, ws: own.ws, pp: own.pp, income: POL.PP_BASE, target: t, mods: polModsOf(state, o),
     parties: partiesView(state, o, own),
     out: outMult(state, o), man: manMult(state, o), cons: consOf(state, o), stabMult: stabMult(own.stab),
     laws: LAW_CAT_IDS.map((cat) => ({
       cat, n: LAW_CATS[cat].n, current: own.laws[cat],
-      options: LAW_CATS[cat].order.map((id) => ({ id, ...LAWS[cat][id], active: own.laws[cat] === id, block: lawBlock(own, cat, id) })),
+      options: LAW_CATS[cat].order.map((id) => ({ id, ...LAWS[cat][id], active: own.laws[cat] === id, block: lawBlock(own, cat, id, ctx) })),
     })),
     advisors: ADV_SLOT_IDS.map((slot) => ({
       slot, n: ADV_SLOTS[slot].n, current: own.adv[slot] ? { id: own.adv[slot], ...ADVISORS[own.adv[slot]] } : null,

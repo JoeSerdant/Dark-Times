@@ -26,7 +26,7 @@ describe('akce politiky', () => {
     expect(A.changeLaw('eco', 'early')).toBe(false);
     pay(500, 0.1);
     expect(A.changeLaw('eco', 'total')).toBe(false);
-    expect(ui().toast.text).toMatch(/podporu války/);
+    expect(ui().toast.text).toMatch(/Jen za války/)   // P8: totální mobilizace jen za války;
   });
   it('poradce: najmutí, nedostatek moci, propuštění', () => {
     expect(A.hireAdv('sci', 'ger_werner_heisenberg')).toBe(false);

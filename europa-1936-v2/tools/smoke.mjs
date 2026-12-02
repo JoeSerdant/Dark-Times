@@ -567,7 +567,7 @@ try {
   await page.mouse.move(5, 600);
   await page.keyboard.press('p');
   await page.waitForSelector('.politics-panel', { timeout: 3000 });
-  check('klávesa P otevře panel Politika se zákony a poradci', (await ui()).panel === 'politics' && (await page.locator('.pol-law').count()) === 3 && (await page.locator('.pol-adv:not(.hc)').count()) === 4);
+  check('klávesa P otevře panel Politika se zákony a poradci', (await ui()).panel === 'politics' && (await page.locator('.pol-law').count()) === 5 && (await page.locator('.pol-adv:not(.hc)').count()) === 4);
   await E(() => { const { gameStore, engine } = window.__e1936; const s = gameStore.getState(); const o = engine.getWorld().ownerIdx.GER; const own = s.pol.own.slice(); own[o] = { ...own[o], pp: 400, ws: 0.9 }; gameStore.setState({ ...s, pol: { ...s.pol, own } }); });
   await page.waitForTimeout(900);
   // UI jako v HOI4: zákon a poradce jsou sloty – klik otevře volby jako dlaždice

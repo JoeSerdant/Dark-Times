@@ -2,7 +2,10 @@
 import { facModsOf, facModsKey } from '../dip/facmods.js';
 import { LAWS, ADVISORS, ADV_SLOT_IDS, LEADER_TRAITS } from '../../data/politics/index.js';
 import { getWorld } from '../world.js';
-import { COUNTRIES } from '../../data/countries.js';
+import { COUNTRIES, IDEOLOGIES } from '../../data/countries.js';
+import { ideologyOf } from './parties.js';
+import { hasWar } from '../army/war.js';
+const IDEO_N = Object.fromEntries(Object.entries(IDEOLOGIES).map(([k, v]) => [k, v.name]));
 import { I } from '../industry/constants.js';
 import { POL } from './constants.js';
 import { aiMult } from '../ai/core.js';
@@ -103,13 +106,26 @@ export const manMult = (state, o) => { const own = state.pol.own[o]; return own 
 /** Podíl spotřebního zboží: základ země (`ind.cons`) + zákony a poradci. */
 export const consOf = (state, o) => Math.min(I.CONS_MAX, Math.max(0, state.ind.cons[o] + polModsOf(state, o).cons));
 
-/** Proč zákon nejde změnit (český text), nebo null. */
-export function lawBlock(own, cat, id) {
+/** Kontext pro pravidla zákonů (P8): ideologie vlády a zda země válčí. */
+export function lawCtx(state, o) {
+  return { ideo: ideologyOf(state, o), war: hasWar(state.mil, o) };
+}
+
+/** Proč zákon nejde změnit (český text), nebo null. `ctx` z `lawCtx` (bez něj se pravidla ideologie a války nekontrolují). */
+export function lawBlock(own, cat, id, ctx) {
   const law = LAWS[cat]?.[id];
   if (!law) return 'Neznámý zákon.';
   if (own.laws[cat] === id) return 'Už platí.';
   if (own.pp < law.pp) return `Chybí politická moc (${Math.ceil(law.pp - own.pp)}).`;
-  if (law.req.ws && own.ws < law.req.ws) return `Vyžaduje podporu války ${Math.round(law.req.ws * 100)} %.`;
-  if (law.req.stab && own.stab < law.req.stab) return `Vyžaduje stabilitu ${Math.round(law.req.stab * 100)} %.`;
+  const r = law.req;
+  if (ctx) {
+    if (r.war && !ctx.war) return 'Jen za války.';
+    if (r.ideo && !r.ideo.includes(ctx.ideo) && !(r.ideoWar && ctx.war)) return `Neodpovídá ideologii vlády (${r.ideo.map((i) => IDEO_N[i] || i).join(', ')}).`;
+  }
+  let ws = r.ws || 0;
+  if (ctx && r.wsBy && r.wsBy[ctx.ideo] != null) ws = r.wsBy[ctx.ideo];
+  if (ctx && ctx.war && r.warWs != null) ws = Math.min(ws, r.warWs);
+  if (ws && own.ws < ws - 1e-9) return `Vyžaduje podporu války ${Math.round(ws * 100)} %.`;
+  if (r.stab && own.stab < r.stab) return `Vyžaduje stabilitu ${Math.round(r.stab * 100)} %.`;
   return null;
 }
