@@ -1,6 +1,7 @@
 // AI: pakty o neútočení (M87). Válčící velmoc nebo regionální mocnost si jednou za čas kryje záda: nabídne pakt nejsilnějšímu sousedovi, se kterým
 // neválčí, není s ním v bloku a nemá na něj historický plán (válka, oportunistická válka, ultimátum). Zemi řízené AI nabídne jen pakt, který přijme;
 // hráči ho nabídne vždy (rozhodne se sám). Stejný příkaz jako hráč: `proposePact`. Kdy se naposledy ptala, si pamatuje v `nat.flags`.
+import { aiReserve } from '../politics/day.js';
 import { getWorld } from '../world.js';
 import { COUNTRIES } from '../../data/countries.js';
 import { HIST_WARS } from '../../data/ai/plans.js';
@@ -34,7 +35,7 @@ function neighbors(state, o) {
 export function pactTarget(state, o) {
   const w = getWorld(), tag = w.owners[o].tag, day = state.tick / 24, player = playerOf(state);
   if ((COUNTRIES[tag]?.tier ?? 3) > 2 || !hasWar(state.mil, o) || state.dip.sub[o]) return 0;
-  if (state.pol.own[o].pp < DIP.NAP_PP + AI.NAP_PP_RESERVE) return 0;
+  if (state.pol.own[o].pp < DIP.NAP_PP + AI.NAP_PP_RESERVE + aiReserve(state, o)) return 0;
   const flags = state.nat.own[o].flags;
   const mine = new Set(enemiesOf(state.mil, o));
   let best = 0, bn = 0;

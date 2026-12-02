@@ -34,6 +34,29 @@ export function targetsOf(state, o, own, occ) {
 }
 
 /** AI-lite: za války zvýší zákon ekonomiky nebo odvodu (nejlevnější dostupný krok vpřed), jinak najme nejlevnějšího poradce do prázdného slotu. */
+/**
+ * P11: zákon, na který AI šetří politickou moc – první z přání (válka: další krok ekonomiky a odvodu; diktatury propaganda;
+ * válka: přesčasy / pracovní povinnost, demokracie cenzura), kterému brání jen nedostatek moci. `{ cat, id, pp }` nebo null.
+ */
+export function aiLawWish(state, o) {
+  const own = state.pol.own[o], ctx = lawCtx(state, o), rich = { ...own, pp: Infinity };
+  const fc = ctx.ideo === 'fascism' || ctx.ideo === 'communism', want = [];
+  if (ctx.war) for (const cat of ['eco', 'con']) {
+    const order = LAW_CATS[cat].order, id = order[order.indexOf(own.laws[cat]) + 1];
+    if (id && LAWS[cat][id].ai !== false) want.push([cat, id]);
+  }
+  if (fc) want.push(['prs', 'prop']);
+  if (ctx.war) { want.push(['lab', fc ? 'forced' : 'over']); if (ctx.ideo === 'democracy') want.push(['prs', 'cens']); }
+  for (const [cat, id] of want) if (!lawBlock(rich, cat, id, ctx) && own.pp < LAWS[cat][id].pp) return { cat, id, pp: LAWS[cat][id].pp };
+  return null;
+}
+
+/** P11: kolik politické moci AI drží stranou pro zákon (0 = nic). Volitelné výdaje AI ji nechávají být. */
+export function aiReserve(state, o) {
+  const w = aiLawWish(state, o);
+  return w ? w.pp : 0;
+}
+
 function aiMove(state, o, own) {
   if (hasWar(state.mil, o)) {
     const ctx = lawCtx(state, o);
@@ -44,6 +67,7 @@ function aiMove(state, o, own) {
       }
     }
   }
+  const wish = aiLawWish(state, o);   // P11: šetří na důležitý zákon – poradce najme, jen když po zaplacení na zákon zbude
   for (const slot of ADV_SLOT_IDS) {
     if (own.adv[slot]) continue;
     let opts = advOptions(state, o, slot).filter((id) => !advBlock(state, o, id)).sort((a, b) => ADVISORS[a].pp - ADVISORS[b].pp || (a < b ? -1 : 1));
@@ -52,14 +76,14 @@ function aiMove(state, o, own) {
       const wt = want && ADVISORS[want] && ADVISORS[want].trait, pick = want && (opts.includes(want) ? want : opts.find((x) => ADVISORS[x].trait === wt));
       opts = [pick || opts[Math.floor(rand01(0, o, `nacelnik:${slot}`) * opts.length)]];
     }
-    if (opts.length && own.pp >= ADVISORS[opts[0]].pp + 50) return { ...own, pp: own.pp - ADVISORS[opts[0]].pp, adv: { ...own.adv, [slot]: opts[0] } };
+    if (opts.length && own.pp >= ADVISORS[opts[0]].pp + 50 && !(wish && own.pp - ADVISORS[opts[0]].pp < wish.pp)) return { ...own, pp: own.pp - ADVISORS[opts[0]].pp, adv: { ...own.adv, [slot]: opts[0] } };
   }
-  // P10: nové zákony – diktatury propagandu, za války přesčasy nebo pracovní povinnost a demokracie cenzuru (s rezervou 50 PM)
+  // P10: nové zákony – diktatury propagandu, za války přesčasy nebo pracovní povinnost a demokracie cenzuru
   const ctx = lawCtx(state, o), fc = ctx.ideo === 'fascism' || ctx.ideo === 'communism', want = [];
   if (fc) want.push(['prs', 'prop']);
   if (ctx.war) { want.push(['lab', fc ? 'forced' : 'over']); if (ctx.ideo === 'democracy') want.push(['prs', 'cens']); }
   for (const [cat, id] of want) {
-    if (own.laws[cat] === id || own.pp < LAWS[cat][id].pp + 50 || lawBlock(own, cat, id, ctx)) continue;
+    if (own.laws[cat] === id || lawBlock(own, cat, id, ctx)) continue;   // P11: hned, jak AI na zákon našetří
     return { ...own, pp: own.pp - LAWS[cat][id].pp, laws: { ...own.laws, [cat]: id } };
   }
   return null;

@@ -1,5 +1,6 @@
 // AI: zpravodajství (M41). Stejné příkazy jako hráč (hireAgent, startOp). Jednou za pět dní; operace proti nepřátelům, jinak průzkum.
 // M89: velmoci a regionální mocnosti navíc podporují spřízněnou stranu u sousedů (operace `subvert`), kde má šanci na vládu.
+import { aiReserve } from '../politics/day.js';
 import { getWorld } from '../world.js';
 import { hasWar, enemiesOf } from '../army/war.js';
 import { adjacency } from '../army/geo.js';
@@ -50,12 +51,12 @@ export function subvertTarget(state, o) {
 
 export function aiSpy(state, o) {
   if (state.tick % (24 * 5) !== 0) return state;
-  if (state.pol.own[o].pp > 120) state = hireAgent(state, o);
+  if (state.pol.own[o].pp > 120 || (!state.spy.own[o].ag && hasWar(state.mil, o))) state = hireAgent(state, o);   // P11: ve válce aspoň jeden agent i při šetření na zákony
   if (agentsOf(state, o).free < 1) return state;
   const w = getWorld();
   // M89: podpora spřízněné strany u souseda – jedna operace najednou, s rezervou politické moci; bez přehledu o cíli nejdřív průzkum
   const ops = state.spy.own[o].ops;
-  if (!ops.some((x) => x.k === 'subvert') && state.pol.own[o].pp >= SPY_OPS.subvert.cost + AI.SUBVERT_PP) {
+  if (!ops.some((x) => x.k === 'subvert') && state.pol.own[o].pp >= SPY_OPS.subvert.cost + AI.SUBVERT_PP + aiReserve(state, o)) {
     const t = subvertTarget(state, o);
     if (t) {
       const k = (state.spy.own[o].intel[t] || 0) < AI.SUBVERT_INTEL ? 'recon' : 'subvert';
@@ -72,5 +73,6 @@ export function aiSpy(state, o) {
   const intel = state.spy.own[o].intel[target] || 0;
   const kinds = intel < 0.3 ? ['recon'] : ['sabotage', 'unrest', 'steal'];
   const k = kinds[Math.floor(rand01(state.tick, o, 'spyk') * kinds.length)];
+  if (!foes.length && state.pol.own[o].pp - SPY_OPS[k].cost < aiReserve(state, o)) return state;   // P11: v míru nesahá na moc ušetřenou na zákon
   return opBlock(state, o, k, target) ? state : startOp(state, o, k, target);
 }
