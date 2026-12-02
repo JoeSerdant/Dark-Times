@@ -31,7 +31,8 @@ Hra ve stylu Hearts of Iron IV (React + Canvas), vlastní kód, mapa, texty a gr
 
 ## Kde co je (jediné místo pro danou věc)
 - Bonusy země: `polModsOf` (zákony, poradci, cíle, duchové, průběžný cíl, cíle bloku, vlastnost vůdce); rozpis v `ui/hud/breakdown.js` (`modSources`).
-- Poradci: data `data/politics/advisors.js` + osobnosti `people.js` (`ADV_TRAITS`, `LEADER_TRAITS`); dostupnost jen `advBlock`/`advOptions`.
+- Poradci: data `data/politics/advisors.js` + osobnosti `people.js` (`ADV_TRAITS`, `LEADER_TRAITS`); dostupnost jen `advBlock`/`advOptions`; další osobnosti `people_more.js`, jména generálů `data/army/hist_generals.js`.
+- Zákony: `data/politics/laws.js` (pravidla `req`), kontrola jen `lawBlock(own, cat, id, lawCtx(state, o))`.
 - Národní cíle: stromy v `data/nat/focuses*.js`; společná rozšíření všech zemí `pathRows`, `moreRows` (P2), `moreRows3`/`altDeepRows` (P3), `moreRows4` (P4, jen nevelmoci) připojená přes `grow` ve `focuses.js`; účinky jen typy z `nat/effects.js` (`applyOne`) + popis v `data/nat/describe.js`; boosty jen existujících technologií; polohu ve stromu počítá jen `focusLayout`.
 - Rozhodnutí: data `DECISIONS`, podmínky jen v `decisionBlock`; formovatelné národy `data/nat/formables.js` (`form`, `countryTitle`, `formOf`); regionální události a rozhodnutí nevelmocí `data/nat/regions.js` (`regionOf`, `MINORS`); počáteční duchové nevelmocí `data/nat/spirits_minor.js`.
 - Armáda `engine/army/` (čísla `ARMY`), průmysl `engine/industry/` (`IND`), výzkum `engine/research/`, politika `engine/politics/`, diplomacie `engine/dip/` (válka přes `startWar`, kapitulace přes `capitulate`), AI `engine/ai/` (strategie `decideStrategy`), námořnictvo `engine/nav/`, letectvo `engine/air/`, zásobování `army/supply.js` + `logistics.js`, mlha války `engine/fog.js`.

@@ -4,7 +4,7 @@ import { LAWS, LAW_CATS, ADVISORS, ADV_SLOT_IDS, ADVISOR_IDS } from '../../data/
 import { hasWar } from '../army/war.js';
 import { tallyOwners } from '../industry/core.js';
 import { POL } from './constants.js';
-import { polModsOf, lawBlock } from './core.js';
+import { polModsOf, lawBlock, lawCtx } from './core.js';
 import { polBase } from './setup.js';
 import { partiesDay, ideologyOf, startIdeology } from './parties.js';
 import { POL_IDEO } from '../../data/politics/national.js';
@@ -36,10 +36,11 @@ export function targetsOf(state, o, own, occ) {
 /** AI-lite: za války zvýší zákon ekonomiky nebo odvodu (nejlevnější dostupný krok vpřed), jinak najme nejlevnějšího poradce do prázdného slotu. */
 function aiMove(state, o, own) {
   if (hasWar(state.mil, o)) {
+    const ctx = lawCtx(state, o);
     for (const cat of ['eco', 'con']) {
       const order = LAW_CATS[cat].order, at = order.indexOf(own.laws[cat]);
       for (let i = order.length - 1; i > at; i--) {
-        if (!lawBlock(own, cat, order[i])) return { ...own, pp: own.pp - LAWS[cat][order[i]].pp, laws: { ...own.laws, [cat]: order[i] } };
+        if (LAWS[cat][order[i]].ai !== false && !lawBlock(own, cat, order[i], ctx)) return { ...own, pp: own.pp - LAWS[cat][order[i]].pp, laws: { ...own.laws, [cat]: order[i] } };
       }
     }
   }

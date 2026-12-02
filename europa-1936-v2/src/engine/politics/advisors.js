@@ -6,7 +6,7 @@ import { ideologyOf } from './parties.js';
 const hasOwn = new Map();   // `tag:slot` → má země vlastní osobnosti pro slot?
 function ownList(tag, slot) {
   const k = `${tag}:${slot}`;
-  if (!hasOwn.has(k)) hasOwn.set(k, ADVISOR_IDS.some((id) => ADVISORS[id].tag === tag && ADVISORS[id].slot === slot));
+  if (!hasOwn.has(k)) hasOwn.set(k, ADVISOR_IDS.filter((id) => ADVISORS[id].tag === tag && ADVISORS[id].slot === slot).length >= 2);   // P9: s jedinou osobností zůstávají i obecní poradci
   return hasOwn.get(k);
 }
 
@@ -24,5 +24,5 @@ export function advBlock(state, o, id) {
 /** Poradci, které země vidí ve slotu (i zamčení osobnosti své země; cizí ne). */
 export const advOptions = (state, o, slot) => {
   const tag = getWorld().owners[o].tag, own = ownList(tag, slot);
-  return ADVISOR_IDS.filter((id) => ADVISORS[id].slot === slot && (own ? ADVISORS[id].tag === tag : !ADVISORS[id].tag));
+  return ADVISOR_IDS.filter((id) => ADVISORS[id].slot === slot && (ADVISORS[id].tag === tag || (!own && !ADVISORS[id].tag)));
 };

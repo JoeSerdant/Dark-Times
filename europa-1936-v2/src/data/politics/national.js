@@ -6,7 +6,7 @@ export const POL_IDEO = {
   communism: { stab: 0.6, ws: 0.45 },
   fascism: { stab: 0.65, ws: 0.5 },
 };
-export const POL_DEFAULT_LAWS = { eco: 'civ', con: 'lim', trd: 'lim' };
+export const POL_DEFAULT_LAWS = { eco: 'civ', con: 'lim', trd: 'lim', prs: 'state', lab: 'std' };   // P8: tisk a práce
 
 export const POL_NATIONAL = {
   GER: { stab: 0.7, ws: 0.55, laws: { con: 'ext' } },

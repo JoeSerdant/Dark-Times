@@ -9,7 +9,7 @@ import {
   justifyWar, startWar, proposePeace, createFaction, inviteToFaction, leaveFaction, setFacGoal, dropFacGoal, facGoalBlock, kickBlock, kickFromFaction, warBlock, peaceBlock, inviteBlock, justReady,
   formFleet, disbandFleet, orderFleet, stopFleet, renameFleet, setFleetMission, refitFleet, orderSail, sailBlock, navyOf, SHIPS,
   startFocus, cancelFocus, chooseEvent, FOCUS_BY_ID, setContinuous, contBlock,
-  setLaw, hireAdvisor, fireAdvisor, advBlock, lawBlock, LAWS, ADVISORS, supportParty, supportBlock,
+  setLaw, hireAdvisor, fireAdvisor, advBlock, lawBlock, lawCtx, LAWS, ADVISORS, supportParty, supportBlock,
   startResearch, cancelResearch, researchOf, isUnlocked, TECHS,
   orderDrop, dropBlock, AIR, dropNuke, nukeBlock, confClaim, confClaimsDone,
   proposePact, answerPact, breakPact, pactBlock, breakBlock, improveRelations, improveBlock, pactOf, orderRail, railBlock,
@@ -845,7 +845,7 @@ export function makeCollab(o) {
 export function changeLaw(cat, id) {
   const s = gameStore.getState(), me = playerIdx(s);
   if (!me) return false;
-  const why = lawBlock(s.pol.own[me], cat, id);
+  const why = lawBlock(s.pol.own[me], cat, id, lawCtx(s, me));
   if (why) { toast(why); return false; }
   const ok = run(setLaw, me, cat, id);
   if (ok) toast(`Zákon „${LAWS[cat][id].n}“ je v platnosti.`);

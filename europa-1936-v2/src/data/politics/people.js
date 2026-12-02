@@ -2,6 +2,8 @@
 // Vlastnosti, jejich názvy i čísla jsou vlastní (ne převzaté); jména jsou historické osoby, přiřazení vlastností je herní zjednodušení.
 // Poradce bez `tag` je obecný (pro země bez vlastního výběru v daném slotu). `req`: { ideo } = jen při vládě dané ideologie, { focus } = po splnění cíle.
 
+import { MORE_PEOPLE } from './people_more.js';
+
 /** Vlastnosti poradců: `mod` = klíče z NO_POL (politika, hospodářství), `doc` = klíče doktrín (vrchní velení). */
 export const ADV_TRAITS = {
   propagandista: { n: 'Mistr propagandy', mod: { ws: 0.06 } },
@@ -119,6 +121,8 @@ const P = {
     ['pol', 'Oswaldo Aranha', 'smirce', 120], ['ind', 'Guilherme Guinle', 'tezar', 120], ['army', 'Pedro de Góis Monteiro', 'plan', 120],
   ],
 };
+
+for (const [t, list] of Object.entries(MORE_PEOPLE)) P[t] = [...(P[t] || []), ...list];   // P9: všechny ostatní země
 
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '');
 
