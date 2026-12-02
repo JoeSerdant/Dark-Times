@@ -9,3 +9,4 @@ import { AIR_PROD } from '../air/planes.js';
 export const PROD = { ...EQUIP_PROD, ...SHIP_PROD, ...AIR_PROD };
 export const isAir = (eq) => !!AIR_PROD[eq];
 export const isShip = (eq) => !!SHIP_PROD[eq];
+export * from './conversions.js';   // P13

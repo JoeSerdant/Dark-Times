@@ -5,10 +5,10 @@ import { Icon } from '../common/Icon.jsx';
 import {
   getWorld, industryOf, stateIndustry, projectEta, allCountries, countryName, slotsUsed, slotsOf, atWar,
   BUILDINGS, BUILDING_IDS, producibleEquip, EQUIP, EQUIP_PROD, RESOURCES, RES_IDS, IND, SHIPS, SHIP_IDS, PLANES, PLANE_IDS, isUnlocked, tradeStatus, convoysOf, tradeRoute,
-  MKT, marketPrice, marketOffers, marketDeals, offerBlock, buyBlock, freeCivFor,
+  MKT, CONV, marketPrice, marketOffers, marketDeals, offerBlock, buyBlock, freeCivFor,
 } from '../../engine/index.js';
 import {
-  playerIdx, closeSide, setIndTab, buildIn, cancelProject, moveProject, newLine, setLineFac, setLineEq, newTrade, changeTrade, dropTrade, selectLabel, sellOnMarket, buyOnMarket, pullOffer,
+  playerIdx, closeSide, setIndTab, buildIn, cancelProject, moveProject, newLine, setLineFac, setLineEq, setLineConv, newTrade, changeTrade, dropTrade, selectLabel, sellOnMarket, buyOnMarket, pullOffer,
 } from '../actions.js';
 import { fmtInt, fmtNum, fmtDays } from '../format.js';
 import { EQUIP_GROUPS } from '../../data/industry/groups.js';
@@ -112,6 +112,9 @@ function LineCard({ line, state, eqs, planes }) {
         <div className="pl-need">
           <span title="Výrobní body na kus (vyšší úroveň výzbroje je dražší)"><Icon name="industry" size={14} />{fmtNum(line.cost, 1)}</span>
           {need.map(([r, n]) => <span key={r} className={(state.res[r]?.f ?? 0) < 0.999 ? 'lack' : ''} title={`${RESOURCES[r].n} na kus${(state.res[r]?.f ?? 0) < 0.999 ? ' – nedostatek' : ''}`}><ResIcon r={r} size={15} />{fmtNum(n, 1)}</span>)}
+          {line.conv ? <button className={`pl-conv ${line.cv ? 'on' : ''}`} aria-pressed={!!line.cv} onClick={() => setLineConv(line.id, !line.cv)}
+            title={`Převod: přestavovat ${nameOf(line.conv)} ze skladu za ${Math.round(CONV.COST * 100)} % ceny (ve skladu ${fmtInt(state.stock ? state.stock[line.conv] || 0 : 0)})`}>
+            <Icon name="merge" size={13} />{line.cv ? 'Přestavba zapnuta' : `Přestavba z: ${nameOf(line.conv)}`}</button> : null}
         </div>
       </div>
       <div className="ind-fac pl-fac">

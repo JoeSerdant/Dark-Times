@@ -59,6 +59,7 @@ export const C = {
   XP_PER_COMBAT_HOUR: 0.0004,
   TACTIC_HOURS: 24,         // bojové taktiky (M77): po kolika hodinách bitvy si strany volí novou taktiku
   TACTIC_LEAD: 0.08,        // o kolik roste váha pokročilých taktik za úroveň velitele
+  INI_W: 1.5,               // P13: váha iniciativy velitele (manévr) proti průzkumu při tom, kdo reaguje na taktiku protivníka
   TACTIC_COUNTER: 3,        // násobek váhy taktiky, která ruší taktiku protivníka (strana s převahou v průzkumu)
   RECON_BONUS: 0.015,       // bonus za bod převahy v průzkumu
   RECON_MAX: 0.06,

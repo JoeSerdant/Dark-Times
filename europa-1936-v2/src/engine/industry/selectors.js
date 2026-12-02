@@ -1,4 +1,5 @@
 // Dotazy na průmysl pro rozhraní a AI (čisté, bez změn stavu).
+import { CONVERSIONS, CONV } from '../../data/industry/conversions.js';
 import { nearTrack } from '../army/logistics.js';
 import { marketFac } from './market.js';
 import { hasRail, isCoastal, provLevel } from './commands.js';
@@ -45,7 +46,7 @@ function industrySummary(state, o) {
     civAvail: Math.max(0, use.civAfterCons - tradeCiv), milAvail: use.milAvail, milUsed: used, milFree: Math.max(0, Math.floor(use.milAvail - used + 1e-9)),
     points: Math.max(0, use.civAfterCons - tradeCiv) * I.IC_PER_FAC * (1 + mods.build + pm.build) * out,
     effCap: I.EFF_CAP + mods.effCap,
-    lines: lines.map((l) => ({ ...l, rate: lineRate(l, lv), perDay: lineRate(l, lv) * l.f * out, need: PROD[l.eq].res, cost: itemCost(l.eq, lv), naval: isShip(l.eq), air: isAir(l.eq) })),
+    lines: lines.map((l) => ({ ...l, rate: lineRate(l, lv), perDay: lineRate(l, lv) * l.f * out * (l.cv && (state.mil.stock[o][l.cv] || 0) >= 1 ? 1 / CONV.COST : 1), conv: CONVERSIONS[l.eq] || null, need: PROD[l.eq].res, cost: itemCost(l.eq, lv), naval: isShip(l.eq), air: isAir(l.eq) })),
     res,
     build: ind.build.filter((b) => b.o === o),
     trade: ind.trade.filter((d) => d.from === o || d.to === o),
