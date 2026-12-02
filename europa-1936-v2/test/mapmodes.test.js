@@ -49,7 +49,29 @@ describe('P14 světové napětí', () => {
     expect(t.length).toBeGreaterThan(3);
     expect(t.some((x) => x.n.includes('Demokracie'))).toBe(true);
     const b = tensionBreakdown(createGame({ player: 'GER' }));
-    expect(b.rows.length).toBe(4);
+    expect(b.rows.length).toBeGreaterThanOrEqual(4);
     expect(b.effects.every((e) => e.tone === '' || e.v.includes('✓'))).toBe(true);
+  });
+});
+
+describe('P15 napětí z činů', () => {
+  it('vyhlášení války zvedne složku, která denně opadá', async () => {
+    const { advance } = await import('../src/engine/index.js');
+    let g = createGame({ player: 'GER' });
+    expect(g.dip.wtx).toEqual({});
+    g = startWar(g, idx('GER'), idx('POL'), true);
+    expect(g.dip.wtx.war).toBeCloseTo(0.025);
+    expect(tensionParts(g).some((x) => x.n === 'Vyhlášené války')).toBe(true);
+    const g2 = advance(g, 24 * 5);
+    expect(g2.dip.wtx.war).toBeLessThan(0.025);
+  });
+  it('přijaté ultimátum počítá, odmítnuté ne; zbrojení v míru', async () => {
+    const { logAdd } = await import('../src/engine/log.js');
+    let g = createGame({ player: 'GER' });
+    expect(logAdd(g, { k: 'ult', a: 1, b: 2, y: 0 }).dip.wtx.ult).toBeUndefined();
+    expect(logAdd(g, { k: 'ult', a: 1, b: 2, y: 1 }).dip.wtx.ult).toBeCloseTo(0.02);
+    const own = g.pol.own.slice(); own[idx('GER')] = { ...own[idx('GER')], laws: { ...own[idx('GER')].laws, eco: 'war' } };
+    g = { ...g, pol: { ...g.pol, own } };
+    expect(tensionParts(g).some((x) => x.n.startsWith('Zbrojení'))).toBe(true);
   });
 });

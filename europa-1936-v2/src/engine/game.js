@@ -21,7 +21,8 @@ import { createStat, recordStat } from './stat/index.js';
 import { createRules } from './rules.js';
 import { DIFF_IDS } from '../data/ai/difficulty.js';
 
-export const GAME_VERSION = 66;   // P12: cmd.hired (najmutí velitelé)
+export const GAME_VERSION = 67;   // P15: dip.wtx (světové napětí z činů)
+// dřívější: 66   // P12: cmd.hired (najmutí velitelé)
 // dřívější: 65   // P10: nat.own[o].mis (mise)
 // dřívější: 64   // P8: zákony prs a lab
 // dřívější: 63   // P3: nat.own[o].form (formovatelné národy)

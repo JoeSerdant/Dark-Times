@@ -3,6 +3,7 @@ import { getWorld } from './world.js';
 import { countryStats } from './selectors.js';
 import { divisionCount } from './army/selectors.js';
 import { hasWar } from './army/war.js';
+import { TENSION, TENSION_EV } from '../data/dip/tension.js';
 import { tallyOwners } from './industry/core.js';
 import { factionOf, isDormant } from './dip/core.js';
 
@@ -39,5 +40,18 @@ export function tensionParts(state) {
     { n: `Plynoucí čas (${years.toFixed(1).replace('.', ',')} let)`, v: 0.08 * years },
     { n: `Probíhající války (${state.mil.wars.length})`, v: 0.05 * state.mil.wars.length },
     { n: `Ospravedlňované války (${state.dip.just.length})`, v: 0.01 * state.dip.just.length },
+    ...armParts(state),
+    ...Object.keys(TENSION_EV).filter((k) => state.dip.wtx && state.dip.wtx[k] > 1e-9).map((k) => ({ n: TENSION_EV[k].n, v: state.dip.wtx[k] })),
   ];
+}
+
+/** P15: zbrojení – země ve válečné nebo totální ekonomice, které nejsou ve válce. */
+function armParts(state) {
+  if (!state.pol) return [];
+  let n = 0;
+  for (let o = 1; o < state.pol.own.length; o++) {
+    const own = state.pol.own[o];
+    if (own && TENSION.ARM_LAWS.includes(own.laws.eco) && !hasWar(state.mil, o) && !(state.dip.cap && state.dip.cap[o])) n++;
+  }
+  return n ? [{ n: `Zbrojení (${n} zemí ve válečné ekonomice)`, v: Math.min(TENSION.ARM_MAX, TENSION.ARM * n) }] : [];
 }

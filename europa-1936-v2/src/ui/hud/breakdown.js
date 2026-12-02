@@ -135,7 +135,7 @@ export function tensionBreakdown(state) {
     title: 'Napětí ve světě', value: wt,
     rows: tensionParts(state).map((x) => ({ n: x.n, v: pct(x.v), tone: x.v > 1e-9 ? 'down' : '' })),
     effects: tensionThresholds().map((t) => ({ n: t.n, v: `${Math.round(t.wt * 100)} %${wt >= t.wt ? ' ✓' : ''}`, tone: wt >= t.wt ? 'up' : '' })),
-    text: 'Napětí roste s časem, válkami a ospravedlňováním válek. Demokracie a neutrální vlády smějí v míru přijímat válečné zákony až při dostatečném napětí; diktatury a země ve válce prahy nemají.',
+    text: 'Napětí roste s časem, válkami, ospravedlňováním válek, zbrojením a činy jako anexe, ultimáta, porušené záruky nebo kapitulace (ty postupně opadají). Demokracie a neutrální vlády smějí v míru přijímat válečné zákony až při dostatečném napětí; diktatury a země ve válce prahy nemají.',
   };
 }
 
