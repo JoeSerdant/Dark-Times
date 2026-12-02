@@ -23,6 +23,11 @@ const KIND = { PROV: 0, STATE: 1, COUNTRY: 2, COAST: 3, LAKE: 4, SEA: 5, VOID: 6
 const RELIEF_MODES = { political: 1, states: 1, terrain: 1.15, victory: 0.9 };   // síla reliéfu podle režimu mapy (ostatní 0,5)
 const MAX_TILES = 150;                                     // ≈ 150 MB pixelů v nejhorším případě
 const TILE_BUDGET_MS = 9;                                  // kolik času na snímek smí zabrat dokreslování dlaždic při pohybu kamery
+/** P14: klíč stavu, na kterém závisí barvy režimů Ideologie a Diplomacie. */
+function diploKey(game, mode) {
+  if (mode === 'ideology') return 'i' + (game.pol ? game.pol.own.map((x) => (x && x.gov) || '').join() : '');
+  return 'd' + game.mil.wars.length + '|' + game.dip.fac.join() + '|' + (game.dip.acc || []).length + '|' + (game.dip.sub || []).join();
+}
 const HATCH_MODES = new Set(['political', 'states']);      // režimy, ve kterých okupované provincie dostanou pruhy barvy držitele
 const HATCH_CSS_PX = 9;                                    // perioda pruhů v obrazovkových pixelech
 
@@ -163,7 +168,10 @@ export class MapRenderer {
     if (!ownerChanged && occChanged && (this.mode === 'resistance' || this.mode === 'compliance')) { this.fills = fillColors(this.world, game, this.mode, this.focus); this.invalidate(); }
     const az = game.air ? game.air.az : null;   // S8: režim Vzdušná převaha se překreslí při změně zón
     if (az !== this.lastAz) { this.lastAz = az; if (!ownerChanged && this.mode === 'airsup') { this.fills = fillColors(this.world, game, this.mode, this.focus); this.invalidate(); } }
-    if (!ownerChanged && indChanged && this.mode === 'industry') { this.fills = fillColors(this.world, game, this.mode, this.focus); this.invalidate(); }
+    // P14: Ideologie a Diplomacie se překreslí při změně vlády, bloků nebo války; Infrastruktura při stavbě
+    const dk = this.mode === 'ideology' || this.mode === 'diplo' ? diploKey(game, this.mode) : '';
+    if (dk !== this.lastDk) { const was = this.lastDk; this.lastDk = dk; if (!ownerChanged && was !== undefined && dk) { this.fills = fillColors(this.world, game, this.mode, this.focus); this.invalidate(); } }
+    if (!ownerChanged && indChanged && (this.mode === 'industry' || this.mode === 'infra')) { this.fills = fillColors(this.world, game, this.mode, this.focus); this.invalidate(); }
     const bq = game.ind ? game.ind.build : null;   // M103: režim Stavby se překreslí po zadání stavby
     if (!ownerChanged && this.mode.startsWith('build:') && (bq !== this.lastBuildQ || indChanged)) { this.fills = fillColors(this.world, game, this.mode, this.focus); this.invalidate(); }
     this.lastBuildQ = bq;

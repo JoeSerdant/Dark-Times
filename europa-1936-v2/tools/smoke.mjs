@@ -126,7 +126,7 @@ try {
     check(`režim ${key} = ${mode}`, on === mode, on);
     if (key === '2') await shot('terrain');
   }
-  check('mapové režimy jsou řada 12 tlačítek s ikonami (HOI4)', (await page.locator('.mm .mm-btn').count()) === 12 && (await page.locator('.mm .mm-btn.on').count()) === 1);
+  check('mapové režimy jsou řada 15 tlačítek s ikonami (HOI4)', (await page.locator('.mm .mm-btn').count()) === 15 && (await page.locator('.mm .mm-btn.on').count()) === 1);
   await shot('mapmodes');
   await page.locator('.mm .mm-btn[aria-label="Státy"]').click();
   check('klik na ikonu přepne režim', (await page.locator('.mm').getAttribute('data-mode')) === 'Státy');
@@ -134,6 +134,7 @@ try {
   await page.waitForTimeout(400);
   check('mapový režim Počasí', (await page.locator('.mm').getAttribute('data-mode')) === 'Počasí');
   await shot('weather');
+  for (const nm of ['Ideologie', 'Diplomacie', 'Infrastruktura']) { await page.locator(`.mm .mm-btn[aria-label="${nm}"]`).click(); await page.waitForTimeout(250); check(`P14: mapový režim ${nm}`, (await page.locator('.mm').getAttribute('data-mode')) === nm); }
   await page.keyboard.press('1');
 
   // výkon: posun kamery přes mapu při průběžném kreslení (s vynuceným dokončením snímku)
@@ -579,6 +580,9 @@ try {
   await page.locator('.stat[aria-label="Stabilita"]').hover();
   await page.waitForTimeout(150);
   check('UI2: najetí na stabilitu ukáže rozpis (základ, zdroje, dopady)', (await page.locator('.stat-tip dl div').count()) >= 2 && /Základ/.test(await page.locator('.stat-tip').innerText()));
+  { const t = page.locator('.stat[aria-label="Napětí ve světě"]');
+    if (await t.isVisible()) { await t.hover(); await page.waitForTimeout(250); check('P14: rozpis napětí ukáže zdroje a prahy', /Demokracie smějí/.test(await page.locator('.stat-tip').innerText())); }
+    else check('P14: napětí je v liště (skryté na úzké obrazovce)', (await t.count()) === 1); }
   await page.mouse.move(5, 600);
   await page.keyboard.press('p');
   await page.waitForSelector('.politics-panel', { timeout: 3000 });

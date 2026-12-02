@@ -1,2 +1,2 @@
 // Označení verze hry zobrazené v hlavním menu (při dokončení milníku se zvedne).
-export const VERSION_LABEL = 'Verze 0.375 · Dark Times – mír pro hráče ve verzi pro mobil';
+export const VERSION_LABEL = 'Verze 0.376 · Dark Times – mapy ideologie, diplomacie a infrastruktury, rozpis napětí';

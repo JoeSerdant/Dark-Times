@@ -8,6 +8,9 @@ import { infraOf } from '../../engine/industry/infra.js';
 import { buildRoom, fortRoom } from '../../engine/industry/selectors.js';
 import { BUILDINGS } from '../../data/industry/buildings.js';
 import { airSupOf } from '../../engine/air/zones.js';
+import { ideologyOf } from '../../engine/politics/parties.js';
+import { atWar } from '../../engine/army/war.js';
+import { IDEOLOGIES } from '../../data/countries.js';
 
 export const SEA_COLOR = '#17364f';
 export const LAKE_COLOR = '#3f6d8f';
@@ -28,6 +31,9 @@ export const MODES = [
   { id: 'compliance', name: 'Poddajnost', hint: 'Poddajnost okupovaných států' },
   { id: 'weather', name: 'Počasí', hint: 'Mráz, bláto a vedro podle ročního období' },
   { id: 'airsup', name: 'Vzdušná převaha', hint: 'Kdo ovládá nebe nad strategickými regiony' },   // S8
+  { id: 'ideology', name: 'Ideologie', hint: 'Kdo vládne: demokracie, komunismus, fašismus, neutrální vlády' },   // P14
+  { id: 'diplo', name: 'Diplomacie', hint: 'Spojenci, nepřátelé a průchod vojsk vzhledem k vaší zemi' },
+  { id: 'infra', name: 'Infrastruktura', hint: 'Silnice a železnice: rychlost pochodu a tok zásob' },
 ];
 
 export const CLIMATE_COLORS = {
@@ -64,6 +70,20 @@ const GOLD_RAMP = [[120, 120, 112], [201, 162, 74], [255, 214, 90]];
 const SUPPLY_STOPS = [[0, [128, 52, 38]], [0.12, [186, 84, 52]], [0.4, [227, 177, 63]], [0.7, [168, 200, 104]], [1, [92, 172, 108]]];
 export const SUPPLY_CSS = 'linear-gradient(90deg, rgb(128,52,38), rgb(186,84,52), rgb(227,177,63), rgb(168,200,104), rgb(92,172,108))';
 const SUPPLY_FULL = 3;
+/** P14: barvy režimu Diplomacie. */
+export const DIPLO_COLORS = { me: '#d8c25a', ally: '#4f8fd0', access: '#6fb7b0', sub: '#9a7fc8', war: '#c8483a', none: '#5d636b' };
+/** P14: vztah země `o` k hráči `me` pro režim Diplomacie. */
+export function diploRel(game, me, o) {
+  if (!o) return 'none';
+  if (o === me) return 'me';
+  if (atWar(game.mil, me, o)) return 'war';
+  const d = game.dip;
+  if (d.fac[me] && d.fac[o] === d.fac[me]) return 'ally';
+  if (d.sub && (d.sub[o] === me || d.sub[me] === o)) return 'sub';
+  if (friendsOf(d, me).includes(o)) return 'access';
+  return 'none';
+}
+
 /** Barva provincie podle toku zásobování (červená = skoro nic, zelená = dobré zásobování). */
 export function supplyColor(flow) {
   if (!(flow > 0)) return [90, 38, 32];
@@ -156,6 +176,21 @@ export function fillColors(world, game, mode, focus = 0) {
         if (!(r in az)) az[r] = me && game ? airSupOf(game, me, r) : null;
         const v = az[r], base = mix(ownerRgb[o], [40, 44, 48], 0.62);
         c = v == null ? base : mix(base, mix([214, 68, 48], [98, 176, 92], v), 0.78);
+        break;
+      }
+      case 'ideology': {   // P14
+        const ideo = game ? ideologyOf(game, o) : null;
+        c = mix(hexToRgb(IDEOLOGIES[ideo]?.color || '#777777'), terr[world.terrain[p]], 0.12);
+        break;
+      }
+      case 'diplo': {
+        if (!me) { c = mix(ownerRgb[o], terr[world.terrain[p]], 0.16); break; }
+        c = mix(hexToRgb(DIPLO_COLORS[diploRel(game, me, o)]), terr[world.terrain[p]], 0.1);
+        break;
+      }
+      case 'infra': {
+        const inf = game ? infraOf(game) : null;
+        c = inf ? ramp(0.05 + inf[p] / 5.4) : mix(ownerRgb[o], [40, 44, 48], 0.62);
         break;
       }
       case 'supply': {
