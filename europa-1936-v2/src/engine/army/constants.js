@@ -92,6 +92,8 @@ export const C = {
   LEADER_XP_PER_DIV_HOUR: 0.1, // zkušenosti velitele za divizi v bitvě za hodinu
   LEADER_XP_LEVEL: 60,      // zkušenosti na jednu úroveň velitele = tato hodnota × aktuální úroveň
   LEADER_MAX_SKILL: 9,
+  TRAIT_MAX: 4,             // P17: nejvýš rysů jednoho velitele (rysy z bojů přibývají jen do tohoto počtu)
+  TRAIT_COLD: 0.03,         // P17: zimní zkušenost dá boj, v němž zimní část postihu útoku dosáhne aspoň této hodnoty
 
   // ---- zásobování ----
   SUP_CAPITAL: 6.0,         // tok z hlavního města

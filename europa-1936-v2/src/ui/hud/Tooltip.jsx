@@ -75,7 +75,7 @@ export function Tooltip() {
         <>
           <b className={units ? 'small' : ''}>{land.n}</b>
           <span><Flag tag={own.tag} width={20} /> {own.name} · {w.states[land.s].n}</span>
-          {units && <span>{TERRAIN_CS[land.t]}</span>}
+          {units && <span>{TERRAIN_CS[w.terrain[hover]]}</span>}
           {ctl && <span>Obsazeno: <Flag tag={ctl.tag} width={20} /> {ctl.name}</span>}
         </>
       )}

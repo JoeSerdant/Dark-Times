@@ -10,7 +10,7 @@ import { BUILDINGS } from '../../data/industry/buildings.js';
 import { tradeRoute, routeRisk, needOf } from './convoy.js';
 import { docMods } from '../doc/core.js';
 import { fuelNavMult } from '../fuel/index.js';
-import { seaGraph, seaKm, powerOf, fleetPower, fleetSpeed, seaRoute, homeSeas, seaBlocked, airPower, aswOf, deckOf, planesOf, damageOf, enemyMines, baseLevelAt } from './core.js';
+import { seaGraph, seaKm, powerOf, fleetPower, fleetSpeed, seaRoute, homeSeas, seaBlocked, airPower, aswOf, deckOf, planesOf, damageOf, enemyMines, baseLevelAt, screenParts, screenShare, positioning } from './core.js';
 import { modsOf as techModsOf } from '../research/core.js';
 import { refitDay } from './refit.js';
 import { isMarine } from '../army/special.js';
@@ -128,12 +128,17 @@ function combat(state) {
     const fire = (i) => (1 + docMods(state, f0[i].o).fire) * (1 + techModsOf(state, f0[i].o).nav) * mis(i);   // M96: námořní technologie
     const sum = (list) => list.reduce((a, i) => {
       const sh = f0[i].ships, p = fleetPower(state, f0[i].o, sh, f0[i].lv), ok = (1 - damageOf(f0[i])) * (f0[i].rf ? NAV.REFIT_POW : 1);   // F4c: poškozená flotila je slabší; S9: přestavovaná také
-      return { hp: a.hp + p.hp * ok, atk: a.atk + p.atk * fire(i) * ok, air: a.air + airPower(sh, f0[i].pl || 0) * fire(i), asw: a.asw + aswOf(sh) * ok, ss: a.ss + (sh.ss || 0), pl: a.pl + planesOf(f0[i]) };
-    }, { hp: 0, atk: 0, air: 0, asw: 0, ss: 0, pl: 0 });
+      const sp = screenParts(sh);   // P17: krytí a počet lodí
+      return { hp: a.hp + p.hp * ok, atk: a.atk + p.atk * fire(i) * ok, air: a.air + airPower(sh, f0[i].pl || 0) * fire(i), asw: a.asw + aswOf(sh) * ok, ss: a.ss + (sh.ss || 0), pl: a.pl + planesOf(f0[i]),
+        scr: a.scr + sp.scr, cap: a.cap + sp.cap, n: a.n + sp.n };
+    }, { hp: 0, atk: 0, air: 0, asw: 0, ss: 0, pl: 0, scr: 0, cap: 0, n: 0 });
     const pa = sum(idsA), pb = sum(idsB);
     if (pa.atk + pa.air <= 0 && pb.atk + pb.air <= 0) continue;
     const strikeOnB = lossFrac(pa.air, pb.hp), strikeOnA = lossFrac(pb.air, pa.hp);   // první úder letounů oslabí palbu protivníka
-    const fa = lossFrac(pb.atk * (1 - NAV.CV_SUPPRESS * strikeOnB) + pb.air, pa.hp), fb = lossFrac(pa.atk * (1 - NAV.CV_SUPPRESS * strikeOnA) + pa.air, pb.hp);
+    // P17: nekryté těžké lodě utrpí víc ztrát; početnější strana se hůř rozvine a střílí méně přesně (palubní letouny to neovlivní)
+    const ea = 1 + NAV.UNSCREENED * (1 - screenShare(pa)), eb = 1 + NAV.UNSCREENED * (1 - screenShare(pb));
+    const fa = lossFrac((pb.atk * positioning(pb.n, pa.n) * (1 - NAV.CV_SUPPRESS * strikeOnB) + pb.air) * ea, pa.hp);
+    const fb = lossFrac((pa.atk * positioning(pa.n, pb.n) * (1 - NAV.CV_SUPPRESS * strikeOnA) + pa.air) * eb, pb.hp);
     const subA = fa * Math.min(1, pb.asw / Math.max(1, pa.ss)), subB = fb * Math.min(1, pa.asw / Math.max(1, pb.ss));
     if (!copy) { fleets = fleets.slice(); copy = true; }
     // M90: palubní letouny ubývají protiletadlovou palbou, ve vzdušném souboji s letouny protivníka a se ztrátou letadlových lodí (víc letounů, než unesou paluby, padne)

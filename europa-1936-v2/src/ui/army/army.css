@@ -489,6 +489,8 @@ button.gen-card:hover { box-shadow: inset 0 0 0 1px var(--brass); }
 .gc-skills i .icon { color: var(--text-3); }
 .gc-tr { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
 .gc-trait { padding: 1px 5px; font-size: 10.5px; color: #cfe3b8; background: rgba(60, 90, 40, 0.45); box-shadow: inset 0 0 0 1px #4d6b33; }
+.gc-learn { position: relative; display: block; margin-top: 2px; padding-bottom: 3px; font-size: 10px; color: #a9bdd0; }
+.gc-learn i { position: absolute; left: 0; bottom: 0; height: 2px; background: #7fa3c9; }
 .gen-picker { display: flex; flex-direction: column; gap: 4px; padding: 4px; max-height: 320px; }
 .gen-empty { display: flex; align-items: center; gap: 8px; }
 .cmd-main { align-items: flex-start; }

@@ -5,7 +5,7 @@ import { dailySupply } from './supply.js';
 import { plansSteps } from './plans.js';
 import { editDiv, editStock, addMan, editGen, editArmy, rnd } from './ctx.js';
 import { statsOf, modsOf } from './unit.js';
-import { genLevel, xpForLevel, genMods } from './leaders.js';
+import { genLevel, xpForLevel, genMods, traitToEarn } from './leaders.js';
 import { dateOfHour } from '../time.js';
 import { countryStats } from '../selectors.js';
 import { getWorld } from '../world.js';
@@ -77,6 +77,8 @@ function dailyPlanning(ctx) {
   void mil;
 }
 
+const playerOf = (ctx) => (ctx.playerIdx ??= ctx.state.player ? getWorld().ownerIdx[ctx.state.player] ?? -1 : -1);
+
 function dailyLeaders(ctx) {
   for (let id = 1; id < ctx.gens.length; id++) {
     let g = ctx.gens[id];
@@ -88,6 +90,12 @@ function dailyLeaders(ctx) {
       const keys = ['a', 'd', 'pl', 'lg', 'mn'].filter((k) => (g[k] || 1) < C.LEADER_MAX_SKILL);
       if (keys.length) { const k = keys[Math.floor(rnd(ctx) * keys.length)]; g[k] = (g[k] || 1) + 1; }
     }
+    const t = traitToEarn(g);   // P17: rys z bojových zkušeností (nejvýš jeden za den)
+    if (t) {
+      g = editGen(ctx, id);
+      g.tr = [...g.tr, t];
+      if (g.o === playerOf(ctx)) ctx.logs.push({ k: 'gtrait', o: g.o, x: g.nm, y: t });
+    }
   }
   void genMods;
 }
@@ -96,7 +104,7 @@ function monthlyManpower(ctx) {
   const w = getWorld();
   for (let o = 1; o < w.owners.length; o++) {
     const st = countryStats(ctx.state, w.owners[o].tag);
-    if (st && st.manPop > 0) addMan(ctx, o, Math.round(st.manPop * 1000 * C.MAN_GROWTH_MONTH * manMult(ctx.state, o)));
+    if (st && st.manCore > 0) addMan(ctx, o, Math.round(st.manCore * 1000 * C.MAN_GROWTH_MONTH * manMult(ctx.state, o)));   // P18: z nejádrového území jen zlomek
   }
 }
 

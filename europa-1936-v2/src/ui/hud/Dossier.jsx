@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useUi, useGame, useGameSlow } from '../store.js';
 import { Flag } from '../common/Flag.jsx';
 import { Icon } from '../common/Icon.jsx';
-import { fogOn, visibleLand, seesDivision, seesFleet, getWorld, fleetsInSea, diplomacyOf, TERRAIN_CS, CLIMATE_CS, divisionsByProvince, stateIndustry, occupationOf, fortOf, weatherAt, BUILDINGS, RESOURCES, personaOf, AIR } from '../../engine/index.js';
-import { selectLabel, setSelection, declareWarOn, makePeaceWith, playerIdx, setIndTab, openPanel, pickBuild, justifyOn, selectFleet, openBattle } from '../actions.js';
+import { fogOn, visibleLand, seesDivision, seesFleet, getWorld, fleetsInSea, diplomacyOf, TERRAIN_CS, CLIMATE_CS, divisionsByProvince, stateIndustry, occupationOf, fortOf, isCore, integrateCost, integrateBlock, DIP, weatherAt, BUILDINGS, RESOURCES, personaOf, AIR } from '../../engine/index.js';
+import { selectLabel, setSelection, declareWarOn, makePeaceWith, playerIdx, setIndTab, openPanel, pickBuild, justifyOn, selectFleet, openBattle, integrateOwnState } from '../actions.js';
 
 /** Otevře panel Stavby (bez přepínání – už otevřený zůstane). */
 const openBuild = () => { setIndTab('build'); openPanel('industry'); };
@@ -157,6 +157,22 @@ function ProvinceBattle({ p }) {
 }
 
 /** Okupace státu: odboj, poddajnost a garnizona (jen když je stát okupovaný). */
+/** P18: vlastní nejádrové území – zlomek lidské síly; hráč ho může za politickou moc začlenit. */
+function StateCore({ s }) {
+  const state = useGameSlow((g) => g, 800);
+  const o = state.stateOwner[s];
+  if (!o || isCore(state, o, s)) return null;
+  const mine = o === playerIdx(state);
+  const why = mine ? integrateBlock(state, o, s) : null;
+  return (
+    <section className="state-occ">
+      <h3>Nejádrové území</h3>
+      <p className="muted">Vlastník odtud dostává jen {Math.round(DIP.NONCORE_MAN * 100)} % lidské síly. Začleněním se stát stane jádrovým územím.</p>
+      {mine && <button className="sbtn" disabled={!!why} title={why || 'Stát dá plnou lidskou sílu.'} onClick={() => integrateOwnState(s)}><Icon name="flag" size={14} />Začlenit ({integrateCost(s)} PM)</button>}
+    </section>
+  );
+}
+
 function StateOccupation({ s }) {
   const state = useGameSlow((g) => g, 800);
   const o = occupationOf(state, s);
@@ -250,7 +266,7 @@ function LandDossier({ p, owner, ctrl }) {
           {style && <span className="muted" title={style.info}>Velení AI: {style.n}</span>}
         </div>
         <div className="st-chips">
-          <span title="Terén"><Icon name="terrain" size={15} />{TERRAIN_CS[o.t]}</span>
+          <span title="Terén"><Icon name="terrain" size={15} />{TERRAIN_CS[w.terrain[p]]}</span>
           <span title="Podnebí"><Icon name="regions" size={15} />{CLIMATE_CS[climate]}</span>
           <span title={wxTitle(weather)}><Icon name="weather" size={15} />{weather.label}, {Math.round(weather.t)} °C{weather.ground ? ` · ${weather.ground}` : ''}</span>
           <span title="Obyvatelé"><Icon name="population" size={15} />{fmtPop(o.p)}</span>
@@ -285,6 +301,7 @@ function LandDossier({ p, owner, ctrl }) {
           <p>{st.v.length} {plural(st.v.length, 'provincie', 'provincie', 'provincií')} · {fmtPop(st.p)} · {fmtArea(st.a)}</p>
         </section>
         <StateOccupation s={o.s} />
+        <StateCore s={o.s} />
         <StateIndustry s={o.s} />
       </div>
     </>

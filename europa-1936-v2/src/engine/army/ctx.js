@@ -2,6 +2,7 @@
 // způsobem „kopíruj při prvním zápisu“: původní stav zůstává nedotčený a výsledek se složí v `closeCtx`. Když se nic nezměnilo, vrátí se stejný objekt.
 import { nextRandom } from '../rng.js';
 import { infraOf } from '../industry/infra.js';
+import { logAddMany } from '../log.js';
 
 export function openCtx(state) {
   const mil = state.mil;
@@ -22,6 +23,7 @@ export function openCtx(state) {
     ver: mil.ver, bn: mil.bn,
     at: null,                              // mapa provincie → pole id divizí (staví se líně)
     entered: [],                           // provincie, do kterých vstoupila divize v této hodině
+    logs: [],                              // P17: záznamy deníku z armádní hodiny (zapíše je `closeCtx`)
     modsMemo: null,                        // F2: bonusy armád (`modsOf`) podle armády a země; maže je editArmy / editGen
     changed: false,
   };
@@ -119,7 +121,7 @@ export function removeBattle(ctx, id) {
 export function editGen(ctx, id) {
   ctx.modsMemo = null;   // F2: bonusy armád závisí na velitelích
   if (!ctx.gensOwn) { ctx.gens = ctx.gens.slice(); ctx.gensOwn = true; ctx.freshGens = new Set(); ctx.changed = true; }
-  if (!ctx.freshGens.has(id)) { ctx.gens[id] = { ...ctx.gens[id] }; ctx.freshGens.add(id); }
+  if (!ctx.freshGens.has(id)) { const g = { ...ctx.gens[id] }; if (g.ex) g.ex = { ...g.ex }; ctx.gens[id] = g; ctx.freshGens.add(id); }   // P17: i bojové zkušenosti
   return ctx.gens[id];
 }
 export function editArmy(ctx, id) {
@@ -169,7 +171,8 @@ export function closeCtx(ctx) {
   next.queue = ctx.queue;
   next.ver = ctx.ver;
   next.bn = ctx.bn;
-  const out = { ...state, rng: ctx.rng, mil: next };
+  let out = { ...state, rng: ctx.rng, mil: next };
   if (ctx.ctrlChanged) { out.ctrl = ctx.ctrl; out.ownerVer = state.ownerVer + 1; }
+  if (ctx.logs.length) out = logAddMany(out, ctx.logs);
   return out;
 }

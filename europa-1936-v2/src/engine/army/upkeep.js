@@ -22,15 +22,17 @@ export function upkeepStep(ctx) {
     if (!fighting && !moving && org < cap) {   // F2: obnova se počítá jen pod stropem (dřív se činitel počítal zbytečně i u plné organizace)
       const share = st.org ? org / st.org : 1;
       let f = share >= C.ORG_REGEN_SLOW_AT ? C.ORG_REGEN_SLOW : share <= C.ORG_REGEN_FAST_AT ? C.ORG_REGEN_FAST : 1;
-      f *= 1 + modsOf(ctx, d).orgRegen;
+      const m = modsOf(ctx, d), wx = weatherAt(ctx.tick, d.p);
+      f *= 1 + m.orgRegen;
       f *= 1 - C.ORG_INFRA * (1 - ctx.infra[d.p] / 5);
-      f *= 1 - weatherAt(ctx.tick, d.p).org;   // M43
+      f *= 1 - (wx.org - (m.winter || 0) * wx.worg);   // M43; P17: zimní specialista
       org = Math.min(cap, org + st.org * C.ORG_REGEN * f);
     }
     if (org > cap) org = Math.max(cap, org - st.org * 0.02);
     const wx = weatherAt(ctx.tick, d.p);
-    let attr = lack > 0 ? C.SUP_ATTRITION * st.hp * lack * (1 + C.SUP_ATTR_TERRAIN * TERRAIN_RULES[w.terrain[d.p]].attr) * (1 + wx.attr) : 0;   // P16: mráz, vedro, vánice a písečné bouře
-    if (moving && (wx.w === 'blizzard' || wx.w === 'sand')) attr += WX.ATTR_HP * st.hp;   // P16: pochod ve vánici nebo písečné bouři bere sílu i se zásobami
+    const win = (lack > 0 || moving) && wx.wattr > 0 ? modsOf(ctx, d).winter || 0 : 0;   // P17: zimní specialista
+    let attr = lack > 0 ? C.SUP_ATTRITION * st.hp * lack * (1 + C.SUP_ATTR_TERRAIN * TERRAIN_RULES[w.terrain[d.p]].attr) * (1 + wx.attr - win * wx.wattr) : 0;   // P16: mráz, vedro, vánice a písečné bouře
+    if (moving && (wx.w === 'blizzard' || wx.w === 'sand')) attr += WX.ATTR_HP * st.hp * (wx.w === 'blizzard' ? 1 - win : 1);   // P16: pochod ve vánici nebo písečné bouři bere sílu i se zásobami
     if (attr > 0) attr = Math.min(attr, Math.max(0, d.hp - st.hp * C.SUP_ATTR_FLOOR));   // M93: hlad divizi oslabí, ale nezničí (jako v HOI4)
     const needsEdit = org !== d.org || d.rt > 0 || d.hold > 0 || attr > 0;
     if (!needsEdit) continue;

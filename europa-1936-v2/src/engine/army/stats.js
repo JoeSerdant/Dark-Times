@@ -6,7 +6,7 @@
 import { BATTALIONS, SUPPORT, EQUIP_LEVEL_MULT, GRID } from '../../data/army/index.js';
 import { multOf, ONE } from '../design/core.js';
 
-const TERR_KEYS = [0, 1, 2, 3, 4, 5, 6, 'r'];
+const TERR_KEYS = [0, 1, 2, 3, 4, 5, 6, 7, 'r'];
 const cache = new WeakMap();      // šablona → statistiky při úrovni 1
 const lvCache = new WeakMap();    // objekt úrovní výzbroje → (šablona → statistiky)
 
@@ -74,7 +74,7 @@ export function deriveStats(tpl, lvl = null) {
   for (const key of TERR_KEYS) {
     let atk = 0, def = 0, mov = 0;
     for (const u of line) {
-      const t = u.terr[key];
+      const t = u.terr[key] ?? (key === 7 ? u.terr[1] : null);   // P17: prapor bez vlastních čísel pro džungli bojuje jako v lese
       if (t) { atk += u.men * (t.atk || 0); def += u.men * (t.def || 0); mov += u.men * (t.mov || 0); }
     }
     if (lineMen && (atk || def || mov)) s.terr[key] = { atk: atk / lineMen, def: def / lineMen, mov: mov / lineMen };

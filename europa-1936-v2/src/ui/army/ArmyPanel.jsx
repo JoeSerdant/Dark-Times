@@ -1,7 +1,7 @@
 import { memo, useMemo, useRef, useState } from 'react';
 import { uiStore, useUi, useGameSlow, useGame } from '../store.js';
 import { Icon } from '../common/Icon.jsx';
-import { abilityOf, ABILITIES, ABILITY_IDS, GEN_HIRE, armyTree, divisionView, generalsOf, TRAITS, PLAN_MODES, MODE_NAMES } from '../../engine/index.js';
+import { abilityOf, ABILITIES, ABILITY_IDS, GEN_HIRE, armyTree, divisionView, generalsOf, TRAITS, PLAN_MODES, MODE_NAMES, traitProgress, EXP_KINDS, ARMY } from '../../engine/index.js';
 import {
   playerIdx, armyAbility, selectArmy, selectGroup, toggleDivision, setOpen, focusProvince, newArmy, newGroup, renameArmyTo, renameGroupTo, disbandArmyById,
   disbandGroupById, moveDivisionsToArmy, moveArmiesToGroup, setCommander, hireGen, promoteGen, genHireCost, startPlanEdit, clearArmyPlan, setArmyPlanMode, ownSelected,
@@ -68,6 +68,19 @@ function Skills({ g }) {
   return <span className="gc-skills">{SKILLS.map(([k, n]) => <i key={k} title={`${n}: ${g[k] || 1}`}><Icon name={SKILL_ICON[k]} size={12} />{g[k] || 1}</i>)}</span>;
 }
 
+/** P17: vlastnost, kterou se velitel v bojích učí (nejbližší), s ukazatelem postupu. */
+function Learning({ gen }) {
+  if (gen.tr.length >= ARMY.TRAIT_MAX) return null;
+  const p = traitProgress(gen)[0];
+  if (!p || p.share < 0.05) return null;
+  const T = TRAITS[p.t];
+  return (
+    <span className="gc-learn" title={`Učí se z bojů (${EXP_KINDS[T.earn.k]}): ${T.n} – ${T.info}`}>
+      {T.n} {Math.round(p.share * 100)} %<i style={{ width: `${Math.round(p.share * 100)}%` }} />
+    </span>
+  );
+}
+
 /** UI12: karta velitele jako v HOI4 – portrét s úrovní, hodnost a jméno, dovednosti, vlastnosti jako odznaky. */
 function GenCard({ g, on, note, onPick }) {
   const body = (
@@ -77,6 +90,7 @@ function GenCard({ g, on, note, onPick }) {
         <i>{RANK_NAMES[g.gen.r]}</i><b>{g.gen.nm}</b>
         <Skills g={g.gen} />
         {g.gen.tr.length ? <span className="gc-tr">{g.gen.tr.map((t) => <span key={t} className="gc-trait" title={traitTip(t)}>{TRAITS[t] ? TRAITS[t].n : t}</span>)}</span> : null}
+        <Learning gen={g.gen} />
         {note ? <span className="pick-sub">{note}</span> : null}
       </span>
     </>

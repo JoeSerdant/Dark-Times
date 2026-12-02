@@ -185,7 +185,7 @@ describe('svět: geometrie', () => {
 
 describe('svět: terén a regiony', () => {
   it('rozložení terénu je rozumné', () => {
-    const cnt = new Array(7).fill(0);
+    const cnt = new Array(8).fill(0);   // P17: 7 = džungle
     for (let p = 1; p <= W.L; p++) cnt[W.terrain[p]]++;
     expect(cnt[0]).toBeGreaterThan(W.L * 0.25);   // roviny
     expect(cnt[3]).toBeGreaterThan(W.L * 0.05);   // hory
@@ -205,5 +205,26 @@ describe('svět: terén a regiony', () => {
     expect(W.vp[berlin]).toBeGreaterThan(30);
     expect(W.terrain[berlin]).toBe(6);
     expect(W.portSea[find('Hamburk')] || W.portSea[find('Kiel')]).toBeGreaterThan(0);
+  });
+});
+
+describe('džungle (P17)', () => {
+  it('džungle je les v tropickém a monzunovém podnebí; má pravidla, jméno i barvu', async () => {
+    const { TERRAIN_RULES, TERRAIN_CS, deriveStats, TPL_KINDS } = await import('../src/engine/index.js');
+    const { TERRAIN_COLORS } = await import('../src/ui/map/colors.js');
+    let jungle = 0;
+    for (let p = 1; p <= W.L; p++) {
+      const cl = W.regions[W.region[p] - 1][1];
+      if (W.terrain[p] === 7) { jungle++; expect(/^(tropical|monsoon)/.test(cl)).toBe(true); }
+      if (W.terrain[p] === 1) expect(/^(tropical|monsoon)/.test(cl)).toBe(false);
+    }
+    expect(jungle).toBeGreaterThan(100);
+    expect(TERRAIN_RULES.length).toBe(8);
+    expect(TERRAIN_RULES[7].atk).toBeLessThan(TERRAIN_RULES[1].atk);
+    expect(TERRAIN_RULES[7].cost).toBeGreaterThan(TERRAIN_RULES[1].cost);
+    expect(TERRAIN_CS[7]).toBe('Džungle');
+    expect(TERRAIN_COLORS.length).toBe(8);
+    const tank = deriveStats({ o: 1, nm: 'T', reg: TPL_KINDS.tank.reg, sup: TPL_KINDS.tank.sup });
+    expect(tank.terr[7]).toEqual(tank.terr[1]);   // prapor bez vlastních čísel pro džungli bojuje jako v lese
   });
 });

@@ -43,10 +43,12 @@ export function validateState(s) {
   if (!s.ind.mkt || !Array.isArray(s.ind.mkt.off) || !Array.isArray(s.ind.mkt.deals)) return 'Uložená hra je poškozená (trh s výzbrojí).';   // S5b
   if (!s.ind.bux || typeof s.ind.bux !== 'object') return 'Uložená hra je poškozená (konstrukční kanceláře).';   // S5a
   if (!Array.isArray(s.cmd.hired)) return 'Uložená hra je poškozená (velitelé).';   // P12
+  if (!isArr(s.mil.gens) || s.mil.gens.some((g) => g && (!isArr(g.tr) || (g.ex !== undefined && (!g.ex || typeof g.ex !== 'object'))))) return 'Uložená hra je poškozená (zkušenosti velitelů).';   // P17
   if (!s.nat.mech || typeof s.nat.mech !== 'object') return 'Uložená hra je poškozená (národní mechaniky).';   // S4
   if (s.nav.fleets.some((f) => f && (!f.lv || typeof f.lv !== 'object'))) return 'Uložená hra je poškozená (úrovně lodí flotil).';   // S9
   if (!s.ind.dmg || typeof s.ind.dmg !== 'object' || !s.air.az || typeof s.air.az !== 'object') return 'Uložená hra je poškozená (bombardování a vzdušné zóny).';   // S8
   if (!s.occ.law || typeof s.occ.law !== 'object' || !s.occ.col || typeof s.occ.col !== 'object') return 'Uložená hra je poškozená (okupační zákony).';   // S7
+  if (!s.occ.core || typeof s.occ.core !== 'object' || !isArr(s.dip.emb)) return 'Uložená hra je poškozená (jádra území nebo embarga).';   // P18
   if (!isArr(s.dip.fac) || s.dip.fac.length !== w.owners.length || !isArr(s.dip.sub) || !isArr(s.dip.conf) || !isArr(s.dip.gar) || !isArr(s.dip.au) || !isArr(s.dip.acc) || !isArr(s.dip.ult) || !isArr(s.dip.nap) || !isArr(s.dip.napq) || !isArr(s.dip.exile) || !isArr(s.dip.ally0) || !isArr(s.dip.att) || s.dip.ally0.length !== w.owners.length || !s.dip.goal || typeof s.dip.goal !== 'object' || !s.dip.wtx || typeof s.dip.wtx !== 'object') return 'Uložená hra je poškozená (diplomacie).';
   return null;
 }

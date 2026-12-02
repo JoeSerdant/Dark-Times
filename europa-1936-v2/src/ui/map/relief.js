@@ -15,6 +15,7 @@ export const TERRAIN_RELIEF = [
   { h: 0.04, amp: 0.02 },   // bažiny
   { h: 0.16, amp: 0.1 },    // poušť
   { h: 0.12, amp: 0.03 },   // město
+  { h: 0.22, amp: 0.07 },   // džungle
 ];
 
 /** Celočíselný hash dvou souřadnic → 0–1 (deterministický, bez Math.random). */

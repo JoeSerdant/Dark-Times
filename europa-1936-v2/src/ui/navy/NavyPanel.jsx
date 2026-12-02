@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useGameSlow, useUi } from '../store.js';
 import { Icon } from '../common/Icon.jsx';
-import { navyOf, SHIPS, SHIP_IDS, getWorld, industryOf, NAV_MISSIONS, NAV_MISSION_IDS } from '../../engine/index.js';
+import { navyOf, SHIPS, SHIP_IDS, getWorld, industryOf, NAV_MISSIONS, NAV_MISSION_IDS, NAV } from '../../engine/index.js';
 import { playerIdx, newFleet, selectFleet, fleetMission, refitOwnFleet, stopSelectedFleet, disbandSelectedFleet, renameSelectedFleet, selectLabel } from '../actions.js';
 import { fmtInt, fmtDays } from '../format.js';
 import { EquipIcon } from '../industry/EquipIcon.jsx';
@@ -35,6 +35,11 @@ function Fleet({ f, sel, home }) {
       {f.deck ? (
         <div className={`fl-deck ${f.planes < f.deck ? 'low' : ''}`} title="Palubní letouny: první úder v bitvě a podpora bojů na pobřeží. Doplňují se z rezervy letectva v domovském přístavu.">
           <Icon name="plane" size={14} /><span className="deck-bar"><i style={{ width: `${(100 * f.planes) / f.deck}%` }} /></span><b>{f.planes}/{f.deck}</b>
+        </div>
+      ) : null}
+      {f.screen !== null && f.screen !== undefined ? (
+        <div className={`fl-deck ${f.screen < 1 ? 'low' : ''}`} title={`Krytí těžkých lodí: torpédoborce a polovina křižníků chrání bitevní a letadlové lodě (plně ${NAV.SCREEN_PER_CAP} lehké lodě na jednu těžkou). Flotila bez krytí utrpí v bitvě až o ${Math.round(NAV.UNSCREENED * 100)} % větší ztráty. Početnější flotila se hůř rozvine do sestavy a střílí méně přesně.`}>
+          <Icon name="shield" size={14} /><span className="deck-bar"><i style={{ width: `${Math.round(f.screen * 100)}%`, background: f.screen < 1 ? '#d9a441' : '#6fae6a' }} /></span><b>{Math.round(f.screen * 100)} %</b>
         </div>
       ) : null}
       {f.dm ? (

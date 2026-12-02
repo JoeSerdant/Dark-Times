@@ -4,7 +4,7 @@ import { useGameSlow, useUi } from '../store.js';
 import { Icon } from '../common/Icon.jsx';
 import {
   getWorld, industryOf, stateIndustry, projectEta, allCountries, countryName, slotsUsed, slotsOf, atWar,
-  BUILDINGS, BUILDING_IDS, producibleEquip, EQUIP, EQUIP_PROD, RESOURCES, RES_IDS, IND, SHIPS, SHIP_IDS, PLANES, PLANE_IDS, isUnlocked, tradeStatus, convoysOf, tradeRoute,
+  BUILDINGS, BUILDING_IDS, producibleEquip, EQUIP, EQUIP_PROD, RESOURCES, RES_IDS, IND, SHIPS, SHIP_IDS, PLANES, PLANE_IDS, isUnlocked, tradeStatus, convoysOf, tradeRoute, embargoed,
   MKT, CONV, marketPrice, marketOffers, marketDeals, offerBlock, buyBlock, freeCivFor,
 } from '../../engine/index.js';
 import {
@@ -257,7 +257,7 @@ function Market({ state, me, res, out }) {
       const v = out ? x.dem - x.ext - x.imp : x.ext - x.dem - x.exp;
       if (v < 0.25) continue;
       const route = tradeRoute(state, out ? me : c.idx, out ? c.idx : me);
-      list.push({ o: c.idx, tag: w.owners[c.idx].tag, name: c.name, v, sea: !!(route && route.sea), war: atWar(state, me, c.idx) });
+      list.push({ o: c.idx, tag: w.owners[c.idx].tag, name: c.name, v, sea: !!(route && route.sea), war: atWar(state, me, c.idx), emb: embargoed(state, me, c.idx) });   // P18
     }
     return list.sort((a, b) => b.v - a.v).slice(0, 18);
   }, [day, res, out, me]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -266,12 +266,12 @@ function Market({ state, me, res, out }) {
   return (
     <div className="market" role="list" aria-label="Trh">
       {rows.map((x) => (
-        <div key={x.o} className={`mk-card ${x.war ? 'war' : ''}`} role="listitem">
+        <div key={x.o} className={`mk-card ${x.war || x.emb ? 'war' : ''}`} role="listitem" title={x.emb ? 'Mezi vámi platí embargo.' : undefined}>
           <Flag tag={x.tag} width={30} />
           <span className="mk-nm"><b>{x.name}</b><span className="mk-bar"><i style={{ width: `${(100 * x.v) / top}%` }} /></span></span>
           <span className="mk-v" title={out ? 'Nedostatek země za den' : 'Přebytek země za den'}>{fmtNum(x.v, 1)}</span>
           <span className="mk-route" title={x.sea ? 'Po moři – potřebuje konvoje' : 'Po souši'}><Icon name={x.sea ? 'ship' : 'road'} size={15} /></span>
-          {[1, 3].map((n) => <button key={n} className="mk-buy" disabled={x.war || n > x.v + 0.5} onClick={() => newTrade(x.o, res, n, out)} title={`${out ? 'Vyvážet' : 'Dovážet'} ${n} za den`}>+{n}</button>)}
+          {[1, 3].map((n) => <button key={n} className="mk-buy" disabled={x.war || x.emb || n > x.v + 0.5} onClick={() => newTrade(x.o, res, n, out)} title={`${out ? 'Vyvážet' : 'Dovážet'} ${n} za den`}>+{n}</button>)}
         </div>
       ))}
     </div>

@@ -1,8 +1,9 @@
 // Velitelé: bonusy z dovedností a rysů, zkušenosti a postup úrovní.
 import { C } from './constants.js';
-import { TRAITS } from '../../data/army/index.js';
+import { TRAITS, EARN_IDS } from '../../data/army/index.js';
 
-export const MOD_KEYS = ['atk', 'def', 'planCap', 'planGain', 'supUse', 'speed', 'orgRegen', 'atkArm', 'atkInf', 'defInf', 'hillAtk', 'hillDef'];
+export const MOD_KEYS = ['atk', 'def', 'planCap', 'planGain', 'supUse', 'speed', 'orgRegen', 'atkArm', 'atkInf', 'defInf', 'hillAtk', 'hillDef',
+  'forAtk', 'forDef', 'marAtk', 'marDef', 'desAtk', 'desDef', 'urbAtk', 'urbDef', 'rivAtk', 'winter'];   // P17: terén, řeky a zima
 export const ZERO_MODS = Object.freeze(Object.fromEntries(MOD_KEYS.map((k) => [k, 0])));
 
 const cache = new WeakMap();
@@ -49,3 +50,28 @@ export const genLevel = (g) => g.a + g.d + g.pl + g.lg + (g.mn || 1) - 4;
 
 /** Zkušenosti potřebné ke zvýšení z úrovně `lv` o jednu (lineárně: úroveň 6 = 360). */
 export const xpForLevel = (lv) => C.LEADER_XP_LEVEL * Math.max(1, lv);
+
+/** P17: postup velitele k rysům z bojů – [{ t, share }] od nejbližšího; jen rysy, které ještě nemá a k nimž už něco nasbíral. */
+export function traitProgress(g) {
+  const ex = g && g.ex;
+  if (!ex) return [];
+  const out = [];
+  for (const t of EARN_IDS) {
+    if (g.tr.includes(t)) continue;
+    const e = TRAITS[t].earn, v = ex[e.k] || 0;
+    if (v > 0) out.push({ t, share: Math.min(1, v / e.need) });
+  }
+  return out.sort((a, b) => b.share - a.share);
+}
+
+/** P17: rys, který si velitel v bojích zasloužil (ze splněných ten s největší rezervou), jinak null; nejvýš `C.TRAIT_MAX` rysů. */
+export function traitToEarn(g) {
+  if (!g || !g.ex || g.tr.length >= C.TRAIT_MAX) return null;
+  let best = null, bv = 1;
+  for (const t of EARN_IDS) {
+    if (g.tr.includes(t)) continue;
+    const e = TRAITS[t].earn, v = (g.ex[e.k] || 0) / e.need;
+    if (v >= bv) { best = t; bv = v; }
+  }
+  return best;
+}

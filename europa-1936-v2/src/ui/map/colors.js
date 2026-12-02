@@ -16,7 +16,7 @@ export const SEA_COLOR = '#17364f';
 export const LAKE_COLOR = '#3f6d8f';
 export const VOID_COLOR = '#25282c';
 
-export const TERRAIN_COLORS = ['#c9d194', '#6f9b60', '#c4ad78', '#9d8e83', '#80b1a6', '#ead99f', '#a9a9b2'];
+export const TERRAIN_COLORS = ['#c9d194', '#6f9b60', '#c4ad78', '#9d8e83', '#80b1a6', '#ead99f', '#a9a9b2', '#3f7d4c'];
 
 export const MODES = [
   { id: 'political', name: 'Politická', hint: 'Vlastníci provincií' },

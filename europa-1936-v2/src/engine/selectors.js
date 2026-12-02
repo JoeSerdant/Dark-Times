@@ -1,4 +1,5 @@
 // Dotazy na stav: čisté funkce (state, ...) → hodnota. Drahé souhrny se cachují podle `ownerVer` (stav je neměnný, takže stačí WeakMap).
+import { coreManFactor } from './dip/cores.js';   // P18
 import { FORMABLES as FORMABLES_ } from '../data/nat/formables.js';
 import { getWorld } from './world.js';
 import { dateOfHour, formatDate, formatClock, formatWeekday } from './time.js';
@@ -39,14 +40,23 @@ export function countryStats(state, tag) {
   const w = getWorld();
   const idx = w.ownerIdx[tag];
   if (!idx) return null;
-  return memo(state, `stats:${tag}`, () => {
-    const list = provincesByOwner(state)[idx];
-    let pop = 0, area = 0, vp = 0, manPop = 0;
-    const states = new Set();
-    for (const p of list) { pop += w.pop[p]; manPop += w.manPop ? w.manPop[p] : w.pop[p]; area += w.area[p]; vp += w.vp[p]; states.add(w.provState[p]); }
-    const o = w.owners[idx];
-    return { tag, provinces: list.length, states: states.size, pop, manPop, area, vp, capital: o.cap };   // W1: manPop = obyvatelé pro lidskou sílu (kolonie zlomkem)
-  });
+  // P18: `manCore` (lidská síla s nejádrovým územím zlomkem) závisí i na začleněných jádrech – přepočet, když se změní `occ.core`
+  const core = (state.occ && state.occ.core) || null;
+  const box = memo(state, `stats:${tag}`, () => ({ core: undefined, v: null }));
+  if (box.v && box.core === core) return box.v;
+  const list = provincesByOwner(state)[idx];
+  let pop = 0, area = 0, vp = 0, manPop = 0, manCore = 0;
+  const states = new Set(), kOf = new Map();
+  for (const p of list) {
+    const s = w.provState[p], mp = w.manPop ? w.manPop[p] : w.pop[p];
+    let k = kOf.get(s);
+    if (k === undefined) { k = coreManFactor(state, idx, s); kOf.set(s, k); }
+    pop += w.pop[p]; manPop += mp; manCore += mp * k; area += w.area[p]; vp += w.vp[p]; states.add(s);
+  }
+  const o = w.owners[idx];
+  box.core = core;
+  box.v = { tag, provinces: list.length, states: states.size, pop, manPop, manCore, area, vp, capital: o.cap };   // W1: manPop = obyvatelé pro lidskou sílu (kolonie zlomkem); P18: manCore s nejádry zlomkem
+  return box.v;
 }
 
 /** Seznam všech zemí (statický, bez rezervních zemí, které vznikají za hry): { tag, idx, name, color, capital }. */

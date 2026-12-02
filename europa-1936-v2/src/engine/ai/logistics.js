@@ -1,5 +1,6 @@
 // AI: palivo (M87). Země, které palivo dochází, si týdně sjedná dovoz ropy od vývozce s největším přebytkem (stejný příkaz jako hráč: `addTrade`),
 // přestane motorizovat armádu (`desiredMix`) a při vážném nedostatku nechá bombardéry na zemi (`aiAir`).
+import { embargoed } from '../dip/embargo.js';   // P18
 import { getWorld } from '../world.js';
 import { fuelOf } from '../fuel/index.js';
 import { industryOf } from '../industry/selectors.js';
@@ -24,7 +25,7 @@ export function resSupplier(state, o, res, min = AI.FUEL_SURPLUS_MIN) {
   const w = getWorld(), player = playerOf(state);
   let best = null, bk = -Infinity;
   for (let x = 1; x < w.owners.length; x++) {
-    if (x === o || x === player || state.dip.cap[x] || atWar(state.mil, o, x) || relOf(state, o, x) < AI.FUEL_REL_MIN) continue;
+    if (x === o || x === player || state.dip.cap[x] || atWar(state.mil, o, x) || relOf(state, o, x) < AI.FUEL_REL_MIN || embargoed(state, o, x)) continue;   // P18: embargo
     if (state.ind.trade.some((d) => d.from === x && d.to === o && d.res === res)) continue;
     if (state.ind.trade.filter((d) => d.from === x || d.to === x).length >= I.TRADE_MAX - AI.TRADE_SPARE) continue;   // vývozce zahlcený smlouvami
     const r = industryOf(state, x).res[res];

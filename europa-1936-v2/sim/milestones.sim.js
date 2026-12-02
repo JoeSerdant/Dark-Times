@@ -35,9 +35,15 @@ it('milníky války', () => {
     ['válka SSSR–Japonsko', (l) => l.k === 'war' && pair(l, 'SOV', 'JAP')],
     ['kapitulace Japonska', (l) => l.k === 'cap' && l.o === I('JAP')],
   ];
-  const got = new Map(), govs = [], wars = [], caps = [], vols = [], wear = [];
+  const got = new Map(), govs = [], wars = [], caps = [], vols = [], wear = [], traits = [];
   const MAJ = ['GER', 'SOV', 'ENG', 'FRA', 'ITA', 'JAP', 'USA', 'CHI'];   // P16: ztráty (tis.) a podpora války velmocí každého půl roku
   let seen = 0, capLost = '';
+  const seenTr = new Map();   // P17: index velitele → počet vlastností, když jsme ho poprvé viděli
+  const learned = (s, t) => {
+    let n = 0;
+    s.mil.gens.forEach((g, i) => { if (!g || g.o !== I(t)) return; if (!seenTr.has(i)) seenTr.set(i, g.tr.length); n += g.tr.length - seenTr.get(i); });
+    return n;
+  };
   const me = cfg.player ? w.ownerIdx[cfg.player] : 0;
   const last = simulate(cfg, END, (s) => {
     if (me && !capLost && s.ctrl[w.owners[me].cap] !== me && !s.dip.cap[me]) capLost = dateOf(s);   // F2 B2: hráč poprvé přišel o hlavní město
@@ -51,6 +57,11 @@ it('milníky války', () => {
     }
     seen = s.log.n;
     if (s.tick % (24 * 182) === 0) wear.push(`${dateOf(s)} ` + MAJ.map((t) => `${t} ${Math.round((s.mil.cas[I(t)] || 0) / 1000)}k/${Math.round(s.pol.own[I(t)].ws * 100)}%`).join(' '));
+    if (!seenTr.size || s.tick % (24 * 182) === 0) {   // P17: vlastnosti velitelů z bojů (přibyté od prvního spatření velitele) podle zemí
+      const exk = (t) => Math.round(s.mil.gens.reduce((n, g) => n + (g && g.o === I(t) && g.ex ? Object.values(g.ex).reduce((a, b) => a + b, 0) : 0), 0) / 1000);   // nasbíraná zkušenost (tis. hodin)
+      const got = MAJ.map((t) => `${t} ${learned(s, t)}/${exk(t)}k`).join(' ');
+      if (s.tick % (24 * 182) === 0) traits.push(`${dateOf(s)} ${got}`);
+    }
     return false;
   });
   const out = [`Milníky: semínko ${cfg.seed}, hráč ${cfg.player || 'pozorovatel'}, historická AI ${cfg.hist ? 'ano' : 'ne'}, do ${dateOf(last)}`];
@@ -61,6 +72,7 @@ it('milníky války', () => {
   out.push(`kapitulace (${caps.length}): ${caps.join('; ') || 'žádné'}`);
   out.push(`dobrovolníci (${vols.length}): ${vols.join('; ') || 'žádní'}`);
   out.push(`ztráty a podpora války (${wear.length}):`, ...wear.map((x) => `  ${x}`));
+  out.push(`vlastnosti velitelů z bojů (${traits.length}):`, ...traits.map((x) => `  ${x}`));
   writeReport('milestones', cfg, out);
   expect(got.size).toBeGreaterThanOrEqual(0);
 });

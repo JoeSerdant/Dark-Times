@@ -1,5 +1,6 @@
 // Příkazy průmyslu (M19): čisté funkce `(state, …) → state`; neplatný vstup vrací tentýž objekt. Země jsou indexy (`o`), státy ids.
 // Příkazy nehlídají, komu věci patří vůči hráči – to dělá `ui/actions.js` (engine je neutrální pro AI).
+import { embargoed } from '../dip/embargo.js';   // P18
 import { CONVERSIONS } from '../../data/industry/conversions.js';
 import { nearTrack } from '../army/logistics.js';
 import { getWorld } from '../world.js';
@@ -122,6 +123,7 @@ export function addTrade(state, from, to, res, amt) {
   if (!ok(from) || !ok(to) || from === to || !RESOURCES[res]) return state;
   if (!(amt > 0) || amt > I.TRADE_AMT_MAX) return state;
   if (state.mil.wars.some(([a, b]) => (a === from && b === to) || (a === to && b === from))) return state;
+  if (embargoed(state, from, to)) return state;   // P18
   if (ind.trade.filter((d) => d.from === from || d.to === from || d.from === to || d.to === to).length >= I.TRADE_MAX) return state;
   const id = ind.jn + 1;
   return patch(state, { jn: id, trade: [...ind.trade, { id, from, to, res, amt: Math.round(amt * 10) / 10, got: 0 }] });
