@@ -58,7 +58,8 @@ it('milníky války', () => {
     seen = s.log.n;
     if (s.tick % (24 * 182) === 0) wear.push(`${dateOf(s)} ` + MAJ.map((t) => `${t} ${Math.round((s.mil.cas[I(t)] || 0) / 1000)}k/${Math.round(s.pol.own[I(t)].ws * 100)}%`).join(' '));
     if (!seenTr.size || s.tick % (24 * 182) === 0) {   // P17: vlastnosti velitelů z bojů (přibyté od prvního spatření velitele) podle zemí
-      const got = MAJ.map((t) => `${t} ${learned(s, t)}`).join(' ');
+      const exk = (t) => Math.round(s.mil.gens.reduce((n, g) => n + (g && g.o === I(t) && g.ex ? Object.values(g.ex).reduce((a, b) => a + b, 0) : 0), 0) / 1000);   // nasbíraná zkušenost (tis. hodin)
+      const got = MAJ.map((t) => `${t} ${learned(s, t)}/${exk(t)}k`).join(' ');
       if (s.tick % (24 * 182) === 0) traits.push(`${dateOf(s)} ${got}`);
     }
     return false;
