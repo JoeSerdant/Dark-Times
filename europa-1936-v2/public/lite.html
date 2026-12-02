@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1420">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Dark Times lite</title>
+<style>
+/* ===== ZÁKLADNÍ VZHLED ===== */
+:root{--bg:#0b1322;--panel:rgba(14,22,36,.94);--line:rgba(255,255,255,.12);--txt:#eef2f7;--muted:#9fb0c6;--acc:#f2c14e;--blue:#3d7ef5;--red:#ff5a4a;--green:#4ad07a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#map{position:fixed;inset:0;touch-action:none;display:block}
+#map.hand{cursor:pointer}#map.drag{cursor:grabbing}
+@media (hover:hover) and (pointer:fine){.bigbtn:hover,.ibtn:hover,.doc:hover,.seg button:hover{filter:brightness(1.15)}}
+kbd{display:inline-block;background:rgba(255,255,255,.12);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font:700 12px system-ui;color:var(--txt);margin:0 1px}
+.hidden{display:none!important}
+button{font-family:inherit;color:inherit;cursor:pointer}
+
+/* Horní lišta */
+#hud{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;gap:6px;align-items:center;pointer-events:none;
+  padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 14px calc(env(safe-area-inset-left) + 8px);
+  background:linear-gradient(rgba(6,10,18,.9),rgba(6,10,18,0))}
+#hud>*{pointer-events:auto}
+.chips{display:flex;gap:5px;flex:1;min-width:0;overflow:hidden}
+.chip{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 9px;height:40px;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip small{color:var(--muted);font-weight:600;font-size:11px}
+.ibtn{width:46px;height:46px;flex:none;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:20px;display:grid;place-items:center;font-weight:800}
+.ibtn:active{transform:scale(.94)}
+.ibtn.on{background:#2d5fb8}
+
+/* Spodní lišta */
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;justify-content:center;align-items:flex-end;pointer-events:none;
+  padding:20px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);
+  background:linear-gradient(rgba(6,10,18,0),rgba(6,10,18,.75))}
+#bottom>*{pointer-events:auto}
+.bigbtn{flex:1;max-width:230px;min-height:60px;border-radius:16px;border:none;font-weight:800;font-size:16px;color:#fff;line-height:1.1;
+  background:linear-gradient(#3569c8,#1f4590);box-shadow:0 4px 0 #142f63,0 8px 18px rgba(0,0,0,.45);padding:6px 10px;position:relative}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #142f63,0 4px 10px rgba(0,0,0,.4)}
+.bigbtn small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+.bigbtn.green{background:linear-gradient(#3aa860,#22783f);box-shadow:0 4px 0 #15532a,0 8px 18px rgba(0,0,0,.45)}
+.bigbtn.gold{background:linear-gradient(#e2a92e,#b67a12);box-shadow:0 4px 0 #7a510a,0 8px 18px rgba(0,0,0,.45)}
+.bigbtn.red{background:linear-gradient(#d9483b,#a32a20);box-shadow:0 4px 0 #6d1a13,0 8px 18px rgba(0,0,0,.45)}
+.bigbtn.gray{background:linear-gradient(#3a4558,#283142);box-shadow:0 4px 0 #171d28,0 8px 18px rgba(0,0,0,.45)}
+.pulse{animation:pulse 1s infinite}
+@keyframes pulse{50%{filter:brightness(1.35);transform:scale(1.03)}}
+.badge{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;border-radius:10px;font-size:12px;padding:2px 7px;font-weight:800}
+
+/* Toasty (krátké zprávy) */
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 12px}
+.toast{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:14px;font-weight:600;max-width:440px;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:tin .25s ease-out;text-align:center}
+.toast.ev{border-color:var(--acc);background:rgba(50,38,10,.95)}
+.toast.bad{border-color:var(--red);background:rgba(60,16,14,.95)}
+.toast.good{border-color:var(--green);background:rgba(12,48,26,.95)}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+#coach{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:5;background:rgba(242,193,78,.96);color:#1c1405;font-weight:700;font-size:14px;border-radius:14px;padding:10px 14px;max-width:min(92vw,440px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4);pointer-events:none}
+
+/* Panely (sheet = vyjíždí zespodu) */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;margin:0 auto;max-width:560px;max-height:82%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;
+  padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -10px 40px rgba(0,0,0,.5);animation:sup .22s ease-out;-webkit-overflow-scrolling:touch}
+@keyframes sup{from{transform:translateY(40px);opacity:0}}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.row>.bigbtn{max-width:none}
+.card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:15px}
+.doc{flex:1;min-width:92px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.04);padding:10px 6px;text-align:center;font-size:13px;font-weight:700;line-height:1.35}
+.doc.sel{border-color:var(--acc);background:rgba(242,193,78,.15)}
+.doc b{font-size:22px;display:block}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#ff8a3d);width:0}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.muted{color:var(--muted);font-size:13px}
+
+/* Celostránkové překryvy (menu, konec, puzzle) */
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);overflow:auto}
+.dim{background:radial-gradient(ellipse at center,rgba(8,14,26,.55),rgba(4,8,16,.9))}
+.mcard{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6);margin:auto}
+.title{font-size:34px;font-weight:900;letter-spacing:1px;text-align:center;margin:4px 0 2px;background:linear-gradient(#ffe08a,#e08a1e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4a2a00)}
+.tag{text-align:center;color:var(--muted);margin-bottom:16px;font-size:14px}
+.mcard .bigbtn{display:block;width:100%;max-width:none;margin:10px 0}
+.seg{display:flex;gap:6px;margin:6px 0 12px}
+.seg button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:13px;padding:4px}
+.seg button.sel{border-color:var(--acc);background:rgba(242,193,78,.16)}
+.help{font-size:14px;line-height:1.5}
+.help li{margin:6px 0}
+
+/* Puzzle */
+#puzzle{flex-direction:column;background:radial-gradient(ellipse at center,#1d2738,#0a0f18);gap:10px}
+#pzHead{width:100%;max-width:520px;display:flex;gap:8px;align-items:center}
+#pzHead .chip{flex:1;justify-content:center;font-size:15px;height:46px}
+#pzTime{width:100%;max-width:520px;height:12px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}
+#pzTime>i{display:block;height:100%;background:linear-gradient(90deg,#4ad07a,#f2c14e);width:100%}
+#pz{touch-action:none;display:block;border-radius:18px}
+@media (max-width:440px){#hDateC,#hQ{display:none}#hud .ibtn{width:42px;height:42px;font-size:18px}.chip{padding:0 7px}#hud{gap:5px}}
+#puzzle .bigbtn{flex:none;min-height:56px}
+@media (orientation:landscape) and (max-height:520px){#pzInfo{display:none}}
+#pzInfo{color:var(--muted);font-size:14px;text-align:center;max-width:420px}
+
+/* ---- polish: sklo, lesk, jemné animace ---- */
+.chip,.ibtn,.toast,.sheet,.mcard,#pzHead .chip{backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3)}
+.chip,.ibtn{background:linear-gradient(180deg,rgba(30,42,62,.88),rgba(14,22,36,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.3)}
+.bigbtn{overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.35);letter-spacing:.2px}
+.bigbtn::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0));border-radius:16px 16px 0 0;pointer-events:none}
+.sheet,.mcard{background:linear-gradient(180deg,rgba(24,34,52,.95),rgba(12,18,30,.96));box-shadow:0 -10px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:-6px auto 10px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+.toast{animation:tin .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tin{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+.title{font-size:38px;letter-spacing:2px}
+.mcard{animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}}
+.bar>i{transition:width .25s}
+#pz{box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.06)}
+#pzTime>i{transition:width .1s linear}
+.doc{transition:transform .12s}.doc.sel{transform:translateY(-2px);box-shadow:0 6px 16px rgba(242,193,78,.2)}
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<!-- HORNÍ LIŠTA -->
+<div id="hud" class="hidden">
+  <button class="ibtn" id="bMenu" aria-label="Menu" title="Menu (Esc)">☰</button>
+  <div class="chips">
+    <div class="chip">🔫 <span id="hRif">0</span><small id="hInc"></small></div>
+    <div class="chip">⚔️ <span id="hDiv">0</span><small id="hQ"></small></div>
+    <div class="chip" id="hDateC">📅 <span id="hDate"></span></div>
+  </div>
+  <button class="ibtn" id="bPause" aria-label="Pauza" title="Pauza (mezerník)">⏸</button>
+  <button class="ibtn" id="bSpeed" aria-label="Rychlost" title="Rychlost (1 / 2 / 3)">1×</button>
+  <button class="ibtn" id="bFs" aria-label="Celá obrazovka" title="Celá obrazovka (F)">⛶</button>
+</div>
+
+<!-- SPODNÍ LIŠTA -->
+<div id="bottom" class="hidden">
+  <button class="bigbtn gold" id="bProd" title="Výroba (V)">🏭 Výroba<small id="bProdS">auto</small><span class="badge hidden" id="bProdB">⚡</span></button>
+  <button class="bigbtn green" id="bRes" title="Rezerva na průlom (R) · všem frontám (Shift+R nebo pravé tlačítko)">🎖️ Rezerva <span id="bResN">0</span><small id="bResS">podrž = všem frontám</small></button>
+  <button class="ibtn" id="bNuke" style="width:60px;height:60px;border-radius:16px;font-size:24px;background:linear-gradient(#5a1a1a,#2a0a0a)" aria-label="ICBM" title="ICBM (N)">☢️</button>
+  <button class="ibtn" id="bHome" style="width:60px;height:60px;border-radius:16px;font-size:24px" aria-label="Domů" title="Na hlavní město (H)">⌖</button>
+</div>
+
+<div id="toasts"></div>
+<div id="coach" class="hidden"></div>
+
+<!-- PANEL FRONTY (dlouhé podržení odznaku) -->
+<div id="frontSheet" class="sheet hidden"></div>
+<!-- PANEL VÝROBY -->
+<div id="prodSheet" class="sheet hidden"></div>
+<!-- INFO O STÁTU -->
+<div id="stateSheet" class="sheet hidden"></div>
+
+<!-- PUZZLE: ZÁSOBOVACÍ POTRUBÍ -->
+<div id="puzzle" class="overlay hidden">
+  <div id="pzHead">
+    <div class="chip">✅ <span id="pzSolved">0</span></div>
+    <div class="chip">⚔️ +<span id="pzReward">0</span> div.</div>
+    <div class="chip">⏱ <span id="pzSec">0</span> s</div>
+  </div>
+  <div id="pzTime"><i></i></div>
+  <canvas id="pz"></canvas>
+  <div id="pzInfo">Klepáním otáčej trubky. Pušky z továrny ⚙️ musí dotéct do <b>všech</b> dílků. Po každé vyřešené síti máš znovu plný čas.</div>
+  <button class="bigbtn gray" id="pzQuit" style="max-width:260px;width:100%">Ukončit směnu</button>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="overlay dim"><div class="mcard" id="menuCard"></div></div>
+<!-- PAUZA / KONEC -->
+<div id="pauseOv" class="overlay dim hidden"><div class="mcard" id="pauseCard"></div></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   DARK TIMES LITE – zjednodušená strategie ve stylu Hearts of Iron
+   Struktura kódu:
+   1) Pomocné funkce (náhoda, šum, barvy)
+   2) Generování mapy (Voronoi buňky s „pokřivením“ šumem)
+   3) Stav hry, státy, osobnosti AI
+   4) Simulace: výroba, fronty, bitvy, události
+   5) Vykreslování mapy (předkreslený obrázek + překryvy)
+   6) Ovládání dotykem (klepnutí / tažení / pinch / podržení)
+   7) UI panely, puzzle, zvuky, ukládání, menu
+   ===================================================================== */
+
+/* ---------- 1) POMOCNÉ FUNKCE ---------- */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+// Deterministický generátor náhody (stejné semínko = stejná mapa)
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// Hodnotový šum – plynulé „kopce“ náhodných hodnot, z nich děláme pevninu a hranice
+function makeNoise(rng){
+  const N=256,t=new Float32Array(N*N);for(let i=0;i<t.length;i++)t[i]=rng();
+  return (x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);let fx=x-xi,fy=y-yi;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+    const x0=xi&255,y0=yi&255,x1=(xi+1)&255,y1=(yi+1)&255;
+    const a=t[x0+y0*N],b=t[x1+y0*N],c=t[x0+y1*N],d=t[x1+y1*N];
+    return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy;};
+}
+function fbm(n,x,y,o){let s=0,a=.5,f=1,tot=0;for(let i=0;i<o;i++){s+=n(x*f,y*f)*a;tot+=a;a*=.5;f*=2.03}return s/tot}
+function hexToRgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]}
+// Barvu zabalíme do 32bit čísla pro rychlý zápis do pixelů (little-endian ABGR)
+const pack=(r,g,b)=>((255<<24)|(clamp(b|0,0,255)<<16)|(clamp(g|0,0,255)<<8)|clamp(r|0,0,255))>>>0;
+const fmt=n=>n>=10000?(n/1000).toFixed(0)+'k':n>=1000?(n/1000).toFixed(1)+'k':String(Math.floor(n));
+function shuffle(a,rng){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- 2) GENEROVÁNÍ MAPY ---------- */
+const S=3; // kolik pixelů obrázku mapy má jedna buňka mřížky
+const SIZES={ small:{gw:200,gh:140,sx:10,sy:7}, medium:{gw:260,gh:180,sx:13,sy:9}, large:{gw:320,gh:220,sx:16,sy:11} };
+const TERR=[{name:'Nížina',def:1},{name:'Les',def:1.2},{name:'Hory',def:1.5}];
+
+function genMap(seed,sizeKey){
+  const rng=mulberry32(seed), cfg=SIZES[sizeKey];
+  const {gw,gh,sx,sy}=cfg, bx=gw/sx, by=gh/sy;
+  const nLand=makeNoise(rng), nWx=makeNoise(rng), nWy=makeNoise(rng), nTer=makeNoise(rng);
+  // Jedno „semínko“ provincie v každém políčku hrubé mřížky (rovnoměrné, ale náhodně posunuté)
+  const seeds=[];
+  for(let j=0;j<sy;j++)for(let i=0;i<sx;i++){
+    const x=(i+.18+.64*rng())*bx, y=(j+.18+.64*rng())*by;
+    const nx=x/gw*2-1, ny=y/gh*2-1, d=Math.sqrt(nx*nx*.85+ny*ny);
+    const v=fbm(nLand,x/gw*3.2+7,y/gh*3.2+7,3)-d*.62;
+    seeds.push({x,y,land: v>-.02 && i>0 && j>0 && i<sx-1 && j<sy-1});
+  }
+  // Každá buňka patří nejbližšímu semínku; souřadnice pokřivíme šumem → přirozené hranice
+  const cell=new Int16Array(gw*gh);
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+    if(x<2||y<2||x>=gw-2||y>=gh-2){cell[x+y*gw]=-1;continue}
+    const wx=x+(fbm(nWx,x*.045,y*.045,2)-.5)*bx*1.1, wy=y+(fbm(nWy,x*.045,y*.045,2)-.5)*by*1.1;
+    const ix=Math.floor(wx/bx), iy=Math.floor(wy/by);
+    let best=0,bd=1e9;
+    for(let jj=iy-1;jj<=iy+1;jj++){if(jj<0||jj>=sy)continue;
+      for(let ii=ix-1;ii<=ix+1;ii++){if(ii<0||ii>=sx)continue;
+        const k=ii+jj*sx,s=seeds[k],dx=s.x-wx,dy=s.y-wy,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=k}}}
+    cell[x+y*gw]=seeds[best].land?best:-1;
+  }
+  // Necháme jen největší souvislou pevninu (žádné osamocené ostrůvky)
+  let info=provInfo(cell,gw,gh,seeds.length);
+  const keep=new Uint8Array(seeds.length);let bestComp=null;
+  const seen=new Uint8Array(seeds.length);
+  for(let s=0;s<seeds.length;s++){
+    if(seen[s]||info.cnt[s]<15)continue;
+    const comp=[s];seen[s]=1;
+    for(let q=0;q<comp.length;q++)for(const n of info.nb[comp[q]])if(!seen[n]&&info.cnt[n]>=15){seen[n]=1;comp.push(n)}
+    if(!bestComp||comp.length>bestComp.length)bestComp=comp;
+  }
+  for(const s of bestComp)keep[s]=1;
+  const newId=new Int16Array(seeds.length).fill(-1);let n=0;
+  for(let s=0;s<seeds.length;s++)if(keep[s])newId[s]=n++;
+  for(let i=0;i<cell.length;i++)cell[i]=cell[i]>=0?newId[cell[i]]:-1;
+  info=provInfo(cell,gw,gh,n);
+  // Údaje o provinciích
+  const prov=[];
+  for(let p=0;p<n;p++){
+    const cx=info.sx[p]/info.cnt[p], cy=info.sy[p]/info.cnt[p];
+    const t=fbm(nTer,cx*.05,cy*.05,2);
+    prov.push({id:p,n:info.cnt[p],cx:(cx+.5)*S,cy:(cy+.5)*S,mx:0,my:0,x0:info.x0[p],y0:info.y0[p],x1:info.x1[p],y1:info.y1[p],
+      nb:[...info.nb[p]],terrain:t>.6?2:t>.52?1:0,factory:false,vr:(rng()-.5)*.14});
+  }
+  // „Značka“ provincie = její buňka nejblíž těžišti (aby ikona neležela mimo provincii)
+  for(const P of prov){let bd=1e9;const gx=P.cx/S-.5,gy=P.cy/S-.5;
+    for(let y=P.y0;y<=P.y1;y++)for(let x=P.x0;x<=P.x1;x++)if(cell[x+y*gw]===P.id){const d=(x-gx)**2+(y-gy)**2;if(d<bd){bd=d;P.mx=(x+.5)*S;P.my=(y+.5)*S}}}
+  // Vzdálenost moře od pobřeží (pro světlejší mělčiny)
+  const sea=new Uint8Array(gw*gh).fill(255);const q=[];
+  for(let i=0;i<cell.length;i++)if(cell[i]>=0){sea[i]=0;q.push(i)}
+  for(let h=0;h<q.length;h++){const i=q[h],d=sea[i];if(d>=12)continue;const x=i%gw,y=(i/gw)|0;
+    for(const j of [x>0?i-1:-1,x<gw-1?i+1:-1,y>0?i-gw:-1,y<gh-1?i+gw:-1])if(j>=0&&sea[j]===255){sea[j]=d+1;q.push(j)}}
+  return {seed,sizeKey,gw,gh,cell,prov,sea,rng};
+}
+// Spočítá počet buněk, těžiště, obdélník a sousedy každé provincie
+function provInfo(cell,gw,gh,n){
+  const cnt=new Int32Array(n),sx=new Float64Array(n),sy=new Float64Array(n),x0=new Int32Array(n).fill(1e9),y0=new Int32Array(n).fill(1e9),x1=new Int32Array(n),y1=new Int32Array(n);
+  const contact=new Map(), nb=[];for(let i=0;i<n;i++)nb.push(new Set());
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const p=cell[x+y*gw];if(p<0)continue;
+    cnt[p]++;sx[p]+=x;sy[p]+=y;if(x<x0[p])x0[p]=x;if(y<y0[p])y0[p]=y;if(x>x1[p])x1[p]=x;if(y>y1[p])y1[p]=y;
+    const r=x<gw-1?cell[x+1+y*gw]:-1, d=y<gh-1?cell[x+(y+1)*gw]:-1;
+    for(const q of [r,d])if(q>=0&&q!==p){const k=p<q?p*4096+q:q*4096+p;contact.set(k,(contact.get(k)||0)+1)}}
+  for(const [k,c] of contact)if(c>=2){const a=Math.floor(k/4096),b=k%4096;nb[a].add(b);nb[b].add(a)}
+  return {cnt,sx,sy,x0,y0,x1,y1,nb};
+}
+
+/* ---------- 3) STÁTY A OSOBNOSTI ---------- */
+// [název, barva, mluvnický rod: m/f/n/p] – kvůli správnému tvaru sloves ve zprávách
+const AI_NAMES=[['Rudá republika','#d8463a','f'],['Severní svaz','#3fae5a','m'],['Valdorské království','#9a5bd6','n'],['Ostmarská federace','#e8892a','f'],
+  ['Lysenská říše','#1fb3a8','f'],['Svobodné kantony','#d6559b','p'],['Mořská liga','#a9b23a','f'],['Karpatský chanát','#b07a4e','m'],
+  ['Brandovské vévodství','#c9a227','n'],['Železná unie','#6f7d8c','f'],['Velkoborská monarchie','#7a3fb0','f'],['Bílá konfederace','#c7ccd6','f'],
+  ['Stepní horda','#a0522d','f'],['Jantarová republika','#e0a030','f'],['Moravanský protektorát','#5f9e6e','m'],['Ilyrské knížectví','#2e8bc0','n'],
+  ['Norrská marka','#4a7f9e','f'],['Sluneční sultanát','#e86a2a','m'],['Černý řád','#3a3a44','m'],['Spojené provincie','#58b368','p'],
+  ['Kavkazský emirát','#9c6644','m'],['Zelená komuna','#7cbf3a','f'],['Dunajská koruna','#b8386b','f'],['Polární svaz','#8ecae6','m'],
+  ['Sedmihradské hrabství','#8d5524','n'],['Purpurová dynastie','#a12f8f','f'],['Ocelové bratrstvo','#94a3b8','n'],['Horské republiky','#6b8e23','p']];
+// vb(stát,'vyhlásil') → vyhlásil / vyhlásila / vyhlásilo / vyhlásily
+const vb=(st,w)=>w+({m:'',f:'a',n:'o',p:'y'}[st.g||'m']);
+// Osobnosti AI: attackThr = jakou přesilu potřebuje k útoku, aggr = síla útoku, def = obrana, prod = rychlost výroby, qual = kvalita divizí
+// Osobnosti AI: attackThr = jakou přesilu potřebuje k útoku, aggr = síla útoku, def = obrana, prod = výroba, qual = kvalita,
+// spd = rychlost postupu, peace = ochota uzavřít mír (×), dec/max (níže) = kdy vyhlásí válku a kolik válek najednou
+const PERS={
+  agresor:{name:'Agresor',icon:'🗡️',desc:'Útočí, kdykoli může.',attackThr:1.15,aggr:1.25,def:1,prod:1,qual:1},
+  pevnost:{name:'Pevnost',icon:'🛡️',desc:'Skvěle se brání, útočí jen s velkou přesilou.',attackThr:2.4,aggr:.8,def:1.35,prod:.9,qual:1},
+  prumysl:{name:'Průmyslník',icon:'🏭',desc:'Chrlí spoustu slabších divizí.',attackThr:1.6,aggr:1,def:1,prod:1.6,qual:.85},
+  fanatik:{name:'Fanatik',icon:'🔥',desc:'Málo divizí, ale elitních.',attackThr:1.35,aggr:1.15,def:1.1,prod:.7,qual:1.35},
+  oportunista:{name:'Oportunista',icon:'🦊',desc:'Udeří tam, kde nemáš frontu.',attackThr:1.5,aggr:1.1,def:1,prod:1,qual:1,opp:true},
+  blesk:{name:'Bleskový válečník',icon:'⚡',desc:'Postupuje dvakrát rychleji, ale špatně se brání.',attackThr:1.2,aggr:1.15,def:.85,prod:1,qual:1,spd:1.9},
+  mirotvorce:{name:'Mírotvorce',icon:'🕊️',desc:'Válku nevyhlašuje skoro nikdy a rád uzavírá mír.',attackThr:2,aggr:.9,def:1.15,prod:1.1,qual:1,peace:3},
+  revansista:{name:'Revanšista',icon:'⚖️',desc:'Nezapomíná. Jde po každém, kdo mu vzal území.',attackThr:1.3,aggr:1.15,def:1.05,prod:1,qual:1.05},
+  sakal:{name:'Šakal',icon:'🐺',desc:'Napadá ty, kdo zrovna prohrávají jinou válku.',attackThr:1.3,aggr:1.05,def:.95,prod:1,qual:.95},
+  hegemon:{name:'Hegemon',icon:'👑',desc:'Chce vládnout. Vyzývá ty největší a nesnáší konkurenci.',attackThr:1.4,aggr:1.1,def:1.1,prod:1.15,qual:1.1},
+  izolacionista:{name:'Izolacionista',icon:'🏔️',desc:'Chce mít klid. Velká armáda doma, ven nevyráží.',attackThr:3,aggr:.85,def:1.5,prod:1.2,qual:1},
+  partyzan:{name:'Partyzán',icon:'🌲',desc:'V lesích a horách je téměř nepřemožitelný.',attackThr:1.6,aggr:.95,def:1,prod:1,qual:1,terr:1.6}
+};
+const SCEN={small:{label:'Hraniční spor',ai:3,size:'small',desc:'Malá mapa, 3 nepřátelé'},
+  medium:{label:'Kontinentální válka',ai:5,size:'medium',desc:'Střední mapa, 5 nepřátel'},
+  large:{label:'Světový požár',ai:7,size:'large',desc:'Velká mapa, 7 nepřátel'}};
+const DIFF={easy:{label:'Lehká',ai:.7,pdiv:34,war:1.4},normal:{label:'Normální',ai:.85,pdiv:28,war:1},hard:{label:'Těžká',ai:1.25,pdiv:24,war:.7}};
+// za kolik dní stát sám vyhlásí válku (podle osobnosti)
+const WAR={agresor:[15,10],oportunista:[30,20],prumysl:[40,30],fanatik:[30,25],pevnost:[80,50],blesk:[15,15],mirotvorce:[120,80],revansista:[45,30],sakal:[25,20],hegemon:[25,15],izolacionista:[120,60],partyzan:[50,30]};
+// Výrobní doktríny: množství vs. kvalita
+const DOCT={mass:{name:'Masová',icon:'👥',cost:9,q:.7,desc:'levné, slabší'},std:{name:'Standard',icon:'🪖',cost:15,q:1,desc:'vyvážené'},elite:{name:'Elita',icon:'🎯',cost:26,q:1.5,desc:'drahé, silné'}};
+const PRIO={low:{w:1,name:'Nízká',col:'#8fb3d9'},mid:{w:2,name:'Střední',col:'#f2c14e'},high:{w:4,name:'Vysoká',col:'#ff6a3d'},custom:{w:0,name:'Vlastní',col:'#c58cff'}};
+
+let G=null;      // celý stav hry
+let MAP=null;    // geometrie mapy
+
+function newGame(scenKey,diffKey,seed){
+  seed=seed??((Math.random()*1e9)|0);
+  MAP=genMap(seed,SCEN[scenKey].size);
+  const rng=MAP.rng, prov=MAP.prov, n=prov.length;
+  const nAI=SCEN[scenKey].ai, diff=DIFF[diffKey];
+  const names=shuffle(AI_NAMES.slice(),rng), pk=shuffle(Object.keys(PERS),rng);
+  const states=[{id:0,name:playerName(),color:'#3d7ef5',pers:null,alive:true}];
+  for(let i=0;i<nAI;i++)states.push({id:i+1,name:names[i][0],color:names[i][1],g:names[i][2],pers:pk[i%pk.length],alive:true});
+  // Hlavní města: co nejdál od sebe (farthest-point sampling)
+  const caps=[Math.floor(rng()*n)];
+  while(caps.length<states.length){let best=-1,bd=-1;
+    for(let p=0;p<n;p++){let md=1e18;for(const c of caps){const d=(prov[p].cx-prov[c].cx)**2+(prov[p].cy-prov[c].cy)**2;if(d<md)md=d}
+      md*=.7+rng()*.3;if(md>bd){bd=md;best=p}}caps.push(best)}
+  // Růst států od hlavních měst (náhodné „rozlévání“)
+  const owner=new Int8Array(n).fill(-1);const fr=states.map(()=>[]);
+  const wgt=states.map((s,i)=>i===0?1.4:.6+rng()*.6);
+  caps.forEach((c,i)=>{owner[c]=i;fr[i].push(...prov[c].nb)});
+  let left=n-caps.length,guard=0;
+  while(left>0&&guard++<100000){
+    for(const i of shuffle(states.map(s=>s.id),rng)){
+      if(rng()>wgt[i]/1.4||!fr[i].length)continue;
+      while(fr[i].length){const k=Math.floor(rng()*fr[i].length),p=fr[i][k];fr[i][k]=fr[i][fr[i].length-1];fr[i].pop();
+        if(owner[p]<0){owner[p]=i;left--;for(const q of prov[p].nb)if(owner[q]<0)fr[i].push(q);break}}
+    }
+    if(states.every((s,i)=>!fr[i].length))break;
+  }
+  for(let p=0;p<n;p++)if(owner[p]<0)owner[p]=owner[prov[p].nb.find(q=>owner[q]>=0)]??0;
+  // Továrny: hlavní město + asi každá šestá provincie
+  for(let p=0;p<n;p++)prov[p].factory=rng()<.17;
+  caps.forEach(c=>prov[c].factory=true);
+  G={v:1,seed,scen:scenKey,diff:diffKey,owner,states,fronts:[],
+    army:{total:diff.pdiv,reserve:0,Q:1},rifles:40,doctrine:'std',tech:0,auto:true,mode:'div',build:0,nukeCD:0,
+    charges:1,chargeT:0,time:0,speed:1,paused:false,eventT:35,mods:{winter:0,sabotage:0},
+    stats:{captured:0,lost:0,built:0,puzzles:0},over:false,tut:0,wars:{},truce:{}};
+  states.forEach((s,i)=>{s.capital=caps[i];s.crisisT=0;s.dipT=3+i*1.5;});
+  recount();
+  states.forEach(s=>{s.startProv=s.provCount;
+    if(s.id>0){s.divs=(6+s.provCount*2.1)*diff.ai*.6*(PERS[s.pers].prod>1.3?1.2:1);s.q=PERS[s.pers].qual*(.9+rng()*.25);
+      const w=WAR[s.pers];s.warT=(w[0]+rng()*w[1])*diff.war}});
+  afterLoad();
+  centerOn(prov[states[0].capital].cx,prov[states[0].capital].cy,true);
+  flashes.length=0;floats.length=0;for(const q of parts)q.life=0;
+  toast('🎯 Cíl: dobyj všechny nepřátelské státy. Sousedé se zatím mobilizují – připrav fronty!','ev',5500);
+}
+
+// Přepočítá počty provincií a továren každého státu
+function recount(){
+  for(const s of G.states){s.provCount=0;s.factories=0;s.cells=0;s.lx=0;s.ly=0}
+  MAP.prov.forEach((P,p)=>{const s=G.states[G.owner[p]];s.provCount++;s.cells+=P.n;s.lx+=P.cx*P.n;s.ly+=P.cy*P.n;if(P.factory)s.factories++});
+  for(const s of G.states)if(s.cells){s.lx/=s.cells;s.ly/=s.cells}
+}
+
+/* ---------- 4) SIMULACE ---------- */
+const frontOf=E=>G.fronts.find(f=>f.enemy===E);
+const qualNew=()=>DOCT[G.doctrine].q*(1+.12*G.tech);
+function armyAll(){let e=0;for(const f of G.fronts)e+=f.extra;return G.army.total+G.army.reserve+e}
+// Lidské zdroje: strop velikosti armády podle počtu provincií (AI má podobný strop)
+const manCap=()=>Math.round(15+G.states[0].provCount*2.6);
+function income(){return (2.5+G.states[0].factories*1.2)*(G.mods.sabotage>0?.5:1)*(G.nukeT>0?.35:1)}
+// Přidá divize do rezervy a přepočítá průměrnou kvalitu armády
+function addDivs(n,q){const T=armyAll();G.army.Q=(G.army.Q*T+q*n)/(T+n||1);G.army.reserve+=n;G.stats.built+=n;resBump=1}
+
+/* ---------- DIPLOMACIE ----------
+   Války jsou mezi DVOJICEMI států (klíč pk). AI válčí i mezi sebou a hráč je pro ni
+   jen další soused: cíl vybírá podle síly, toho, kdo je zrovna zaneprázdněný jinou válkou,
+   a své osobnosti. Dlouhá patová válka mezi dvěma AI může skončit mírem. */
+const pk=(a,b)=>a<b?a*16+b:b*16+a;
+const warOf=(a,b)=>G.wars[pk(a,b)];
+const atWar=(a,b)=>!!G.wars[pk(a,b)];
+function warsOf(s){const r=[];for(const st of G.states)if(st.id!==s&&st.alive&&atWar(s,st.id))r.push(st.id);return r}
+function declareWar(a,b){
+  const k=pk(a,b);if(G.wars[k])return;
+  G.wars[k]={t0:G.time,last:G.time,prog:0,attA:false,attB:false,thinkT:0};delete G.truce[k];
+  const A=G.states[a],B=G.states[b];
+  if(a===0)toast(`⚔️ Vyhlásil jsi válku státu ${B.name}!`,'ev');
+  else if(b===0){toast(`📯 ${A.name} ti ${vb(A,'vyhlásil')} válku!`,'bad',4500);sfx('event')}
+  else toast(`📯 ${A.name} ${vb(A,'vyhlásil')} válku státu ${B.name}.`,'',3500);
+}
+function makePeace(a,b){const k=pk(a,b);delete G.wars[k];G.truce[k]=G.time+70;
+  toast(`🕊️ ${G.states[a].name} a ${G.states[b].name} uzavřeli mír.`,'',3500)}
+// síla státu, jak ji vidí AI (u hráče celá armáda × kvalita – žádné zvýhodnění)
+const power=s=>s===0?armyAll()*G.army.Q:G.states[s].divs*G.states[s].q;
+function neighborsOf(s){const r=new Set();for(const b of pairs.values()){if(b.a===s)r.add(b.b);else if(b.b===s)r.add(b.a)}return r}
+// dec = jakou převahu potřebuje k vyhlášení války, max = kolik válek najednou zvládne
+const DIPLO={agresor:{dec:1.1,max:3},oportunista:{dec:1.3,max:2,opp:1},prumysl:{dec:1.45,max:2},fanatik:{dec:1.25,max:2},pevnost:{dec:2.3,max:1},
+  blesk:{dec:1.15,max:2},mirotvorce:{dec:3.2,max:1},revansista:{dec:1.4,max:2},sakal:{dec:1.2,max:2},hegemon:{dec:1.3,max:2},izolacionista:{dec:3.5,max:1},partyzan:{dec:1.6,max:1}};
+function aiDiplomacy(s){
+  const st=G.states[s],D=DIPLO[st.pers];
+  for(const e of warsOf(s)){if(e===0)continue;const w=warOf(s,e);
+    const pz=PERS[st.pers].peace||1;
+    if(G.time-w.last>40/pz&&G.time-w.t0>60/pz&&Math.random()<.3)makePeace(s,e)}
+  if(st.warT>0)return;                       // ještě se mobilizuje
+  const wars=warsOf(s);if(wars.length>=D.max)return;
+  const my=power(s)*(wars.length?.6:1);
+  let best=-1,bs=0;
+  for(const n of neighborsOf(s)){
+    if(atWar(s,n)||G.truce[pk(s,n)]>G.time)continue;
+    const busy=warsOf(n).length;
+    let sc=my/(power(n)/(1+.5*busy)+2);
+    if(D.opp&&busy)sc*=1.3;
+    const ns=G.states[n];
+    // speciální chování osobností
+    if(st.pers==='revansista'&&st.lostTo&&st.lostTo[n])sc*=1+Math.min(2,st.lostTo[n]*.35);           // pomsta
+    if(st.pers==='sakal'){let losing=false;for(const e of warsOf(n)){const w=warOf(n,e);if((n<e?w.prog:-w.prog)<-.2||(ns.lostRecent||0)>0)losing=true}if(losing)sc*=1.8} // slabý se kácí
+    if(st.pers==='hegemon')sc*=Math.min(1.6,.7+ns.provCount/Math.max(1,st.provCount));                              // čím větší soupeř, tím lákavější
+    // rovnováha sil: kdo ovládá velkou část mapy (hráč i AI), toho se ostatní bojí a spojí se proti němu
+    const dom=G.states[n].provCount/MAP.prov.length;sc*=1+Math.max(0,dom-.2)*3.5;
+    sc*=.85+Math.random()*.3;
+    if(sc>bs){bs=sc;best=n}}
+  if(best>=0&&bs>D.dec)declareWar(s,best);
+}
+// AI rozdělí divize mezi své válečné hranice (část vždy hlídá mírové hranice)
+function allocate(){
+  for(const st of G.states){if(st.id===0||!st.alive)continue;
+    let sum=0,warLen=0,minP=1e9,focus=-1;const list=[];
+    for(const b of pairs.values()){if((b.a!==st.id&&b.b!==st.id)||!G.wars[b.k])continue;
+      const isA=b.a===st.id,enemy=isA?b.b:b.a,len=b.mids.length/2,ef=isA?b.fB:b.fA;
+      const pw=power(enemy);if(pw<minP){minP=pw;focus=enemy}
+      warLen+=len;list.push([b,isA,enemy,Math.sqrt(len)*(1+(ef||0)*.15)])}
+    for(const it of list){if(it[2]===focus)it[3]*=1.6;sum+=it[3]}
+    const commit=st.landB>0?clamp(.55+.45*warLen/st.landB,.55,1):1;
+    for(const [b,isA,,w] of list){const f=sum>0?st.divs*commit*w/sum:0;if(isA)b.allocA=f;else b.allocB=f}
+  }
+}
+
+// Vytvoření a zrušení fronty (fronta proti mírovému sousedovi = vyhlášení války)
+function createFront(E,silent){
+  if(frontOf(E))return frontOf(E);
+  if(!atWar(0,E))declareWar(0,E);
+  const f={enemy:E,prio:'mid',w:2,extra:0,deployed:0,target:-1,caps:[],breakT:0};
+  G.fronts.push(f);
+  if(!silent){sfx('front');toast(`⚔️ Fronta proti státu ${G.states[E].name}. Armáda se přesouvá…`)}
+  if(G.tut<2)G.tut=2;
+  return f;
+}
+function removeFront(f,msg){
+  G.army.total+=f.extra;G.fronts.splice(G.fronts.indexOf(f),1);
+  if(msg)toast(msg);
+}
+function setPrio(f,key){f.prio=key;f.w=PRIO[key].w}
+// Nastaví přesný podíl armády (0–1) pro jednu frontu
+function setShare(f,share){
+  let O=0;for(const g of G.fronts)if(g!==f)O+=g.w;
+  if(O<=0){f.w=2;return}
+  share=clamp(share,.05,.95);f.w=share/(1-share)*O;f.prio='custom';
+}
+function shareOf(f){let W=0;for(const g of G.fronts)W+=g.w;return W>0?f.w/W:0}
+
+// Hlavní krok simulace (dt = herní sekundy, 1 s = 1 den)
+function step(dt){
+  G.time+=dt;
+  // Výroba pušek a divizí
+  G.rifles+=income()*dt;
+  G.mode=G.mode||'div';G.auto=G.mode==='div';
+  if(G.nukeCD>0)G.nukeCD-=dt;
+  if(G.nukeT>0)G.nukeT-=dt;
+  // režim stavby: pušky jdou do nové továrny
+  if(G.mode==='build'){const pay=Math.min(G.rifles,income()*dt*1.5);G.rifles-=pay;G.build+=pay;if(G.build>=FACT_COST)finishFactory()}
+  if(G.auto&&armyAll()<manCap()){const d=DOCT[G.doctrine];if(G.rifles>=d.cost){G.rifles-=d.cost;addDivs(1,qualNew())}}
+  // Směny v továrně (náboje pro puzzle)
+  if(G.charges<3){G.chargeT+=dt;if(G.chargeT>=25){G.chargeT=0;G.charges++;if(G.charges===1)toast('⚡ Továrna má novou směnu – otevři Výrobu!','good')}}
+  for(const k in G.mods)if(G.mods[k]>0)G.mods[k]-=dt;
+  // AI: výroba (strop podle velikosti státu) a diplomacie
+  const dif=DIFF[G.diff].ai;
+  for(const s of G.states){if(s.id===0||!s.alive)continue;
+    const P=PERS[s.pers],cap=(6+s.provCount*2.1)*dif*(P.prod>1.3?1.25:1);
+    if(s.nukeT>0)s.nukeT-=dt;
+    aiEconomy(s,dt);
+    if(s.divs<cap)s.divs=Math.min(cap,s.divs+(.08+s.factories*.065)*P.prod*dif*dt*(s.nukeT>0?.35:1));
+    if(s.crisisT>0)s.crisisT-=dt;
+    if(s.lostRecent>0)s.lostRecent-=dt;
+    if(s.warT>0)s.warT-=dt;
+    s.dipT-=dt;if(s.dipT<=0){s.dipT=5+Math.random()*6;aiDiplomacy(s.id)}
+    if(G.over)return}
+  allocate();
+  // Přesun hráčových divizí na fronty podle priorit (nasazení chvíli trvá)
+  let W=0;for(const f of G.fronts)W+=f.w;
+  for(const f of G.fronts){
+    const assigned=(W>0?G.army.total*f.w/W:0)+f.extra, diff=assigned-f.deployed, rate=2.5+assigned*.12;
+    f.deployed+=diff>0?Math.min(diff,rate*dt):diff;
+    if(f.breakT>0)f.breakT-=dt;
+    if(f.target>=0&&!(G.owner[f.target]===f.enemy&&borders.get(f.enemy)?.ep.has(f.target)))f.target=-1;
+  }
+  // Bitvy na všech válečných hranicích (i mezi AI)
+  for(const b of pairs.values()){if(G.over)return;const w=G.wars[b.k];if(w)battle(b,w,dt);else{b.active=false;b.aiAtt=false;b.intensity=0}}
+  G.eventT-=dt;if(G.eventT<=0){G.eventT=30+Math.random()*25;randomEvent()}
+}
+
+// Bitva na hranici dvou států. Strana A má nižší id → hráč (id 0) je vždy strana A.
+function battle(b,w,dt){
+  const A=G.states[b.a],B=G.states[b.b];if(!A.alive||!B.alive)return;
+  const fr=b.a===0?frontOf(b.b):null;
+  let FA,qA,aggA,defA,attA;
+  if(b.a===0){const gar=2*Math.sqrt(b.sa.size);FA=fr?Math.max(fr.deployed,gar*.5):gar;qA=G.army.Q*(G.nukeT>0?.7:1);aggA=1;defA=1;attA=!!fr&&fr.deployed>=.5}
+  else{FA=b.allocA||0;qA=A.q*(A.nukeT>0?.7:1);aggA=PERS[A.pers].aggr;defA=PERS[A.pers].def;attA=w.attA}
+  const FB=b.allocB||0,qB=B.q*(B.nukeT>0?.7:1),PB=PERS[B.pers];
+  const tgt=fr&&fr.target>=0?fr.target:-1, terrB=tgt>=0?TERR[MAP.prov[tgt].terrain].def:b.terrB;
+  // útočná a obranná síla (obránce má výhodu terénu a zákopů ×1.3)
+  const attPA=FA*qA*aggA, defPA=FA*qA*defA*b.terrA*1.3, attPB=FB*qB*PB.aggr, defPB=FB*qB*PB.def*(PB.terr&&terrB>1?1+(terrB-1)*PB.terr*2:terrB)*1.3;
+  // AI se každých pár dní rozhoduje, jestli na této hranici zaútočí
+  w.thinkT=(w.thinkT||0)-dt;
+  if(w.thinkT<=0){w.thinkT=1+Math.random()*2;
+    if(b.a!==0)w.attA=attPA/(defPB+.5)>PERS[A.pers].attackThr;
+    let t=PB.attackThr;if(PB.opp&&!attA)t*=.55;w.attB=attPB/(defPA+.5)>t}
+  if(b.a!==0)attA=w.attA;const attB=w.attB;
+  b.fA=FA;b.fB=FB;b.active=attA||attB;b.aiAtt=b.a===0&&attB;b.pAtt=b.a===0&&attA;
+  if(!b.active){w.prog*=1-dt*.15;b.intensity=0;return}
+  const SA=attA?attPA:defPA, SB=attB?attPB:defPB;
+  const adv=SA/(SA+SB+.001)-.5, eff=Math.abs(adv)<.06?0:adv-Math.sign(adv)*.06; // malá převaha = pat
+  let d=eff*1.1*dt*(G.mods.winter>0?.55:1);
+  if(d>0&&b.a!==0&&PERS[A.pers].spd)d*=PERS[A.pers].spd;      // bleskový postup
+  if(d<0&&PERS[B.pers].spd)d*=PERS[B.pers].spd;
+  if(d<0&&!attB)d=w.prog<0?Math.min(-w.prog,.1*dt):0;   // kdo neútočí, nepostupuje
+  if(d>0&&!attA)d=w.prog>0?-Math.min(w.prog,.1*dt):0;
+  w.prog+=d;
+  // ztráty
+  const k=.011;
+  if(b.a===0){if(fr){const loss=k*SB*dt/Math.max(.5,qA);const fe=Math.min(fr.extra,loss);fr.extra-=fe;G.army.total=Math.max(0,G.army.total-(loss-fe));fr.deployed=Math.max(0,fr.deployed-loss)}}
+  else A.divs=Math.max(0,A.divs-k*SB*dt/qA);
+  B.divs=Math.max(0,B.divs-k*SA*dt/qB*(b.a===0&&!attA?.5:1));
+  b.intensity=Math.min(1,(SA+SB)/40);
+  if(w.prog>=1){w.prog=.12;w.last=G.time;capture(b.a,b.b,b,fr)}
+  else if(w.prog<=-1){w.prog=-.12;w.last=G.time;capture(b.b,b.a,b,null)}
+}
+
+// Stát W dobyl provincii státu L
+function capture(W,L,b,fr){
+  const side=L===b.a?b.sa:b.sb;
+  const cand=[...side].filter(p=>G.owner[p]===L);if(!cand.length)return;
+  let p=fr&&fr.target>=0&&cand.includes(fr.target)?fr.target:-1;
+  if(p<0){let best=-1;for(const c of cand){const P=MAP.prov[c];const sc=(1/TERR[P.terrain].def)*(P.factory?1.4:1)*(.5+Math.random());if(sc>best){best=sc;p=c}}}
+  setOwner(p,W);
+  const P=MAP.prov[p],Ls=G.states[L],Ws=G.states[W];
+  if(W===0){G.stats.captured++;flashProv(p,'#ffffff');burst(P.mx,P.my,'#ffd166',18);floatText(P.mx,P.my,P.factory?'+🏭':'+1','#ffe08a');sfx('capture');
+    if(P.factory)toast('🏭 Dobyl jsi továrnu! Výroba pušek roste.','good');
+    if(fr){const t=G.time;fr.caps=fr.caps.filter(x=>t-x<14);fr.caps.push(t);
+      if(fr.caps.length>=2&&fr.breakT<=0){fr.breakT=10;toast(`💥 PRŮLOM proti státu ${Ls.name}! Pošli rezervu.`,'good');sfx('event')}}}
+  else if(L===0){G.stats.lost++;flashProv(p,'#ff3b30');burst(P.mx,P.my,'#ff5a4a',14);floatText(P.mx,P.my,'−1','#ff8a80');sfx('lost');
+    Ws.crisisT=10;if(!frontOf(W))toast(`⚠️ ${Ws.name} útočí na nebráněnou hranici!`,'bad')}
+  else{flashProv(p,Ws.color);burst(P.mx,P.my,Ws.color,6)}
+  if(L>0){Ls.lostTo=Ls.lostTo||{};Ls.lostTo[W]=(Ls.lostTo[W]||0)+1;Ls.lostRecent=20}   // paměť pro Revanšistu a Šakala
+  if(Ls.capital===p)capitalFall(L,W);
+  if(G.over)return;
+  if(Ls.alive&&Ls.provCount===0)eliminate(L,W);
+  if(L===0&&Ls.provCount<Ls.startProv*.3)gameOver(false);
+}
+function relocate(L){let nc=-1,bn=0;MAP.prov.forEach((Q,q)=>{if(G.owner[q]===L&&Q.n>bn){bn=Q.n;nc=q}});G.states[L].capital=nc}
+function capitalFall(L,W){
+  const st=G.states[L];
+  if(L===0){if(st.provCount<st.startProv*.45||st.provCount<3)return gameOver(false);
+    relocate(0);G.army.total*=.85;toast('⭐ Padlo tvé hlavní město! Vláda se stěhuje, armáda ztrácí morálku.','bad',4500);return}
+  if(st.provCount<st.startProv*.4)return capitulate(L,W);
+  relocate(L);st.divs*=.72;
+  toast(W===0?`⭐ Dobyl jsi hlavní město státu ${st.name}! Jejich armáda je otřesená.`:`⭐ ${G.states[W].name} ${vb(G.states[W],'dobyl')} hlavní město státu ${st.name}.`,W===0?'good':'',4000);
+}
+// Slabý stát po pádu hlavního města kapituluje – celé území dostane vítěz
+function capitulate(L,W){
+  const st=G.states[L];
+  MAP.prov.forEach((P,p)=>{if(G.owner[p]===L){setOwner(p,W);flashProv(p,W===0?'#ffe08a':G.states[W].color)}});
+  toast(W===0?`🏳️ ${st.name} kapituluje! Celé jeho území je tvoje.`:`🏳️ ${st.name} ${vb(st,'kapituloval')} před státem ${G.states[W].name}, který teď sílí!`,W===0?'good':'ev',4500);
+  eliminate(L,W,true);
+}
+function eliminate(E,by,silent){
+  const st=G.states[E];if(!st.alive)return;st.alive=false;st.divs=0;
+  for(const k in G.wars){const a=Math.floor(k/16),c=k%16;if(a===E||c===E)delete G.wars[k]}
+  const f=frontOf(E);if(f)removeFront(f);
+  if(by===0){G.rifles+=80;sfx('win');if(!silent)toast(`🏳️ ${st.name} ${vb(st,'byl')} ${vb(st,'poražen')}! +80 pušek z kořisti.`,'good',4000)}
+  else if(!silent)toast(`🏳️ ${st.name} ${vb(st,'byl')} ${vb(st,'zničen')} státem ${G.states[by].name}.`,'ev',4000);
+  if(G.states.every(s=>s.id===0||!s.alive))setTimeout(()=>gameOver(true),900);
+}
+
+function setOwner(p,s){
+  G.owner[p]=s;recount();
+  const P=MAP.prov[p];markDirty(P.x0-1,P.y0-1,P.x1+1,P.y1+1);
+  computeBorders(); // hranice hned přepočítáme, aby fronty seděly
+  for(const f of G.fronts.slice()){const es=G.states[f.enemy];if(!borders.has(f.enemy)&&es.alive&&es.provCount>0)removeFront(f,`Fronta proti státu ${es.name} zanikla – už spolu nesousedíte.`)}
+}
+
+// Náhodné události pro znovuhratelnost
+const EVENTS=[
+  {w:3,icon:'🎖️',run(){addDivs(4,qualNew()*.9);return 'Dobrovolníci se hlásí do armády: +4 divize v rezervě.'}},
+  {w:3,icon:'📦',run(){G.rifles+=120;return 'Zahraniční dodávka zbraní: +120 pušek.'}},
+  {w:2,icon:'❄️',run(){G.mods.winter=40;return 'Krutá zima! Všechny fronty postupují pomaleji (40 dní).'}},
+  {w:2,icon:'💥',bad:1,run(){G.mods.sabotage=30;return 'Sabotáž v továrnách: výroba pušek −50 % (30 dní).'}},
+  {w:2,icon:'📯',bad:1,run(){const e=randEnemy();if(!e)return null;e.divs*=1.3;return `${e.name} ${vb(e,'vyhlásil')} mobilizaci: +30 % divizí!`}},
+  {w:2,icon:'🔥',run(){const e=randEnemy();if(!e)return null;e.divs*=.65;return `V zemi ${e.name} vypukla vzpoura: −35 % divizí.`}},
+  {w:2,icon:'⚙️',run(){G.charges=Math.min(3,G.charges+1);return 'Dělníci nabízejí přesčas: +1 směna ve výrobě.'}},
+  {w:2,icon:'📣',run(){G.army.Q*=1.08;return 'Vlna vlastenectví: kvalita armády +8 %.'}},
+];
+function randEnemy(){const a=G.states.filter(s=>s.id>0&&s.alive);return a[Math.floor(Math.random()*a.length)]}
+function randomEvent(){
+  let tot=0;for(const e of EVENTS)tot+=e.w;let r=Math.random()*tot;
+  for(const e of EVENTS){r-=e.w;if(r<=0){const t=e.run();if(t){toast(`${e.icon} ${t}`,e.bad?'bad':'ev',5000);sfx('event')}return}}
+}
+
+/* ---------- HRANICE (geometrie) ----------
+   pairs: všechny hranice mezi dvojicemi států (klíč pk); borders: jen hranice hráče (klíč = soused).
+   U každé hranice: obrys (path), body na hranici (mids), provincie obou stran (sa, sb), pozice odznaku a směr A→B. */
+let pairs=new Map(), borders=new Map();
+let geomDirty=true;
+function computeBorders(){
+  geomDirty=false;
+  const {gw,gh,cell,prov}=MAP, own=G.owner, old=pairs;pairs=new Map();borders=new Map();
+  for(const st of G.states)st.landB=0;
+  const add=(p,q,x1,y1,x2,y2,mx,my)=>{
+    const o=own[p],oq=own[q];G.states[o].landB++;G.states[oq].landB++;
+    const k=pk(o,oq);let b=pairs.get(k);
+    if(!b){const ob=old.get(k)||{};b={k,a:Math.min(o,oq),b:Math.max(o,oq),path:new Path2D(),mids:[],sa:new Set(),sb:new Set(),
+      active:!!ob.active,aiAtt:!!ob.aiAtt,pAtt:false,intensity:ob.intensity||0,fA:ob.fA||0,fB:ob.fB||0,allocA:ob.allocA||0,allocB:ob.allocB||0};pairs.set(k,b)}
+    b.path.moveTo(x1,y1);b.path.lineTo(x2,y2);b.mids.push(mx,my);
+    if(o===b.a){b.sa.add(p);b.sb.add(q)}else{b.sa.add(q);b.sb.add(p)}
+  };
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+    const i=x+y*gw,p=cell[i];if(p<0)continue;const o=own[p];
+    if(x<gw-1){const q=cell[i+1];if(q>=0&&own[q]!==o)add(p,q,(x+1)*S,y*S,(x+1)*S,(y+1)*S,(x+1)*S,(y+.5)*S)}
+    if(y<gh-1){const q=cell[i+gw];if(q>=0&&own[q]!==o)add(p,q,x*S,(y+1)*S,(x+1)*S,(y+1)*S,(x+.5)*S,(y+1)*S)}
+  }
+  for(const b of pairs.values()){
+    let ax=0,ay=0;const m=b.mids,k=m.length/2;for(let i=0;i<m.length;i+=2){ax+=m[i];ay+=m[i+1]}ax/=k;ay/=k;
+    let bd=1e18;for(let i=0;i<m.length;i+=2){const d=(m[i]-ax)**2+(m[i+1]-ay)**2;if(d<bd){bd=d;b.bx=m[i];b.by=m[i+1]}}
+    let ex=0,ey=0,px=0,py=0,te=0,tp=0;
+    for(const p of b.sb){ex+=prov[p].cx;ey+=prov[p].cy;te+=TERR[prov[p].terrain].def}
+    for(const p of b.sa){px+=prov[p].cx;py+=prov[p].cy;tp+=TERR[prov[p].terrain].def}
+    ex/=b.sb.size;ey/=b.sb.size;px/=b.sa.size;py/=b.sa.size;
+    b.terrB=te/b.sb.size;b.terrA=tp/b.sa.size;
+    let dx=ex-px,dy=ey-py,l=Math.hypot(dx,dy)||1;b.dx=dx/l;b.dy=dy/l;
+    if(b.a===0){b.pp=b.sa;b.ep=b.sb;borders.set(b.b,b)}
+  }
+}
+
+/* ---------- 5) VYKRESLOVÁNÍ ---------- */
+const cv=$('map'),ctx=cv.getContext('2d',{alpha:false});
+let W=0,H=0,DPR=1;
+const cam={x:0,y:0,s:1,vx:0,vy:0};
+let mapCv,mapCtx,img,buf,IW,IH,dirty=null;
+let fillC,provB,stateB,patC,fillRGB;
+// Moře: od tyrkysové mělčiny k tmavé hlubině; pěna u pobřeží; stín pevniny na vodě
+const SEA=[];for(let d=0;d<=12;d++){const t=Math.min(1,d/10);SEA.push([64-46*t,150-98*t,172-78*t])}
+const FOAM=[150,205,215], COAST=pack(20,30,42);
+let shadeC=null,grain=null; // stínování reliéfu (na buňku) a jemné „zrno papíru“ (na pixel)
+function buildRelief(){
+  const {gw,gh,cell,prov}=MAP,rng=mulberry32(MAP.seed^0x5bd1e995),nz=makeNoise(rng);
+  const h=new Float32Array(gw*gh);
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const i=x+y*gw,p=cell[i];if(p<0)continue;
+    const t=prov[p].terrain;h[i]=fbm(nz,x*.09,y*.09,3)*(t===2?3.2:t===1?1.2:.6)}
+  shadeC=new Float32Array(gw*gh);
+  for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){const i=x+y*gw;if(cell[i]<0)continue;
+    shadeC[i]=clamp((h[i-gw-1]-h[i+gw+1])*.32,-.14,.14)}          // světlo zleva shora
+  grain=new Int8Array(IW*IH);for(let i=0;i<grain.length;i++)grain[i]=((Math.imul(i,2654435761)>>>24)&15)-7;
+}
+
+function afterLoad(){
+  IW=MAP.gw*S;IH=MAP.gh*S;
+  mapCv=document.createElement('canvas');mapCv.width=IW;mapCv.height=IH;mapCtx=mapCv.getContext('2d');
+  img=mapCtx.createImageData(IW,IH);buf=new Uint32Array(img.data.buffer);
+  const n=MAP.prov.length;fillRGB=new Float32Array(n*3);fillC=new Uint32Array(n);provB=new Uint32Array(n);stateB=new Uint32Array(n);patC=new Uint32Array(n);
+  for(const s of G.states)s.rgb=hexToRgb(s.color);
+  buildRelief();
+  provPathCache=[];borders=new Map();computeBorders();
+  dirty=[0,0,MAP.gw-1,MAP.gh-1];flushMap();
+  resize();
+}
+function provColors(p){
+  const c=G.states[G.owner[p]].rgb,v=1+MAP.prov[p].vr;
+  // jemně „papírový“ odstín – barvu smícháme s béžovou
+  const r=(c[0]*.8+225*.2)*v,g=(c[1]*.8+215*.2)*v,b=(c[2]*.8+190*.2)*v;
+  fillRGB[p*3]=r;fillRGB[p*3+1]=g;fillRGB[p*3+2]=b;
+  fillC[p]=pack(r,g,b);provB[p]=pack(r*.78,g*.78,b*.78);patC[p]=pack(r*.84,g*.84,b*.84);stateB[p]=pack(c[0]*.34,c[1]*.34,c[2]*.34);
+}
+function markDirty(x0,y0,x1,y1){x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(MAP.gw-1,x1);y1=Math.min(MAP.gh-1,y1);
+  if(!dirty)dirty=[x0,y0,x1,y1];else{dirty[0]=Math.min(dirty[0],x0);dirty[1]=Math.min(dirty[1],y0);dirty[2]=Math.max(dirty[2],x1);dirty[3]=Math.max(dirty[3],y1)}}
+// Překreslí jen změněnou část obrázku mapy (rychlé i na slabém telefonu)
+function flushMap(){
+  if(!dirty)return;const [x0,y0,x1,y1]=dirty;dirty=null;
+  const {gw,gh,cell,sea,prov}=MAP,own=G.owner;
+  for(let p=0;p<prov.length;p++)provColors(p);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const i=x+y*gw,p=cell[i],px=x*S,py=y*S,o0=py*IW+px;
+    if(p<0){const d=sea[i];let [r,g,b]=d===1?FOAM:SEA[Math.min(12,d)];
+      // stín pevniny vrhaný na vodu (doprava dolů)
+      if(x>2&&y>2&&cell[i-2-2*gw]>=0){r*=.62;g*=.62;b*=.7}
+      for(let dy=0;dy<S;dy++)for(let dx=0;dx<S;dx++){const o=o0+dy*IW+dx,n=grain[o]*.6;buf[o]=pack(r+n,g+n,b+n)}
+      if(d>2&&((x*7+y*13)%31===0||(x*11+y*5)%41===0)){buf[o0+IW]=buf[o0+IW+1]=pack(r+40,g+45,b+45)}  // odlesky vln
+      continue}
+    const t=prov[p].terrain,sh=1+shadeC[i],fr=fillRGB[p*3]*sh,fg=fillRGB[p*3+1]*sh,fb=fillRGB[p*3+2]*sh;
+    for(let dy=0;dy<S;dy++)for(let dx=0;dx<S;dx++){const o=o0+dy*IW+dx;let n=grain[o];
+      if(t===2&&((px+dx+py+dy)%5===0))n-=24;else if(t===1&&dx===1&&dy===1&&((x+y*2)%3===0))n-=30;
+      buf[o]=pack(fr+n,fg+n,fb+n*.8)}
+    const o=own[p];
+    const r=x<gw-1?cell[i+1]:-1,l=x>0?cell[i-1]:-1,u=y>0?cell[i-gw]:-1,d=y<gh-1?cell[i+gw]:-1;
+    if(r!==p){const c=r<0?COAST:own[r]!==o?stateB[p]:provB[p];for(let k=0;k<S;k++)buf[o0+k*IW+S-1]=c}
+    if(d!==p){const c=d<0?COAST:own[d]!==o?stateB[p]:provB[p];for(let k=0;k<S;k++)buf[o0+(S-1)*IW+k]=c}
+    if(l!==p&&(l<0||own[l]!==o)){const c=l<0?COAST:stateB[p];for(let k=0;k<S;k++)buf[o0+k*IW]=c}
+    if(u!==p&&(u<0||own[u]!==o)){const c=u<0?COAST:stateB[p];for(let k=0;k<S;k++)buf[o0+k]=c}
+  }
+  mapCtx.putImageData(img,0,0,x0*S,y0*S,(x1-x0+1)*S,(y1-y0+1)*S);
+}
+// Obrys a výplň provincie jako Path2D (pro zvýraznění cíle a záblesky)
+let provPathCache=[];
+function provPath(p){
+  if(provPathCache[p])return provPathCache[p];
+  const P=MAP.prov[p],{gw,cell}=MAP,fill=new Path2D(),edge=new Path2D();
+  for(let y=P.y0;y<=P.y1;y++){let run=-1;
+    for(let x=P.x0;x<=P.x1+1;x++){const inP=x<=P.x1&&cell[x+y*gw]===p;
+      if(inP&&run<0)run=x;if(!inP&&run>=0){fill.rect(run*S,y*S,(x-run)*S,S);run=-1}
+      if(inP){const i=x+y*gw;
+        if(cell[i+1]!==p){edge.moveTo((x+1)*S,y*S);edge.lineTo((x+1)*S,(y+1)*S)}
+        if(cell[i-1]!==p){edge.moveTo(x*S,y*S);edge.lineTo(x*S,(y+1)*S)}
+        if(cell[i-gw]!==p){edge.moveTo(x*S,y*S);edge.lineTo((x+1)*S,y*S)}
+        if(cell[i+gw]!==p){edge.moveTo(x*S,(y+1)*S);edge.lineTo((x+1)*S,(y+1)*S)}}}}
+  return provPathCache[p]={fill,edge};
+}
+
+// Efekty: záblesky, částice, létající texty (pevná zásobníková pole = žádné zasekávání)
+const flashes=[],rings=[];function flashProv(p,col){flashes.push({p,t:0,col});const P=MAP.prov[p];if(flashes.length<12)rings.push({x:P.mx,y:P.my,t:0,col})}
+// Mraky: měkké bílé skvrny předkreslené jednou do malého plátna
+let cloudCv=null;
+function buildClouds(){
+  cloudCv=document.createElement('canvas');cloudCv.width=320;cloudCv.height=220;const c=cloudCv.getContext('2d');
+  for(let i=0;i<26;i++){const x=Math.random()*320,y=Math.random()*220,r=12+Math.random()*30,g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba(10,16,30,.9)');g.addColorStop(1,'rgba(10,16,30,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+}
+buildClouds();
+let vign=null;function buildVignette(){vign=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.62);vign.addColorStop(0,'rgba(0,0,0,0)');vign.addColorStop(1,'rgba(2,6,14,.55)')}
+const PMAX=260,parts=[];for(let i=0;i<PMAX;i++)parts.push({life:0});let pIdx=0;
+function spawn(x,y,vx,vy,life,col,size){const q=parts[pIdx];pIdx=(pIdx+1)%PMAX;q.x=x;q.y=y;q.vx=vx;q.vy=vy;q.life=life;q.max=life;q.col=col;q.size=size}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=10+Math.random()*30;spawn(x,y,Math.cos(a)*v,Math.sin(a)*v,.5+Math.random()*.5,col,2+Math.random()*3)}}
+const floats=[];function floatText(x,y,t,col){floats.push({x,y,t,col,life:1.4})}
+
+const w2sx=x=>(x-cam.x)*cam.s+W/2, w2sy=y=>(y-cam.y)*cam.s+H/2;
+const s2wx=x=>(x-W/2)/cam.s+cam.x, s2wy=y=>(y-H/2)/cam.s+cam.y;
+let hits=[];      // klikací odznaky front (v souřadnicích obrazovky)
+let animT=0;
+
+function draw(dt){
+  animT+=dt;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#12345e';ctx.fillRect(0,0,W,H);
+  if(!G)return;
+  // --- vrstva ve světových souřadnicích ---
+  const s=cam.s;
+  ctx.setTransform(DPR*s,0,0,DPR*s,DPR*(W/2-cam.x*s),DPR*(H/2-cam.y*s));
+  ctx.imageSmoothingEnabled=s<1.6;
+  // jemná záře kolem pevniny + mapa
+  ctx.drawImage(mapCv,0,0);
+  // stíny mraků plující nad mapou (jeden obrázek, takže levné)
+  if(cloudCv){const cw=cloudCv.width*3,ox=(animT*6)%cw;ctx.globalAlpha=.08;
+    for(let k=-1;k<=Math.ceil(IW/cw);k++)ctx.drawImage(cloudCv,k*cw+ox-cw*.2,-IH*.05,cw,IH*1.1);ctx.globalAlpha=1}
+  // hranice s nepřáteli: fronty svítí, útoky AI červeně
+  const pulse=.55+.45*Math.sin(animT*5);
+  for(const [E,b] of borders){
+    const f=frontOf(E);
+    if(f){const col=PRIO[f.prio].col;
+      ctx.globalAlpha=.35*pulse+.15;ctx.strokeStyle=col;ctx.lineWidth=7/s+2;ctx.stroke(b.path);
+      ctx.globalAlpha=1;ctx.lineWidth=2.2/s+.6;ctx.stroke(b.path);}
+    else if(b.aiAtt){ctx.globalAlpha=.4+.4*pulse;ctx.strokeStyle='#ff3b30';ctx.lineWidth=6/s+1.5;ctx.stroke(b.path);ctx.globalAlpha=1}
+    else if(atWar(0,E)){ctx.globalAlpha=.55;ctx.strokeStyle='#ff6a5a';ctx.lineWidth=2.5/s+.8;ctx.stroke(b.path);ctx.globalAlpha=1}
+  }
+  // války mezi AI státy: tmavě rudá linie (hustší, když se zrovna bojuje)
+  for(const b of pairs.values()){if(b.a===0||!G.wars[b.k])continue;
+    ctx.globalAlpha=b.active?.35+.3*pulse:.3;ctx.strokeStyle='#b0121b';ctx.lineWidth=(b.active?5:3)/s+1;ctx.stroke(b.path)}
+  ctx.globalAlpha=1;
+  // vybraný cíl útoku
+  for(const f of G.fronts)if(f.target>=0){const pp=provPath(f.target);
+    ctx.fillStyle=`rgba(255,80,40,${.12+.12*pulse})`;ctx.fill(pp.fill);
+    ctx.strokeStyle='#fff';ctx.globalAlpha=.5+.5*pulse;ctx.lineWidth=2.5/s;ctx.stroke(pp.edge);ctx.globalAlpha=1}
+  // rázové vlny po dobytí
+  for(let i=rings.length-1;i>=0;i--){const R=rings[i];R.t+=dt;if(R.t>.9){rings.splice(i,1);continue}
+    ctx.beginPath();ctx.arc(R.x,R.y,6+R.t*60,0,6.283);ctx.globalAlpha=(1-R.t/.9)*.8;ctx.strokeStyle=R.col;ctx.lineWidth=(4-R.t*3)/s+1;ctx.stroke()}
+  ctx.globalAlpha=1;
+  // záblesky dobytých provincií
+  for(let i=flashes.length-1;i>=0;i--){const F=flashes[i];F.t+=dt;if(F.t>1){flashes.splice(i,1);continue}
+    ctx.globalAlpha=(1-F.t)*.6;ctx.fillStyle=F.col;ctx.fill(provPath(F.p).fill)}
+  ctx.globalAlpha=1;
+  // --- vrstva v souřadnicích obrazovky (texty, ikony a odznaky mají stálou velikost) ---
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  // názvy států
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const st of G.states){if(!st.alive||!st.cells)continue;
+    const fs=clamp(Math.sqrt(st.cells)*S*s*.075,0,30);if(fs<10)continue;
+    const x=w2sx(st.lx),y=w2sy(st.ly);if(x<-200||x>W+200||y<-50||y>H+50)continue;
+    ctx.font=`800 ${fs|0}px system-ui,sans-serif`;ctx.lineWidth=Math.max(3,fs*.22);ctx.strokeStyle='rgba(10,14,22,.75)';
+    const t=st.name.toUpperCase();ctx.globalAlpha=.85;ctx.strokeText(t,x,y);ctx.fillStyle='#fff';ctx.fillText(t,x,y);ctx.globalAlpha=1}
+  // továrny a hlavní města
+  const showF=s>.75,isz=clamp(6*s,6,11);
+  for(const P of MAP.prov){
+    if(!P.factory&&G.states[G.owner[P.id]].capital!==P.id)continue;
+    const x=w2sx(P.mx),y=w2sy(P.my);if(x<-20||x>W+20||y<-20||y>H+20)continue;
+    if(G.states[G.owner[P.id]].capital===P.id)drawStar(x,y-(P.factory&&showF?isz*1.3:0),isz*1.25);
+    if(P.factory&&showF)drawFactory(x,y+(G.states[G.owner[P.id]].capital===P.id?isz*.6:0),isz);
+  }
+  // částice bitev (výbuchy podél aktivních front)
+  for(const b of pairs.values()){if(!b.active||!b.mids.length)continue;const mine=b.a===0;
+    if(Math.random()<b.intensity*dt*(mine?14:6)*Math.min(2,G.speed)&&!G.paused){const k=(Math.random()*b.mids.length/2|0)*2,x=b.mids[k],y=b.mids[k+1];
+      spawn(x,y,0,0,.35,'#fff3b0',5);for(let j=0;j<4;j++)spawn(x,y,(Math.random()-.5)*30,(Math.random()-.5)*30,.4+Math.random()*.3,Math.random()<.5?'#ff8a3d':'#ffd166',1.5+Math.random()*2);
+      if(mine&&Math.random()<.12)sfx('boom')}}
+  for(const q of parts){if(q.life<=0)continue;q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.94;q.vy*=.94;
+    const x=w2sx(q.x),y=w2sy(q.y);if(x<-10||x>W+10||y<-10||y>H+10)continue;
+    ctx.globalAlpha=Math.max(0,q.life/q.max);ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(x,y,q.size*(q.size>4?(2-q.life/q.max):1),0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;
+  // odznaky front
+  hits.length=0;
+  if(cam.s>.55)for(const b of pairs.values()){if(b.a===0||!G.wars[b.k])continue;drawAIWar(b,G.wars[b.k])}
+  for(const [E,b] of borders){const st=G.states[E];if(!st.alive)continue;drawBadge(E,b,st,frontOf(E),pulse)}
+  // vinětace okrajů obrazovky
+  if(vign){ctx.fillStyle=vign;ctx.fillRect(0,0,W,H)}
+  drawMissiles(dt);
+  drawHover();
+  // létající texty
+  ctx.font='900 18px system-ui,sans-serif';
+  for(let i=floats.length-1;i>=0;i--){const F=floats[i];F.life-=dt;if(F.life<=0){floats.splice(i,1);continue}
+    const x=w2sx(F.x),y=w2sy(F.y)-(1.4-F.life)*30;ctx.globalAlpha=Math.min(1,F.life);ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText(F.t,x,y);ctx.fillStyle=F.col;ctx.fillText(F.t,x,y)}
+  ctx.globalAlpha=1;
+}
+function drawStar(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();
+  ctx.fillStyle='#ffd23f';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#3a2a00';ctx.stroke()}
+function drawFactory(x,y,r){ctx.fillStyle='#2b2f38';ctx.strokeStyle='#e8eef5';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(x-r,y+r*.7);ctx.lineTo(x-r,y-r*.1);ctx.lineTo(x-r*.35,y-r*.5);ctx.lineTo(x-r*.35,y-r*.1);ctx.lineTo(x+r*.3,y-r*.5);ctx.lineTo(x+r*.3,y-r*.1);
+  ctx.lineTo(x+r*.45,y-r*.1);ctx.lineTo(x+r*.45,y-r);ctx.lineTo(x+r,y-r);ctx.lineTo(x+r,y+r*.7);ctx.closePath();ctx.fill();ctx.stroke()}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+// Malý odznak války dvou AI: ⚔ a kroužek v barvě toho, kdo vyhrává
+function drawAIWar(b,w){
+  const x=w2sx(b.bx),y=w2sy(b.by);if(x<-30||x>W+30||y<-30||y>H+30)return;
+  const A=G.states[b.a],B=G.states[b.b];
+  ctx.beginPath();ctx.arc(x,y,11,Math.PI/2,Math.PI*1.5);ctx.fillStyle=A.color;ctx.fill();
+  ctx.beginPath();ctx.arc(x,y,11,-Math.PI/2,Math.PI/2);ctx.fillStyle=B.color;ctx.fill();
+  ctx.beginPath();ctx.arc(x,y,11,0,6.283);ctx.lineWidth=2;ctx.strokeStyle='#14090a';ctx.stroke();
+  if(Math.abs(w.prog)>.02){ctx.beginPath();ctx.arc(x,y,14,-Math.PI/2,-Math.PI/2+w.prog*6.283,w.prog<0);ctx.lineWidth=3;ctx.strokeStyle=w.prog>0?A.color:B.color;ctx.stroke()}
+  ctx.font='12px system-ui,sans-serif';ctx.fillStyle='#fff';ctx.fillText('⚔',x,y+1);
+}
+function drawBadge(E,b,st,f,pulse){
+  const war=warOf(0,E),pr=war?war.prog:0,ef=b.allocB||0;
+  const x=w2sx(b.bx),y=w2sy(b.by);if(x<-80||x>W+80||y<-80||y>H+80)return;
+  const dx=b.dx,dy=b.dy;
+  if(f){
+    const col=PRIO[f.prio].col,R=21,al=f.prio==='high'?40:f.prio==='low'?20:30,aw=f.prio==='high'?13:f.prio==='low'?8:10;
+    // šipka útoku – její velikost ukazuje prioritu
+    const tx=x+dx*(R+al),ty=y+dy*(R+al),nx=-dy,ny=dx;
+    ctx.beginPath();ctx.moveTo(x+dx*R*.6+nx*aw*.55,y+dy*R*.6+ny*aw*.55);ctx.lineTo(tx-dx*aw*1.2+nx*aw*.55,ty-dy*aw*1.2+ny*aw*.55);
+    ctx.lineTo(tx-dx*aw*1.2+nx*aw*1.3,ty-dy*aw*1.2+ny*aw*1.3);ctx.lineTo(tx,ty);ctx.lineTo(tx-dx*aw*1.2-nx*aw*1.3,ty-dy*aw*1.2-ny*aw*1.3);
+    ctx.lineTo(tx-dx*aw*1.2-nx*aw*.55,ty-dy*aw*1.2-ny*aw*.55);ctx.lineTo(x+dx*R*.6-nx*aw*.55,y+dy*R*.6-ny*aw*.55);ctx.closePath();
+    ctx.fillStyle=col;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.stroke();
+    // nepřátelské divize na konci šipky
+    const ex=tx+dx*15,ey=ty+dy*15;ctx.beginPath();ctx.arc(ex,ey,13,0,6.283);ctx.fillStyle=st.color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#111';ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='800 11px system-ui,sans-serif';ctx.fillText(fmt(ef),ex,ey+.5);
+    // průlom
+    if(f.breakT>0){ctx.beginPath();ctx.arc(x,y,R+8+pulse*5,0,6.283);ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;ctx.stroke()}
+    // kruh s počtem divizí
+    ctx.beginPath();ctx.arc(x+1.5,y+3,R+1,0,6.283);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill();   // stín
+    const bgG=ctx.createRadialGradient(x-6,y-8,2,x,y,R);bgG.addColorStop(0,'#33415a');bgG.addColorStop(1,'#0f1520');
+    ctx.beginPath();ctx.arc(x,y,R,0,6.283);ctx.fillStyle=bgG;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=col;ctx.stroke();
+    // oblouk postupu (zelená = postupujeme, červená = ustupujeme)
+    if(Math.abs(pr)>.01){ctx.beginPath();ctx.arc(x,y,R+4,-Math.PI/2,-Math.PI/2+pr*6.283,pr<0);ctx.lineWidth=4;ctx.strokeStyle=pr>0?'#4ad07a':'#ff4b3e';ctx.stroke()}
+    ctx.fillStyle='#fff';ctx.font='900 15px system-ui,sans-serif';ctx.fillText(fmt(f.deployed),x,y+1);
+    if(f.breakT>0){ctx.font='900 11px system-ui,sans-serif';ctx.fillStyle='#ffe08a';ctx.fillText('PRŮLOM',x,y-R-14)}
+    hits.push({x,y,r:32,E,f});
+    hits.push({x:tx,y:ty,r:22,E,f});
+  }else if(b.aiAtt){
+    // nepřítel útočí na nebráněnou hranici
+    const R=17,tx=x-dx*36,ty=y-dy*36;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.strokeStyle='#ff3b30';ctx.lineWidth=6;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,R+pulse*3,0,6.283);ctx.fillStyle='#ff3b30';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='900 13px system-ui,sans-serif';ctx.fillText('⚠'+fmt(ef),x,y+1);
+    hits.push({x,y,r:30,E,f:null});
+  }else{
+    // nabídka: klepni sem a vytvoř frontu (mír = bílý „+“, válka bez fronty = červený)
+    ctx.beginPath();ctx.arc(x,y,15,0,6.283);ctx.fillStyle=war?'rgba(90,16,14,.9)':'rgba(20,27,40,.8)';ctx.fill();
+    ctx.setLineDash(war?[]:[4,3]);ctx.lineWidth=2;ctx.strokeStyle=war?'#ff6a5a':'rgba(255,255,255,.85)';ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#fff';ctx.font='900 18px system-ui,sans-serif';ctx.fillText('+',x,y+1);
+    ctx.font='800 10px system-ui,sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
+    const lb=war?'VÁLKA':'mír';ctx.strokeText(lb,x,y-24);ctx.fillText(lb,x,y-24);
+    hits.push({x,y,r:28,E,f:null});
+  }
+}
+
+/* ---------- KAMERA ---------- */
+function minScale(){return Math.min(W/IW,H/IH)*.9}
+function clampCam(){if(!MAP)return;cam.s=clamp(cam.s,minScale(),7);
+  // mapa vždy vyplní obrazovku (žádné prázdné moře mimo okraj); menší než displej → na střed
+  const hw=W/2/cam.s,hh=H/2/cam.s,m=30/cam.s;
+  cam.x=IW*cam.s>W?clamp(cam.x,hw-m,IW-hw+m):IW/2;cam.y=IH*cam.s>H?clamp(cam.y,hh-m,IH-hh+m):IH/2}
+function centerOn(x,y,zoom){cam.x=x;cam.y=y;if(zoom)cam.s=Math.max(minScale(),Math.min(W,H)/(IW*.5));clampCam()}
+function zoomAt(sx,sy,f){const wx=s2wx(sx),wy=s2wy(sy);cam.s=clamp(cam.s*f,minScale(),7);cam.x=wx-(sx-W/2)/cam.s;cam.y=wy-(sy-H/2)/cam.s;clampCam()}
+function resize(){
+  setTimeout(buildVignette,0);
+  W=window.innerWidth;H=window.innerHeight;DPR=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';
+  clampCam(); // střed kamery zůstává stejný → při otočení telefonu mapa neskáče
+  if(PZ.active)layoutPuzzle();
+}
+window.addEventListener('resize',resize);
+
+/* ---------- 6) OVLÁDÁNÍ DOTYKEM ---------- */
+const ptrs=new Map();let gest=null,lpTimer=0;
+// PC: pravé tlačítko myši = totéž co dlouhé podržení prstem
+cv.addEventListener('contextmenu',e=>{e.preventDefault();if(screen_==='game')onLong(e.clientX,e.clientY)});
+cv.addEventListener('pointerdown',e=>{
+  audioInit();
+  if(e.pointerType==='mouse'&&e.button===2)return;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});cam.vx=cam.vy=0;
+  if(ptrs.size===1){gest={t:'tap',x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,tm:performance.now(),long:false};
+    clearTimeout(lpTimer);lpTimer=setTimeout(()=>{if(gest&&gest.t==='tap'){gest.long=true;onLong(gest.x0,gest.y0)}},450)}
+  else{clearTimeout(lpTimer);const [a,b]=[...ptrs.values()];gest={t:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2}}
+});
+cv.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);if(!p||!gest)return;p.x=e.clientX;p.y=e.clientY;
+  if(gest.t==='pinch'&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    cam.x-=(mx-gest.mx)/cam.s;cam.y-=(my-gest.my)/cam.s;zoomAt(mx,my,d/(gest.d||d));gest.d=d;gest.mx=mx;gest.my=my;return}
+  if(gest.t==='tap'&&Math.hypot(e.clientX-gest.x0,e.clientY-gest.y0)>(e.pointerType==='mouse'?5:10)){gest.t='pan';clearTimeout(lpTimer);if(e.pointerType==='mouse')cv.classList.add('drag')}
+  if(gest.t==='pan'){const dx=e.clientX-gest.lx,dy=e.clientY-gest.ly;cam.x-=dx/cam.s;cam.y-=dy/cam.s;cam.vx=dx*60;cam.vy=dy*60;clampCam()}
+  gest.lx=e.clientX;gest.ly=e.clientY;
+});
+function ptrEnd(e){
+  cv.classList.remove('drag');
+  if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);clearTimeout(lpTimer);
+  if(gest&&gest.t==='tap'&&!gest.long&&e.type==='pointerup')onTap(gest.x0,gest.y0);
+  if(gest&&gest.t==='pan'&&performance.now()-gest.tm<80)cam.vx=cam.vy=0;
+  if(ptrs.size===1){const [a]=[...ptrs.values()];gest={t:'pan',lx:a.x,ly:a.y,tm:performance.now()}}else if(!ptrs.size)gest=null;
+}
+cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
+
+function hitBadge(x,y){let best=null,bd=1e9;for(const h of hits){const d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h}}return best}
+function provAt(sx,sy){const x=Math.floor(s2wx(sx)/S),y=Math.floor(s2wy(sy)/S);if(x<0||y<0||x>=MAP.gw||y>=MAP.gh)return -1;return MAP.cell[x+y*MAP.gw]}
+
+function onTap(sx,sy){
+  if(!G||G.over)return;closeSheets();
+  if(aiming){const p=provAt(sx,sy);aiming=false;$('coach').classList.add('hidden');
+    if(p>=0&&G.owner[p]!==0)launchICBM(p);else toast('☢️ Odpal zrušen – vyber nepřátelskou provincii.');return}
+  const h=hitBadge(sx,sy);
+  if(h){sfx('click');
+    if(h.f){const order=['low','mid','high'];const i=order.indexOf(h.f.prio);setPrio(h.f,order[(i+1)%3]);
+      toast(`Priorita fronty: ${PRIO[h.f.prio].name} (${Math.round(shareOf(h.f)*100)} % armády)`);if(G.tut<3)G.tut=3}
+    else createFront(h.E);
+    return}
+  const p=provAt(sx,sy);if(p<0)return;
+  const o=G.owner[p];
+  if(o===0){
+    // vlastní provincie: najdi nejbližší sousední nepřátelský stát
+    const wx=s2wx(sx),wy=s2wy(sy);let E=-1,bd=1e18;
+    for(const q of MAP.prov[p].nb){const oq=G.owner[q];if(oq===0)continue;const d=(MAP.prov[q].cx-wx)**2+(MAP.prov[q].cy-wy)**2;if(d<bd){bd=d;E=oq}}
+    if(E<0){toast('Klepni na provincii u hranice s nepřítelem.');return}
+    sfx('click');const f=frontOf(E);
+    if(f)removeFront(f,`✖ Fronta proti státu ${G.states[E].name} zrušena. Divize se vrací.`);else createFront(E);
+    return}
+  // nepřátelská provincie
+  sfx('click');const b=borders.get(o);
+  if(!b){showStateInfo(o,'S tímto státem zatím nesousedíš.');return}
+  let f=frontOf(o);if(!f)f=createFront(o);
+  if(b.ep.has(p)){f.target=p;toast(`🎯 Útok soustředěn na provincii (${TERR[MAP.prov[p].terrain].name}).`)}
+  else toast('Tahle provincie není u fronty – vyber sousední.');
+}
+function onLong(sx,sy){
+  if(!G||G.over)return;const h=hitBadge(sx,sy);
+  if(h&&h.f){sfx('click');if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){};openFrontSheet(h.f);return}
+  const p=provAt(sx,sy);if(p>=0&&G.owner[p]!==0){sfx('click');showStateInfo(G.owner[p])}
+}
+
+/* ---------- PC: NAJETÍ MYŠÍ A KLÁVESNICE ---------- */
+let hover=null; // pozice myši (jen u myši, ne u prstu)
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hover={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerleave',()=>{hover=null;cv.classList.remove('hand')});
+// Při najetí myší: kurzor „ruka“ nad odznaky, obrys provincie a štítek s informacemi
+function drawHover(){
+  if(!hover||gest||screen_!=='game'||G.over){cv.classList.remove('hand');return}
+  const h=hitBadge(hover.x,hover.y),p=h?-1:provAt(hover.x,hover.y);
+  cv.classList.toggle('hand',!!h||(p>=0&&G.owner[p]!==0&&borders.has(G.owner[p])));
+  let lines=null;
+  if(h){const st=G.states[h.E];lines=h.f?[`Fronta: ${st.name}`,`${h.f.deployed.toFixed(1)} div. · priorita ${PRIO[h.f.prio].name} (${Math.round(shareOf(h.f)*100)} %)`,'klik = priorita · pravé = přesné %']
+    :[st.name,atWar(0,h.E)?`⚔️ válka · u hranice ${(b0=>b0?b0.allocB.toFixed(1):'?')(borders.get(h.E))} div.`:'🕊️ mír',atWar(0,h.E)?'klik = vytvořit frontu':'klik = vyhlásit válku a vytvořit frontu']}
+  else if(p>=0){const P=MAP.prov[p],st=G.states[G.owner[p]];
+    ctx.save();ctx.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*(W/2-cam.x*cam.s),DPR*(H/2-cam.y*cam.s));
+    ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.6/cam.s;ctx.stroke(provPath(p).edge);ctx.restore();
+    lines=[st.id===0?'Tvá provincie':st.name,TERR[P.terrain].name+(P.factory?' · 🏭 továrna':'')+(st.capital===p?' · ⭐ hl. město':'')];
+    if(st.id>0){lines.push(`${PERS[st.pers].icon} ${PERS[st.pers].name} · ${st.divs.toFixed(0)} div.`);const ws=warsOf(st.id);lines.push(ws.length?'⚔️ válčí s: '+ws.map(e=>e===0?'TEBOU':G.states[e].name).join(', '):'🕊️ v míru')}}
+  if(!lines)return;
+  ctx.font='700 12px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
+  let w=0;for(const l of lines)w=Math.max(w,ctx.measureText(l).width);w+=16;const hh=lines.length*16+10;
+  let x=hover.x+16,y=hover.y+18;if(x+w>W-6)x=hover.x-w-12;if(y+hh>H-6)y=hover.y-hh-12;
+  ctx.fillStyle='rgba(10,15,25,.92)';roundRect(x,y,w,hh,8);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;ctx.stroke();
+  lines.forEach((l,i)=>{ctx.fillStyle=i===0?'#fff':'#b8c6d8';ctx.fillText(l,x+8,y+6+i*16)});
+  ctx.textAlign='center';ctx.textBaseline='middle';
+}
+// Klávesové zkratky
+const keys=new Set();
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.code; // fyzická klávesa → funguje i na české klávesnici
+  if(PZ.active){if(k==='Escape')endPuzzle();return}
+  if(screen_!=='game'||!G||G.over)return;
+  const paused=!$('pauseOv').classList.contains('hidden');
+  if(k==='Escape'){e.preventDefault();if(paused)$('pRes').click();else if(openSheet)closeSheets();else openPause();return}
+  if(paused)return;
+  keys.add(k);
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k))e.preventDefault();
+  if(e.repeat)return;
+  audioInit();
+  switch(k){
+    case 'Space':G.paused=!G.paused;sfx('click');updHud();break;
+    case 'Digit1':case 'Digit2':case 'Digit3':case 'Numpad1':case 'Numpad2':case 'Numpad3':G.speed=[1,2,4][+k.slice(-1)-1];sfx('click');toast(`Rychlost ${G.speed}×`);updHud();break;
+    case 'KeyV':$('bProd').click();break;
+    case 'KeyP':if(G.charges>0){G.charges--;closeSheets();startPuzzle()}else toast('Žádná směna k dispozici.');break;
+    case 'KeyR':e.shiftKey?reserveToAll():sendReserve(null);break;
+    case 'KeyH':$('bHome').click();break;
+    case 'KeyN':$('bNuke').click();break;
+    case 'KeyF':fsToggle();break;
+  }
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>keys.clear());
+
+/* ---------- ICBM A STAVBA TOVÁREN ---------- */
+const NUKE_COST=200, FACT_COST=180;
+let aiming=false;const missiles=[];
+$('bNuke').onclick=()=>{audioInit();sfx('click');closeSheets();
+  if(G.nukeCD>0){toast(`☢️ Raketa se nabíjí ještě ${Math.ceil(G.nukeCD)} dní.`);return}
+  if(G.rifles<NUKE_COST){toast(`☢️ ICBM stojí ${NUKE_COST} pušek (máš ${Math.floor(G.rifles)}).`,'bad');return}
+  aiming=!aiming;const c=$('coach');c.textContent=aiming?'☢️ Klepni na nepřátelskou provincii – cíl rakety. (Klepnutí jinam = zrušit)':'';c.classList.toggle('hidden',!aiming)};
+function launchICBM(p){
+  if(G.rifles<NUKE_COST||G.nukeCD>0)return;
+  const E=G.owner[p];G.rifles-=NUKE_COST;G.nukeCD=40;
+  if(!atWar(0,E))declareWar(0,E);
+  const from=MAP.prov[G.states[0].capital],to=MAP.prov[p];
+  missiles.push({x0:from.mx,y0:from.my,x1:to.mx,y1:to.my,t:0,E,p,from:0});
+  toast(`🚀 ICBM odpálena na stát ${G.states[E].name}!`,'ev');sfx('front');
+}
+function nukeHit(m){
+  const st=G.states[m.E];if(!st.alive)return;
+  for(const q of [m.p,...MAP.prov[m.p].nb])if(G.owner[q]===m.E)flashProv(q,'#fff3b0');
+  burst(m.x1,m.y1,'#fff3b0',30);burst(m.x1,m.y1,'#ff6a2a',30);
+  const near=Math.hypot(m.x1-cam.x,m.y1-cam.y)*cam.s<Math.max(W,H);
+  if(near)shake=1.4;sfx('nuke');
+  if(m.E===0){ // zásah hráče
+    G.army.total*=.75;G.army.reserve*=.75;for(const f of G.fronts){f.extra*=.75;f.deployed*=.75}G.nukeT=60;
+    shake=.8;toast(`☢️ ${G.states[m.from].name} tě zasáhl ICBM! −25 % divizí, 60 dní slabší armáda a výroba.`,'bad',5000);return}
+  st.divs*=.7;st.nukeT=60;
+  if(m.from===0)toast(`☢️ Zásah! ${st.name}: −30 % divizí, na 60 dní slabší armáda a výroba.`,'good',4500);
+  else toast(`☢️ ${G.states[m.from].name} ${vb(G.states[m.from],'zasáhl')} ICBM stát ${st.name}.`,'ev',4000);
+}
+/* ---------- AI používá ICBM a staví továrny ----------
+   Každý AI stát má vlastní pokladnu pušek (s.rif). Podle osobnosti ji utrácí za rakety, nebo za nové továrny. */
+const AI_ECON={agresor:[.8,.2],fanatik:[.75,.25],hegemon:[.6,.4],blesk:[.6,.4],revansista:[.7,.3],sakal:[.6,.4],oportunista:[.5,.5],
+  prumysl:[.15,.85],izolacionista:[.05,.95],mirotvorce:[0,1],pevnost:[.25,.75],partyzan:[.4,.6]}; // [chuť na rakety, chuť na továrny]
+function aiEconomy(st,dt){
+  st.rif=(st.rif||0)+(.6+st.factories*.45)*(st.nukeT>0?.35:1)*dt*DIFF[G.diff].ai;
+  if(st.nukeCD>0)st.nukeCD-=dt;
+  st.ecoT=(st.ecoT||4+Math.random()*6)-dt;if(st.ecoT>0)return;st.ecoT=6+Math.random()*6;
+  const [nk,fc]=AI_ECON[st.pers]||[.5,.5];
+  // raketa: jen ve válce, na nejnebezpečnějšího nepřítele
+  const ws=warsOf(st.id);
+  if(ws.length&&st.rif>=NUKE_COST&&!(st.nukeCD>0)&&Math.random()<nk&&G.time>60){
+    let best=-1,bp=-1;for(const e of ws){const pw=power(e)*(G.states[e].nukeT>0?.3:1);if(pw>bp){bp=pw;best=e}}
+    const tg=[];MAP.prov.forEach((P,p)=>{if(G.owner[p]===best)tg.push(p)});
+    if(tg.length){launchICBMfrom(st.id,tg[Math.floor(Math.random()*tg.length)]);return}}
+  // továrna
+  if(st.rif>=FACT_COST*1.2&&Math.random()<fc){const c=[];MAP.prov.forEach((P,p)=>{if(G.owner[p]===st.id&&!P.factory)c.push(p)});
+    if(c.length){st.rif-=FACT_COST*1.2;const p=pickPlain(c);MAP.prov[p].factory=true;G.builtF=G.builtF||[];G.builtF.push(p);recount();
+      const P=MAP.prov[p];floatText(P.mx,P.my,'🏗️','#ffffff')}}
+  st.rif=Math.min(st.rif,NUKE_COST*1.6); // strop pokladny
+}
+function pickPlain(c){let tot=0;const w=c.map(p=>{const v=[6,2,1][MAP.prov[p].terrain];tot+=v;return v});
+  let r=Math.random()*tot;for(let i=0;i<c.length;i++){r-=w[i];if(r<=0)return c[i]}return c[0]}
+function launchICBMfrom(a,p){
+  const st=G.states[a],E=G.owner[p];st.rif-=NUKE_COST;st.nukeCD=70;
+  const from=MAP.prov[st.capital],to=MAP.prov[p];
+  missiles.push({x0:from.mx,y0:from.my,x1:to.mx,y1:to.my,t:0,E,p,from:a});
+  if(E===0){toast(`🚀 POZOR! ${st.name} na tebe ${vb(st,'odpálil')} ICBM!`,'bad',4000);sfx('event')}
+}
+let shake=0;
+function drawMissiles(dt){
+  for(let i=missiles.length-1;i>=0;i--){const m=missiles[i];if(!G.paused)m.t+=dt/2.2;
+    const t=Math.min(1,m.t),dx=m.x1-m.x0,dy=m.y1-m.y0,arc=Math.hypot(dx,dy)*.45;
+    const pt=u=>[m.x0+dx*u,m.y0+dy*u-Math.sin(u*Math.PI)*arc];
+    ctx.beginPath();for(let u=0;u<=t;u+=.02){const [x,y]=pt(u);ctx.lineTo(w2sx(x),w2sy(y))}
+    ctx.strokeStyle='rgba(255,230,200,.7)';ctx.lineWidth=2.5;ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([]);
+    const [hx,hy]=pt(t);ctx.beginPath();ctx.arc(w2sx(hx),w2sy(hy),5,0,6.283);ctx.fillStyle='#fff';ctx.fill();
+    ctx.beginPath();ctx.arc(w2sx(hx),w2sy(hy),11,0,6.283);ctx.fillStyle='rgba(255,140,40,.45)';ctx.fill();
+    if(m.t>=1){missiles.splice(i,1);nukeHit(m);spawnNuke(m.x1,m.y1)}}
+  drawNukes(dt);
+  if(shake>0){shake-=dt;const a=shake*8;cv.style.transform=`translate(${(Math.random()-.5)*a}px,${(Math.random()-.5)*a}px)`;if(shake<=0)cv.style.transform=''}
+}
+/* ---------- EPICKÝ JADERNÝ VÝBUCH ----------
+   Fáze: oslepující záblesk → ohnivá koule → několik rázových vln → stoupající sloup a hřib z desítek obláčků
+   → padající trosky a žhavé jiskry → spálená krajina. Obláčky jsou předkreslené sprity, takže to jede plynule. */
+const booms=[];let nukeFlash=0;
+// Realistický dým: každý obláček je procedurálně „rozcuchaný“ šumem (žádné hladké koule),
+// shora nasvícený, zespodu tmavší. Vždy několik variant, aby se nic neopakovalo.
+function smokeSprite(seed,top,bot,edge,hotCore){
+  const N=96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),d=im.data;
+  const nz=makeNoise(mulberry32(seed)),ox=seed%97,oy=(seed*7)%89;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const u=(i-N/2)/(N/2),v=(j-N/2)/(N/2),r=Math.hypot(u,v);
+    const n=fbm(nz,i*.07+ox,j*.07+oy,4), n2=fbm(nz,i*.19+oy,j*.19+ox,3);
+    let a=(1-r)*1.7+(n-.5)*1.9+(n2-.5)*.6-.35; a=clamp(a,0,1); a=a*a*(3-2*a);
+    const lt=clamp(.5-v*.55+(n2-.5)*.7,0,1);              // světlo shora + jemná struktura
+    const k=hotCore?clamp(1-r*1.6+(n-.5)*.8,0,1):0;        // žhavé jádro
+    const o=(j*N+i)*4;
+    for(let ch=0;ch<3;ch++)d[o+ch]=bot[ch]+(top[ch]-bot[ch])*lt+(hotCore?(hotCore[ch]-bot[ch])*k:0);
+    d[o+3]=a*edge*255}
+  x.putImageData(im,0,0);return c}
+const SV=[];let curV=0;
+function variants(...args){const a=[];for(let i=0;i<4;i++)a.push(smokeSprite(1000+SV.length*13+i*7,...args));SV.push(a);return a}
+const SPRV={
+  fire:variants([255,246,220],[255,150,60],1,[255,255,240]),
+  hot:variants([255,190,110],[150,55,20],.95,[255,230,170]),
+  smoke:variants([168,150,135],[62,52,48],.9,null),
+  dark:variants([92,82,78],[28,24,24],.92,null),
+  dust:variants([176,156,128],[96,82,66],.75,null)};
+const SPR={};for(const k in SPRV)Object.defineProperty(SPR,k,{get(){return SPRV[k][curV&3]}});
+SPR.glow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,235,200,.85)');g.addColorStop(.4,'rgba(255,120,40,.3)');g.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c})();
+function spawnNuke(x,y){
+  const B={x,y,t:0,puffs:[],debris:[],scar:0};
+  // hřib: sloup (stem), prstenec kolem sloupu, čepice (cap)
+  for(let i=0;i<40;i++)B.puffs.push({k:'stem',u:Math.random(),ox:(Math.random()-.5)*.12,r:.08+Math.random()*.06,d:Math.random()*.4,sp:Math.random()*6});
+  for(let i=0;i<110;i++){const a=Math.random()*6.283,rr=Math.sqrt(Math.random());B.puffs.push({k:'cap',a,rr,r:.11+Math.random()*.1,d:Math.random()*.5,sp:Math.random()*6,yo:(Math.random()-.5)*.35})}
+  for(let i=0;i<28;i++){const a=Math.random()*6.283;B.puffs.push({k:'ring',a,r:.07+Math.random()*.06,d:.3+Math.random()*.4,sp:Math.random()*6})}
+  for(let i=0;i<46;i++){const a=Math.random()*6.283;B.puffs.push({k:'base',a,r:.1+Math.random()*.1,d:Math.random()*.3,sp:Math.random()*6,v:.7+Math.random()*.6})}
+  for(let i=0;i<120;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,v=.4+Math.random()*1.6;B.debris.push({x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.5+Math.random()*2.5,hot:Math.random()<.6})}
+  booms.push(B);nukeFlash=1;
+}
+function drawNukes(dt){
+  if(!booms.length&&nukeFlash<=0)return;
+  const D=9.5; // délka celé animace v sekundách
+  for(let i=booms.length-1;i>=0;i--){
+    const B=booms[i];B.t+=dt;const t=B.t;if(t>D+10){booms.splice(i,1);continue}
+    const x=w2sx(B.x),y=w2sy(B.y);
+    // měřítko: obrovský i při oddálení (aspoň ~45 % výšky obrazovky)
+    const Z=100*cam.s; // velikost ve světě mapy → zoom ji zvětšuje i zmenšuje
+    // spálená zem (vydrží déle než hřib)
+    const sa=Math.min(1,t/1)*Math.max(0,1-(t-D)/10);
+    if(sa>0){ctx.globalAlpha=.55*sa;ctx.drawImage(SPR.dark,x-Z*.55,y-Z*.28,Z*1.1,Z*.56);
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5*sa*(.6+.4*Math.sin(t*9));ctx.drawImage(SPR.hot,x-Z*.25,y-Z*.1,Z*.5,Z*.2);ctx.globalCompositeOperation='source-over'}
+    if(t>D){ctx.globalAlpha=1;continue}
+    const fade=t<D-1.5?1:Math.max(0,(D-t)/1.5);
+    // rázové vlny (elipsy kvůli perspektivě) – tři vlny
+    for(let k=0;k<3;k++){const tt=t-k*.35;if(tt<0||tt>2.4)continue;const r=Z*(.1+tt*1.25),al=Math.max(0,1-tt/2.4);
+      ctx.beginPath();ctx.ellipse(x,y,r,r*.42,0,0,6.283);ctx.strokeStyle=`rgba(${200-k*30},${180-k*30},${155-k*30},${al*.45})`;ctx.lineWidth=(22-k*5)*al+3;ctx.stroke();
+      ctx.beginPath();ctx.ellipse(x,y,r*.97,r*.41,0,0,6.283);ctx.strokeStyle=`rgba(255,248,235,${al*.35})`;ctx.lineWidth=2;ctx.stroke()}
+    // kulová rázová vlna ve vzduchu (zkreslení)
+    if(t<1.2){const r=Z*t*1.6;ctx.beginPath();ctx.arc(x,y-Z*.2,r,0,6.283);ctx.fillStyle=`rgba(255,250,235,${.12*(1-t/1.2)})`;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=`rgba(255,255,255,${.35*(1-t/1.2)})`;ctx.stroke()}
+    // výška hřibu roste rychle, pak zpomaluje
+    const rise=1-Math.pow(1-Math.min(1,t/3.2),3), top=y-Z*(.15+1.05*rise), capR=Z*(.16+.3*rise);
+    const heat=Math.max(0,1-t/3.5); // jak žhavé jsou obláčky
+    const P=B.puffs;
+    // základna – prach rozlévající se po zemi
+    for(const q of P){if(q.k!=='base'||t<q.d)continue;const tt=t-q.d,spread=Z*(.08+Math.min(1.1,tt*.55)*q.v);
+      const px=x+Math.cos(q.a)*spread,py=y+Math.sin(q.a)*spread*.35,r=Z*q.r*(1+tt*.25);
+      curV=q.a*7|0;ctx.globalAlpha=fade*.8;ctx.drawImage(tt<1.2?SPR.hot:SPR.dust,px-r,py-r*.7,r*2,r*1.4)}
+    // sloup
+    for(const q of P){if(q.k!=='stem'||t<q.d*.5)continue;const py=y-(y-top)*q.u*rise,r=Z*q.r*(.7+.5*q.u)*(1+t*.05),px=x+q.ox*Z*.35+Math.sin(t*1.5+q.sp)*Z*.015;
+      curV=q.sp*3|0;ctx.globalAlpha=fade*.85;ctx.drawImage(q.u>.5&&heat>.3?SPR.hot:(q.u<.35?SPR.dust:SPR.smoke),px-r,py-r,r*2,r*2)}
+    // prstenec kolem sloupu
+    for(const q of P){if(q.k!=='ring'||t<q.d)continue;const ry=y-(y-top)*.5*rise,rr=Z*(.1+.06*rise),px=x+Math.cos(q.a+t*.3)*rr,py=ry+Math.sin(q.a+t*.3)*rr*.3,r=Z*q.r;
+      curV=q.sp*3|0;ctx.globalAlpha=fade*.8;ctx.drawImage(SPR.smoke,px-r,py-r,r*2,r*2)}
+    // čepice hřibu – valí se ven a dolů (toroid)
+    for(const q of P){if(q.k!=='cap'||t<q.d*.6)continue;const roll=q.a+t*(.5+q.rr*.4);
+      const px=x+Math.cos(q.a)*capR*q.rr+Math.sin(t+q.sp)*Z*.01,py=top+Math.sin(roll)*capR*.22+q.yo*capR*.45,r=Z*q.r*(.8+rise*.5);
+      curV=q.sp*3|0;ctx.globalAlpha=fade*.88;const hot=heat>.15&&q.rr<.6&&q.yo>-.1;ctx.drawImage(hot?(heat>.6?SPR.fire:SPR.hot):(q.yo<0?SPR.smoke:SPR.dark),px-r,py-r,r*2,r*2)}
+    // vnitřní žár čepice a sloupu
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=Math.max(0,heat)*fade;ctx.drawImage(SPR.glow,x-capR*1.3,top-capR*.8,capR*2.6,capR*1.6);
+    ctx.drawImage(SPR.glow,x-Z*.3,y-Z*.35,Z*.6,Z*.6);
+    // ohnivá koule v prvních vteřinách
+    if(t<1.6){const fr=Z*(.15+t*.5)*(1-t/3),fa=1-t/1.6;ctx.globalAlpha=fa*.9;for(let k=0;k<4;k++){curV=k;const o=fr*.25;ctx.drawImage(SPR.fire,x-fr+Math.cos(k*1.7)*o,y-fr*1.1+Math.sin(k*2.3)*o,fr*2,fr*2)}}
+    // trosky a jiskry
+    for(const d of B.debris){if(d.l<=0)continue;if(!G.paused){d.l-=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=.55*dt;d.vx*=.99}
+      const px=x+d.x*Z,py=y+d.y*Z;ctx.globalAlpha=Math.min(1,d.l)*fade;ctx.fillStyle=d.hot?'#ffd9a0':'#2a221e';ctx.fillRect(px,py,d.hot?2:3,d.hot?2:3)}
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  }
+  // oslepující záblesk přes celou obrazovku
+  if(nukeFlash>0){ctx.fillStyle=`rgba(255,250,235,${Math.min(1,nukeFlash*1.2)})`;ctx.fillRect(0,0,W,H);nukeFlash-=dt*1.3}
+}
+// Dokončení továrny: náhodná vlastní provincie bez továrny, nížiny mají přednost
+function finishFactory(){
+  G.build-=FACT_COST;
+  const c=[];MAP.prov.forEach((P,p)=>{if(G.owner[p]===0&&!P.factory)c.push(p)});
+  if(!c.length){G.build=FACT_COST;G.mode='div';toast('Všechny tvé provincie už továrnu mají.');return}
+  let tot=0;const w=c.map(p=>{const v=[6,2,1][MAP.prov[p].terrain];tot+=v;return v});
+  let r=Math.random()*tot,p=c[0];for(let i=0;i<c.length;i++){r-=w[i];if(r<=0){p=c[i];break}}
+  MAP.prov[p].factory=true;G.builtF=G.builtF||[];G.builtF.push(p);recount();
+  const P=MAP.prov[p];flashProv(p,'#ffe08a');floatText(P.mx,P.my,'+🏭','#ffe08a');sfx('solve');
+  toast(`🏗️ Nová továrna dokončena (${TERR[P.terrain].name})! Pušek přibývá víc.`,'good',4000);
+}
+
+/* ---------- 7) UI ---------- */
+const toastBox=$('toasts');
+function toast(t,cls='',ms=2600){const d=document.createElement('div');d.className='toast '+cls;d.textContent=t;toastBox.appendChild(d);
+  while(toastBox.children.length>3)toastBox.firstChild.remove();setTimeout(()=>d.remove(),ms)}
+function closeSheets(){for(const id of ['frontSheet','prodSheet','stateSheet'])$(id).classList.add('hidden');openSheet=null}
+let openSheet=null;
+
+// Panel fronty: posuvník přesného podílu
+function openFrontSheet(f){
+  closeSheets();openSheet={k:'front',f};const st=G.states[f.enemy],el=$('frontSheet');
+  const single=G.fronts.length<2;
+  el.innerHTML=`<h2>⚔️ Fronta: ${st.name}</h2><div class="sub">${PERS[st.pers].icon} ${PERS[st.pers].name} – ${PERS[st.pers].desc}</div>
+  <div class="card"><h3>Podíl armády: <span id="fsPct"></span></h3>
+  <input type="range" id="fsR" min="5" max="95" step="1" ${single?'disabled':''}>
+  <div class="muted">${single?'Je to tvá jediná fronta – dostává celou armádu (kromě rezervy).':'Vysoký podíl tady = méně divizí jinde (Schlieffenův plán!).'}</div></div>
+  <div class="card muted" id="fsInfo"></div>
+  <div class="row"><button class="bigbtn green" id="fsRes">🎖️ Poslat rezervu sem</button><button class="bigbtn red" id="fsDel">✖ Zrušit frontu</button></div>
+  <div class="row"><button class="bigbtn gray" id="fsClose">Zavřít</button></div>`;
+  el.classList.remove('hidden');
+  const r=$('fsR');r.value=Math.round(shareOf(f)*100);
+  r.oninput=()=>{setShare(f,r.value/100);updFS()};
+  $('fsRes').onclick=()=>{sendReserve(f);updFS()};
+  $('fsDel').onclick=()=>{removeFront(f,`✖ Fronta proti státu ${st.name} zrušena.`);closeSheets();sfx('click')};
+  $('fsClose').onclick=()=>{closeSheets();sfx('click')};
+  updFS();
+}
+function updFS(){if(!openSheet||openSheet.k!=='front')return;const f=openSheet.f;if(!G.fronts.includes(f)){closeSheets();return}
+  const st=G.states[f.enemy];$('fsPct').textContent=Math.round(shareOf(f)*100)+' %';
+  $('fsInfo').innerHTML=`Na frontě: <b>${f.deployed.toFixed(1)}</b> divizí (z toho rezerva ${f.extra.toFixed(1)})<br>Nepřítel u této hranice: <b>${(borders.get(f.enemy)?.allocB||0).toFixed(1)}</b> div. (celkem ${st.divs.toFixed(1)}, kvalita ${st.q.toFixed(2)})<br>${warsList(f.enemy)}<br>Tvá kvalita: ${G.army.Q.toFixed(2)} · Postup: ${Math.round((warOf(0,f.enemy)?.prog||0)*100)} %`}
+
+function showStateInfo(E,extra){
+  closeSheets();const st=G.states[E],P=PERS[st.pers],el=$('stateSheet');openSheet={k:'state'};
+  el.innerHTML=`<h2 style="color:${st.color}">${st.name}</h2><div class="sub">${extra||''}</div>
+  <div class="card"><h3>${P.icon} ${P.name}</h3><div class="muted">${P.desc}</div></div>
+  <div class="card muted">Divize: <b>${st.divs.toFixed(1)}</b> · kvalita ${st.q.toFixed(2)}<br>Provincie: ${st.provCount} · továrny: ${st.factories}<br>☢️ ${st.nukeT>0?`zasažen ještě ${Math.ceil(st.nukeT)} dní · `:''}raketa ${st.rif>=NUKE_COST&&!(st.nukeCD>0)?'<b style="color:#ff6a5a">PŘIPRAVENA</b>':'nepřipravena'}<br>${warsList(E)}</div>
+  <div class="row"><button class="bigbtn gray" id="ssClose">Zavřít</button></div>`;
+  el.classList.remove('hidden');$('ssClose').onclick=closeSheets;
+}
+
+function warsList(E){const ws=warsOf(E);return ws.length?'⚔️ Válčí s: '+ws.map(e=>`<span style="color:${G.states[e].color}">${e===0?'<b>TEBOU</b>':G.states[e].name}</span>`).join(', '):'🕊️ Je v míru se všemi.'}
+// Rezerva: pošli tam, kde je průlom (nebo krize)
+function hotTarget(){
+  let best=null,bs=-1;
+  for(const [E,b] of borders){const st=G.states[E];if(!st.alive)continue;const f=frontOf(E);
+    const sc=(f&&f.breakT>0?100:0)+(st.crisisT>0?60:0)+(b.aiAtt&&!f?40:0)+(f?f.w:0);
+    if(sc>bs&&(f||sc>=40)){bs=sc;best=E}}
+  return best;
+}
+function sendReserve(f){
+  const n=G.army.reserve;if(n<.5){toast('Rezerva je prázdná. Vyrob další divize.');return}
+  if(!f){const E=hotTarget();if(E==null){toast('Nejdřív vytvoř frontu – klepni na „+“ na hranici.');return}
+    f=frontOf(E)||createFront(E,true)}
+  f.extra+=n;G.army.reserve=0;sfx('front');
+  toast(`🎖️ ${Math.round(n)} divizí z rezervy míří na frontu: ${G.states[f.enemy].name}`,'good');
+}
+function reserveToAll(){
+  const n=G.army.reserve;if(n<.5){toast('Rezerva je prázdná.');return}
+  G.army.total+=n;G.army.reserve=0;sfx('front');toast(`🎖️ ${Math.round(n)} divizí rozděleno mezi všechny fronty podle priorit.`,'good');
+}
+// tlačítko rezervy: klepnutí / podržení
+(function(){const b=$('bRes');let t=0,long=false;
+  b.addEventListener('pointerdown',e=>{audioInit();long=false;if(e.button!==0){long=true;return}t=setTimeout(()=>{long=true;reserveToAll()},500)});
+  b.addEventListener('pointerup',()=>{clearTimeout(t);if(!long)sendReserve(null)});
+  b.addEventListener('pointerleave',()=>{clearTimeout(t);long=true});
+  b.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType!=='touch'&&!isTouch)reserveToAll()});})();
+
+// Panel výroby
+function openProd(){
+  closeSheets();openSheet={k:'prod'};const el=$('prodSheet');
+  el.innerHTML=`<h2>🏭 Výroba</h2><div class="sub">Pušky se mění v divize. Vyber, jestli chceš <b>hodně</b> divizí, nebo <b>kvalitní</b>.</div>
+  <div class="card"><h3>🔫 Pušky: <span id="pRif"></span> <span class="muted" id="pInc"></span></h3>
+    <div class="muted" id="pNext"></div><div class="bar"><i id="pBar"></i></div><div class="muted" style="margin-top:6px">👥 Limit armády: <b id="pCap"></b> (15 + 2,6 za každou provincii)</div></div>
+  <div class="card"><h3>Doktrína výroby</h3><div class="row" id="pDocs"></div>
+    </div>
+  <div class="card"><h3>⚙️ Co továrny dělají</h3><div class="seg" id="pMode">
+    <button data-m="div">⚔️ Divize</button><button data-m="stop">⏸ Stop<br><span class="muted" style="font-size:11px">šetří pušky</span></button><button data-m="build">🏗️ Továrna</button></div>
+    <div class="muted" id="pModeD"></div><div class="bar"><i id="pBuild"></i></div></div>
+  <div class="card"><h3>☢️ ICBM</h3><div class="muted">Raketa na nepřátelský stát: zničí 30 % jeho divizí a na 60 dní mu sníží kvalitu armády (−30 %) a výrobu (−65 %). Cena ${NUKE_COST} 🔫, pak 40 dní nabíjení. Odpal na mírového souseda = válka.</div>
+    <div class="row"><button class="bigbtn red" id="pNuke"></button></div></div>
+  <div class="card"><h3>⚙️ Směna v továrně (puzzle)</h3>
+    <div class="muted">Spoj potrubí, aby pušky dotekly do všech skladů. Každá vyřešená síť = divize navíc. Hra se během směny pozastaví.</div>
+    <div style="font-size:22px;margin:6px 0" id="pCh"></div><div class="bar"><i id="pChBar"></i></div>
+    <div class="row"><button class="bigbtn gold" id="pPlay">▶ Spustit směnu</button></div></div>
+  <div class="card"><h3>🔧 Výzbroj – úroveň <span id="pTech"></span></h3>
+    <div class="muted" id="pTechD"></div><div class="row"><button class="bigbtn" id="pUp"></button></div></div>
+  <div class="row"><button class="bigbtn gray" id="pClose">Zavřít</button></div>`;
+  el.classList.remove('hidden');
+  const docs=$('pDocs');
+  for(const k in DOCT){const d=DOCT[k],b=document.createElement('button');b.className='doc';b.dataset.k=k;
+    b.innerHTML=`<b>${d.icon}</b>${d.name}<br><span class="muted">${d.cost} 🔫 · síla ${Math.round(d.q*100)} %</span><br><span class="muted">${d.desc}</span>`;
+    b.onclick=()=>{G.doctrine=k;sfx('click');updProd()};docs.appendChild(b)}
+  for(const b of $('pMode').children)b.onclick=()=>{G.mode=b.dataset.m;G.auto=G.mode==='div';sfx('click');if(G.mode==='build')toast(`🏗️ Stavba továrny: pušky jdou do stavby (${FACT_COST} 🔫).`);updProd()};
+  $('pNuke').onclick=()=>$('bNuke').click();
+  $('pPlay').onclick=()=>{if(G.charges<1){toast('Žádná směna k dispozici – počkej, až se nabije.');return}G.charges--;closeSheets();startPuzzle()};
+  $('pUp').onclick=()=>{const c=techCost(),need=techNeed();
+    if(G.tech>=6){toast('Výzbroj je na maximu.');return}
+    if(G.states[0].factories<need){toast(`Potřebuješ aspoň ${need} továren – dobyj další!`,'bad');return}
+    if(G.rifles<c){toast('Nedostatek pušek.','bad');return}
+    G.rifles-=c;G.tech++;sfx('solve');toast(`🔧 Výzbroj úrovně ${G.tech}! Nové divize jsou o ${G.tech*12} % silnější.`,'good');updProd()};
+  $('pClose').onclick=()=>{closeSheets();sfx('click')};
+  updProd();
+}
+const techCost=()=>120+110*G.tech, techNeed=()=>3+G.tech*2;
+function updProd(){if(!openSheet||openSheet.k!=='prod')return;
+  const d=DOCT[G.doctrine];$('pRif').textContent=Math.floor(G.rifles);$('pInc').textContent=`(+${income().toFixed(1)}/den · ${G.states[0].factories} továren)`;
+  $('pNext').textContent=armyAll()>=manCap()?`👥 Dosažen limit armády (${manCap()} divizí). Dobyj další provincie – každá přidá lidi. Pušky se zatím šetří.`:G.auto?`Další divize (${d.name}, síla ${Math.round(qualNew()*100)} %) za ${Math.max(0,d.cost-G.rifles).toFixed(0)} pušek`:(G.mode==='build'?'🏗️ Pušky jdou do stavby továrny.':'Výroba stojí – pušky se šetří (na ICBM nebo výzbroj).');
+  $('pCap').textContent=`${Math.floor(armyAll())} / ${manCap()}`;
+  $('pBar').style.width=Math.min(100,G.rifles/d.cost*100)+'%';
+  for(const b of $('pDocs').children)b.classList.toggle('sel',b.dataset.k===G.doctrine);
+  for(const b of $('pMode').children)b.classList.toggle('sel',b.dataset.m===G.mode);
+  $('pModeD').textContent=G.mode==='build'?`Stavba nové továrny: ${Math.floor(G.build)} / ${FACT_COST} 🔫 (postaví se v náhodné provincii, nejspíš v nížině)`:G.mode==='stop'?'Výroba stojí – pušky se hromadí (na ICBM nebo výzbroj).':'Továrny vyrábějí divize.'+(G.build>0?` Rozestavěná továrna: ${Math.floor(G.build)}/${FACT_COST}.`:'');
+  $('pBuild').style.width=(G.build/FACT_COST*100)+'%';
+  $('pNuke').textContent=G.nukeCD>0?`Nabíjí se (${Math.ceil(G.nukeCD)} dní)`:`☢️ Zamířit (${NUKE_COST} 🔫)`;$('pNuke').style.opacity=G.nukeCD>0||G.rifles<NUKE_COST?.55:1;
+  $('pCh').textContent='⚡'.repeat(G.charges)+'▫️'.repeat(3-G.charges);$('pChBar').style.width=(G.charges>=3?100:G.chargeT/25*100)+'%';
+  $('pPlay').disabled=G.charges<1;$('pPlay').style.opacity=G.charges<1?.5:1;
+  $('pTech').textContent=G.tech;
+  $('pTechD').textContent=G.tech>=6?'Maximum.':`Další úroveň: +12 % síly nových divizí. Cena ${techCost()} pušek, potřeba ${techNeed()} továren (máš ${G.states[0].factories}).`;
+  $('pUp').textContent=G.tech>=6?'Maximum':`Vylepšit (${techCost()} 🔫)`;
+}
+
+/* ---------- PUZZLE: ZÁSOBOVACÍ POTRUBÍ ----------
+   Mřížka dílků; každý má přípojky (bity: 1=nahoru, 2=vpravo, 4=dolů, 8=vlevo).
+   Řešení je náhodný „strom“ přes celou mřížku, dílky jsou pak náhodně pootočené.
+   Vyřešeno = z továrny (střed) teče proud do všech dílků. */
+const PZ={active:false};
+const pzCv=$('pz'),pzx=pzCv.getContext('2d');
+const rot=(m,r)=>((m<<r)|(m>>(4-r)))&15;
+const DIRS=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]]; // dx,dy,bit,opačný bit
+function startPuzzle(){
+  G.paused=true;PZ.active=true;PZ.solved=0;PZ.reward=0;PZ.wait=0;
+  $('puzzle').classList.remove('hidden');newGrid();layoutPuzzle();sfx('front');
+}
+function newGrid(){
+  const n=PZ.solved<1?3:PZ.solved<4?4:5;PZ.n=n;
+  // každá síť má vlastní PLNÝ čas – nic se nepřenáší ani nesčítá
+  PZ.maxT=35;PZ.time=PZ.maxT;const N=n*n,src=Math.floor(n/2)*n+Math.floor(n/2);PZ.src=src;
+  const links=new Uint8Array(N),vis=new Uint8Array(N),stack=[src];vis[src]=1;
+  // náhodný strom (randomizované DFS s občasným skokem pro větvení)
+  while(stack.length){const k=Math.random()<.35?Math.floor(Math.random()*stack.length):stack.length-1,c=stack[k],x=c%n,y=(c/n)|0;
+    const opts=DIRS.filter(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<n&&ny<n&&!vis[ny*n+nx]});
+    if(!opts.length){stack.splice(k,1);continue}
+    const [dx,dy,b,ob]=opts[Math.floor(Math.random()*opts.length)],nc=(y+dy)*n+x+dx;links[c]|=b;links[nc]|=ob;vis[nc]=1;stack.push(nc)}
+  PZ.base=links;PZ.rot=new Uint8Array(N);PZ.ang=new Float32Array(N);PZ.turn=new Float32Array(N);
+  for(let i=0;i<N;i++){PZ.rot[i]=Math.floor(Math.random()*4);PZ.ang[i]=PZ.turn[i]=PZ.rot[i]}
+  if(pzLit().size===N){PZ.rot[0]=(PZ.rot[0]+1)%4;PZ.turn[0]++;PZ.ang[0]++} // ať není hned vyřešené
+  PZ.lit=pzLit();PZ.flash=0;
+}
+function pzLit(){const n=PZ.n,lit=new Set([PZ.src]),q=[PZ.src];
+  for(let h=0;h<q.length;h++){const c=q[h],x=c%n,y=(c/n)|0,m=rot(PZ.base[c],PZ.rot[c]);
+    for(const [dx,dy,b,ob] of DIRS){if(!(m&b))continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=n||ny>=n)continue;const nc=ny*n+nx;
+      if(!lit.has(nc)&&(rot(PZ.base[nc],PZ.rot[nc])&ob)){lit.add(nc);q.push(nc)}}}
+  return lit}
+function layoutPuzzle(){const sz=Math.floor(Math.min(W-28,H-(W>H&&H<520?185:260),520));PZ.size=Math.max(180,sz);
+  pzCv.width=PZ.size*DPR;pzCv.height=PZ.size*DPR;pzCv.style.width=pzCv.style.height=PZ.size+'px'}
+pzCv.addEventListener('pointerdown',e=>{
+  if(!PZ.active||PZ.wait>0)return;const r=pzCv.getBoundingClientRect(),t=PZ.size/PZ.n;
+  const x=Math.floor((e.clientX-r.left)/t),y=Math.floor((e.clientY-r.top)/t);if(x<0||y<0||x>=PZ.n||y>=PZ.n)return;
+  const i=y*PZ.n+x;PZ.rot[i]=(PZ.rot[i]+1)%4;PZ.turn[i]++;PZ.lit=pzLit();sfx('rot');
+  if(PZ.lit.size===PZ.n*PZ.n){const rw=PZ.n-2;PZ.solved++;PZ.reward+=rw;PZ.wait=.8;pzBurst();PZ.flash=1;sfx('solve');
+    G.stats.puzzles++;if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}}
+});
+$('pzQuit').onclick=()=>endPuzzle();
+function endPuzzle(){if(!PZ.active)return;PZ.active=false;$('puzzle').classList.add('hidden');G.paused=false;
+  if(PZ.reward>0){addDivs(PZ.reward,qualNew());toast(`⚙️ Směna skončila: ${PZ.solved} sítí → +${PZ.reward} divizí v rezervě!`,'good',4000)}
+  else toast('Směna skončila bez výsledku. Příště to vyjde!');updHud(true)}
+function puzzleFrame(dt){
+  if(PZ.wait>0){PZ.wait-=dt;if(PZ.wait<=0)newGrid()}else{PZ.time-=dt;if(PZ.time<=0){PZ.time=0;endPuzzle();return}}
+  $('pzSolved').textContent=PZ.solved;$('pzReward').textContent=PZ.reward;$('pzSec').textContent=Math.ceil(PZ.time);
+  $('pzTime').firstChild.style.width=(PZ.time/PZ.maxT*100)+'%';$('pzTime').firstChild.style.background=PZ.time<5?'linear-gradient(90deg,#ff4b3e,#ff8a3d)':'';$('pzSolved').textContent=PZ.solved;
+  const n=PZ.n,sz=PZ.size,t=sz/n;pzx.setTransform(DPR,0,0,DPR,0,0);
+  // pozadí: kovová deska
+  const bg=pzx.createLinearGradient(0,0,0,sz);bg.addColorStop(0,'#1b2638');bg.addColorStop(1,'#0e1520');pzx.fillStyle=bg;pzx.fillRect(0,0,sz,sz);
+  if(PZ.flash>0)PZ.flash-=dt*1.5;
+  PZ.flow=(PZ.flow||0)+dt;
+  pzx.lineCap='round';
+  for(let i=0;i<n*n;i++){
+    let a=PZ.ang[i];a+=(PZ.turn[i]-a)*Math.min(1,dt*18);PZ.ang[i]=a;   // plynulé otáčení
+    const x=(i%n)*t,y=((i/n)|0)*t,cx=x+t/2,cy=y+t/2,on=PZ.lit.has(i);
+    // dlaždice se zkosením (světlá horní hrana, tmavá spodní)
+    pzx.fillStyle='#0a0f18';pzRound(x+3,y+4,t-6,t-6,t*.14);pzx.fill();
+    pzx.fillStyle=on?'#2a3346':'#222c3d';pzRound(x+3,y+2,t-6,t-6,t*.14);pzx.fill();
+    pzx.strokeStyle='rgba(255,255,255,.06)';pzx.lineWidth=1;pzx.stroke();
+    // nýty v rozích
+    pzx.fillStyle='rgba(255,255,255,.12)';for(const [ux,uy] of [[.15,.15],[.85,.15],[.15,.85],[.85,.85]]){pzx.beginPath();pzx.arc(x+t*ux,y+t*uy,Math.max(1.5,t*.025),0,6.283);pzx.fill()}
+    pzx.save();pzx.translate(cx,cy);pzx.rotate(a*Math.PI/2);
+    const m=PZ.base[i],w=t*.2;
+    const pipe=()=>{pzx.beginPath();for(const [dx,dy,b] of DIRS)if(m&b){pzx.moveTo(0,0);pzx.lineTo(dx*t/2,dy*t/2)}};
+    pipe();pzx.strokeStyle='#06090f';pzx.lineWidth=w*1.9;pzx.stroke();                     // obrys
+    pipe();pzx.strokeStyle=on?'#c98a1a':'#4b5567';pzx.lineWidth=w*1.35;pzx.stroke();        // trubka
+    pipe();pzx.strokeStyle=on?(PZ.flash>0?'#fff':'#ffd25a'):'#6d788b';pzx.lineWidth=w*.7;pzx.stroke(); // lesk
+    if(on){pipe();pzx.setLineDash([t*.08,t*.14]);pzx.lineDashOffset=-PZ.flow*t*.9;pzx.strokeStyle='#fff6d0';pzx.lineWidth=w*.28;pzx.stroke();pzx.setLineDash([])} // tekoucí pušky
+    pzx.restore();
+    if(i===PZ.src){const g=pzx.createRadialGradient(cx,cy,0,cx,cy,t*.4);g.addColorStop(0,'rgba(255,200,80,.55)');g.addColorStop(1,'rgba(255,200,80,0)');pzx.fillStyle=g;pzx.fillRect(x,y,t,t);
+      pzx.font=`${t*.42}px system-ui`;pzx.textAlign='center';pzx.textBaseline='middle';pzx.fillText('⚙️',cx,cy+2)}
+    else if([1,2,4,8].includes(m)){ // sklad = bedna
+      const r=t*.2;pzx.fillStyle='#06090f';pzRound(cx-r,cy-r+2,r*2,r*2,4);pzx.fill();
+      pzx.fillStyle=on?'#3fbf6e':'#4a5468';pzRound(cx-r,cy-r,r*2,r*2,4);pzx.fill();
+      pzx.strokeStyle=on?'#1d6b3a':'#2c3445';pzx.lineWidth=2;pzx.beginPath();pzx.moveTo(cx-r,cy-r);pzx.lineTo(cx+r,cy+r);pzx.moveTo(cx+r,cy-r);pzx.lineTo(cx-r,cy+r);pzx.stroke()}
+  }
+  // jiskry po vyřešení
+  for(const q of pzParts){if(q.l<=0)continue;q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=300*dt;
+    pzx.globalAlpha=Math.max(0,q.l);pzx.fillStyle=q.c;pzx.beginPath();pzx.arc(q.x,q.y,3,0,6.283);pzx.fill()}
+  pzx.globalAlpha=1;
+  if(PZ.wait>0){pzx.fillStyle=`rgba(74,208,122,${.25*PZ.wait})`;pzx.fillRect(0,0,sz,sz);
+    pzx.font=`900 ${sz*.11}px system-ui`;pzx.textAlign='center';pzx.textBaseline='middle';pzx.lineWidth=6;pzx.strokeStyle='#0a0f18';
+    const tx=`+${PZ.n-2} ⚔️`;pzx.strokeText(tx,sz/2,sz/2);pzx.fillStyle='#fff';pzx.fillText(tx,sz/2,sz/2)}
+}
+function pzRound(x,y,w,h,r){pzx.beginPath();pzx.moveTo(x+r,y);pzx.arcTo(x+w,y,x+w,y+h,r);pzx.arcTo(x+w,y+h,x,y+h,r);pzx.arcTo(x,y+h,x,y,r);pzx.arcTo(x,y,x+w,y,r);pzx.closePath()}
+const pzParts=[];for(let i=0;i<60;i++)pzParts.push({l:0});
+function pzBurst(){let k=0;for(const q of pzParts){q.x=PZ.size/2;q.y=PZ.size/2;const a=Math.random()*6.283,v=120+Math.random()*260;q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v-120;q.l=.6+Math.random()*.5;q.c=['#ffd25a','#4ad07a','#fff','#ff8a3d'][k++%4]}}
+
+/* ---------- ZVUKY (Web Audio, bez souborů) ---------- */
+let AC=null,master=null,noiseBuf=null,soundOn=true;
+try{soundOn=localStorage.getItem('zf_sound')!=='0'}catch(_){}
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(_){AC=null}}
+function tone(f,dur,type,vol,f2,delay=0){const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
+function noise(dur,vol,freq){const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type='lowpass';f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur)}
+let lastBoom=0;
+function sfx(k){if(!soundOn||!AC)return;try{
+  switch(k){
+    case 'click':tone(700,.06,'square',.05);break;
+    case 'front':tone(330,.12,'sawtooth',.06,440);tone(440,.15,'square',.04,660,.08);break;
+    case 'capture':[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.12,0,i*.07));break;
+    case 'lost':tone(200,.45,'sawtooth',.09,80);noise(.3,.15,300);break;
+    case 'boom':{const n=performance.now();if(n-lastBoom<250)return;lastBoom=n;noise(.35,.07+Math.random()*.05,250+Math.random()*300);break}
+    case 'rot':tone(1100,.035,'square',.035);break;
+    case 'solve':[784,988,1175,1568].forEach((f,i)=>tone(f,.2,'triangle',.11,0,i*.06));break;
+    case 'event':tone(587,.18,'triangle',.1);tone(880,.25,'triangle',.1,0,.15);break;
+    case 'win':[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.25,'square',.06,0,i*.12));break;
+    case 'nuke':noise(.25,.9,4000);noise(3,.7,160);noise(4.5,.4,70);tone(55,3,'sawtooth',.22,18);tone(38,4,'sine',.35,20);setTimeout(()=>{try{noise(2.5,.35,250)}catch(_){}},900);break;
+    case 'lose':[392,330,262,196].forEach((f,i)=>tone(f,.4,'sawtooth',.07,0,i*.25));break;
+  }}catch(_){}}
+
+/* ---------- HUD ---------- */
+const DATE0=new Date(1939,8,1);
+let hudT=0,resBump=0,lastHud={};
+function setTxt(id,t){if(lastHud[id]!==t){lastHud[id]=t;$(id).textContent=t}}
+function updHud(force){
+  if(!G)return;
+  setTxt('hRif',fmt(G.rifles));setTxt('hInc','+'+income().toFixed(1));
+  setTxt('hDiv',fmt(armyAll())+'/'+manCap());setTxt('hQ','×'+G.army.Q.toFixed(2));
+  const d=new Date(DATE0.getTime()+Math.floor(G.time)*864e5);setTxt('hDate',`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`);
+  setTxt('bResN',String(Math.floor(G.army.reserve)));
+  const E=hotTarget(),hot=E!=null&&(G.states[E].crisisT>0||(frontOf(E)&&frontOf(E).breakT>0));
+  setTxt('bResS',G.army.reserve>=1&&E!=null?'→ '+G.states[E].name:'podrž = všem frontám');
+  $('bRes').classList.toggle('pulse',hot&&G.army.reserve>=1);
+  $('bProdB').classList.toggle('hidden',G.charges<1);
+  setTxt('bProdS',G.mode==='build'?`🏗️ ${Math.floor(G.build/FACT_COST*100)} %`:G.mode==='stop'?'⏸ stop':G.auto?`${DOCT[G.doctrine].name} · ${Math.min(99,Math.floor(G.rifles/DOCT[G.doctrine].cost*100))} %`:'šetří se');
+  $('bPause').textContent=G.paused?'▶':'⏸';$('bPause').classList.toggle('on',G.paused);
+  $('bSpeed').textContent=G.speed+'×';
+  // nápověda pro první hru
+  const c=$('coach');const msg=G.tut===0?(isTouch?'👆 Klepni na „+“ na hranici s nepřítelem – vytvoříš frontu.':'🖱️ Klikni na „+“ na hranici s nepřítelem – vytvoříš frontu. (Nápověda ke klávesám: menu → Jak hrát)'):G.tut===2?(isTouch?'👆 Klepnutím na šipku fronty měníš prioritu. Podržením nastavíš přesné %.':'🖱️ Klikem na šipku fronty měníš prioritu. Pravým tlačítkem nastavíš přesné %.'):'';
+  if(G.tut===2&&G.fronts.length&&G.time>40)G.tut=3;
+  if(aiming){c.textContent='☢️ Klepni na nepřátelskou provincii – cíl rakety. (Klepnutí jinam = zrušit)';c.classList.remove('hidden');return}
+  c.textContent=msg;c.classList.toggle('hidden',!msg||!!openSheet);
+  updProd();updFS();
+}
+$('bMenu').onclick=()=>{sfx('click');openPause()};
+$('bFs').onclick=()=>{audioInit();sfx('click');fsToggle()};
+$('bPause').onclick=()=>{audioInit();sfx('click');G.paused=!G.paused;updHud()};
+$('bSpeed').onclick=()=>{audioInit();sfx('click');G.speed=G.speed===1?2:G.speed===2?4:1;updHud()};
+$('bProd').onclick=()=>{audioInit();sfx('click');openSheet&&openSheet.k==='prod'?closeSheets():openProd()};
+$('bHome').onclick=()=>{sfx('click');const c=MAP.prov[G.states[0].capital];centerOn(c.cx,c.cy,false)};
+
+/* ---------- CELÁ OBRAZOVKA (Fullscreen API) ----------
+   Android/Chrome: skryje lištu prohlížeče i systémové lišty.
+   iPhone fullscreen API nemá → poradíme „Přidat na plochu“ (pak běží jako aplikace přes celý displej).
+   Prohlížeč povolí fullscreen jen po klepnutí, proto se volá vždy z tlačítka. */
+const isTouch=matchMedia('(pointer:coarse)').matches;
+const isIOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let fsPref=isTouch;try{const v=localStorage.getItem('zf_fs');if(v!==null)fsPref=v==='1'}catch(_){}
+const fsActive=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||standalone;
+function fsHint(){
+  if(standalone)return;
+  if(isIOS)toast('📱 iPhone neumí celou obrazovku v prohlížeči. Otevři hru v Safari → Sdílet → „Přidat na plochu“ a spusť ji z plochy.','ev',6500);
+  else toast('Prohlížeč tady celou obrazovku nepovolil. Otevři hru v samostatném okně prohlížeče a zkus to znovu.','ev',5500);
+}
+function fsEnter(silent){
+  if(fsActive())return;
+  const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req){if(!silent)fsHint();return}
+  try{const r=req.call(el,{navigationUI:'hide'});
+    if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(_){}}).catch(()=>{if(!silent)fsHint()});
+  }catch(_){if(!silent)fsHint()}
+  // pojistka: některé prohlížeče odmítnou potichu
+  if(!silent)setTimeout(()=>{if(!fsActive())fsHint()},700);
+}
+function fsExit(){try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(_){}}
+function fsToggle(){if(document.fullscreenElement||document.webkitFullscreenElement)fsExit();else fsEnter(false)}
+function fsUpdate(){const on=fsActive();$('bFs').textContent=on?'🗗':'⛶';$('bFs').classList.toggle('on',on);
+  if(standalone)$('bFs').classList.add('hidden');
+  setTimeout(resize,60);setTimeout(resize,350)} // po přepnutí se mění rozměr okna – přepočítej plátno
+document.addEventListener('fullscreenchange',fsUpdate);document.addEventListener('webkitfullscreenchange',fsUpdate);
+window.addEventListener('orientationchange',()=>setTimeout(resize,250));
+
+/* ---------- UKLÁDÁNÍ ---------- */
+const SAVE='darktimes_lite_save_v1'; // v2: války mezi všemi státy
+function saveGame(silent){if(!G||G.over)return;try{
+  const data={...G,owner:Array.from(G.owner),states:G.states.map(s=>{const {rgb,...r}=s;return r})};
+  localStorage.setItem(SAVE,JSON.stringify(data));if(!silent)toast('💾 Hra uložena.','good')}catch(_){if(!silent)toast('Uložení se nepovedlo (prohlížeč to nepovoluje).','bad')}}
+function hasSave(){try{return !!localStorage.getItem(SAVE)}catch(_){return false}}
+function loadGame(){try{
+  const d=JSON.parse(localStorage.getItem(SAVE));MAP=genMap(d.seed,SCEN[d.scen].size);
+  // továrny se generují stejně ze semínka – zopakujeme stejné náhodné kroky
+  const tmp=G;G=null;newGameFactoriesOnly(d);
+  for(const q of d.builtF||[])MAP.prov[q].factory=true;
+  d.owner=Int8Array.from(d.owner);d.paused=false;G=d;recount();flashes.length=0;floats.length=0;afterLoad();
+  const c=MAP.prov[G.states[0].capital];centerOn(c.cx,c.cy,true);return true}catch(e){console.error(e);return false}}
+// Továrny se při generování určují náhodou po rozdělení státu – pro jednoduchost je přepočítáme stejně jako v newGame
+function newGameFactoriesOnly(d){
+  const rng=MAP.rng,prov=MAP.prov,n=prov.length,nAI=SCEN[d.scen].ai;
+  // stejné pořadí volání rng jako v newGame (jména, osobnosti, hlavní města, růst)
+  shuffle(AI_NAMES.slice(),rng);shuffle(Object.keys(PERS),rng);
+  const caps=[Math.floor(rng()*n)];
+  while(caps.length<nAI+1){let best=-1,bd=-1;for(let p=0;p<n;p++){let md=1e18;for(const c of caps){const dd=(prov[p].cx-prov[c].cx)**2+(prov[p].cy-prov[c].cy)**2;if(dd<md)md=dd}md*=.7+rng()*.3;if(md>bd){bd=md;best=p}}caps.push(best)}
+  const owner=new Int8Array(n).fill(-1),fr=caps.map(()=>[]),ids=caps.map((_,i)=>i),wgt=caps.map((_,i)=>i===0?1.4:.6+rng()*.6);
+  caps.forEach((c,i)=>{owner[c]=i;fr[i].push(...prov[c].nb)});let left=n-caps.length,guard=0;
+  while(left>0&&guard++<100000){for(const i of shuffle(ids.slice(),rng)){if(rng()>wgt[i]/1.4||!fr[i].length)continue;
+    while(fr[i].length){const k=Math.floor(rng()*fr[i].length),p=fr[i][k];fr[i][k]=fr[i][fr[i].length-1];fr[i].pop();
+      if(owner[p]<0){owner[p]=i;left--;for(const q of prov[p].nb)if(owner[q]<0)fr[i].push(q);break}}}
+    if(ids.every(i=>!fr[i].length))break}
+  for(let p=0;p<n;p++)prov[p].factory=rng()<.17;caps.forEach(c=>prov[c].factory=true);
+}
+setInterval(()=>{if(G&&!G.over&&screen_==='game')saveGame(true)},20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&screen_==='game')saveGame(true)});
+window.addEventListener('pagehide',()=>{if(G&&screen_==='game')saveGame(true)});
+
+/* ---------- MENU, PAUZA, KONEC ---------- */
+let screen_='menu',selScen='medium',selDiff='normal';
+// Vlastní jméno státu (pamatuje si ho prohlížeč)
+let myName='';try{myName=localStorage.getItem('zf_name')||''}catch(_){}
+const NAME_IDEAS=['Česká republika','Republika Bohemia','Svobodná Morava','Království Šumava','Krkonošská unie','Vltavská federace','Nová Lucemburská říše','Lidová republika Brdy'];
+function playerName(){return (myName||'').trim().slice(0,28)||'Tvá republika'}
+function showGameUI(on){for(const id of ['hud','bottom'])$(id).classList.toggle('hidden',!on);if(!on){$('coach').classList.add('hidden');closeSheets()}}
+function renderMenu(){
+  const c=$('menuCard');
+  c.innerHTML=`<div style="text-align:center;font-size:44px">🪖</div><div class="title">DARK TIMES<br><span style="font-size:.55em;letter-spacing:6px">LITE</span></div><div class="tag">Rozděl armádu mezi fronty, vyráběj divize a dobyj celý kontinent.</div>
+  ${hasSave()?'<button class="bigbtn green" id="mCont">▶ Pokračovat</button>':''}
+  <div class="muted" style="margin-top:8px">Scénář</div><div class="seg" id="mScen"></div>
+  <div class="muted">Obtížnost</div><div class="seg" id="mDiff"></div>
+  <div class="muted">Název tvého státu</div>
+  <div class="row" style="margin-top:4px"><input id="mName" maxlength="28" placeholder="Tvá republika" style="flex:1;min-width:0;height:50px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font:700 16px system-ui;padding:0 12px;user-select:text;-webkit-user-select:text"><button class="ibtn" id="mDice" style="width:50px;height:50px" title="Náhodný název">🎲</button></div>
+  <button class="bigbtn gold" id="mNew">⚔️ Nová hra</button>
+  <div class="row"><button class="bigbtn gray" id="mHelp">❓ Jak hrát</button><button class="bigbtn gray" id="mSnd"></button></div>
+  <button class="bigbtn gray" id="mFs"></button>`;
+  const sc=$('mScen');for(const k in SCEN){const b=document.createElement('button');b.innerHTML=`${SCEN[k].label}<br><span class="muted" style="font-size:11px">${SCEN[k].desc}</span>`;b.classList.toggle('sel',k===selScen);b.onclick=()=>{selScen=k;sfx('click');renderMenu()};sc.appendChild(b)}
+  const dc=$('mDiff');for(const k in DIFF){const b=document.createElement('button');b.textContent=DIFF[k].label;b.classList.toggle('sel',k===selDiff);b.onclick=()=>{selDiff=k;sfx('click');renderMenu()};dc.appendChild(b)}
+  if($('mCont'))$('mCont').onclick=()=>{audioInit();if(fsPref)fsEnter(true);if(loadGame())startPlaying();else toast('Uloženou hru se nepodařilo načíst.','bad')};
+  $('mNew').onclick=()=>{audioInit();if(fsPref)fsEnter(true);sfx('front');newGame(selScen,selDiff);startPlaying()};
+  const ni=$('mName');ni.value=myName;
+  ni.oninput=()=>{myName=ni.value;try{localStorage.setItem('zf_name',myName)}catch(_){}};
+  $('mDice').onclick=()=>{sfx('click');let n;do{n=NAME_IDEAS[Math.floor(Math.random()*NAME_IDEAS.length)]}while(n===myName);ni.value=n;ni.oninput()};
+  $('mHelp').onclick=()=>{sfx('click');renderHelp()};
+  $('mFs').innerHTML=fsPref?'📱 Celá obrazovka: zap.<small>hra se spustí přes celý displej</small>':'📱 Celá obrazovka: vyp.<small>klepni pro zapnutí</small>';
+  $('mFs').onclick=()=>{fsPref=!fsPref;try{localStorage.setItem('zf_fs',fsPref?'1':'0')}catch(_){};sfx('click');if(fsPref)fsEnter(false);else fsExit();renderMenu()};
+  $('mSnd').textContent=soundOn?'🔊 Zvuk: zap.':'🔇 Zvuk: vyp.';
+  $('mSnd').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('zf_sound',soundOn?'1':'0')}catch(_){};audioInit();sfx('click');renderMenu()};
+}
+function renderHelp(){
+  $('menuCard').innerHTML=`<h2 style="margin-top:0">❓ Jak hrát</h2><ul class="help">
+  <li><b>Fronta:</b> klepni na <b>„+“</b> na hranici (nebo na svou provincii u hranice). Armáda se tam přesune.</li>
+  <li><b>Útok na místo:</b> klepni na nepřátelskou provincii u fronty – další dobytá bude právě ona.</li>
+  <li><b>Priorita:</b> klepni na šipku/odznak fronty: nízká → střední → vysoká. <b>Podrž</b> = přesné procento.</li>
+  <li><b>Zrušení:</b> klepni znovu na svou provincii u té fronty, nebo podrž odznak → Zrušit.</li>
+  <li><b>Rezerva:</b> nové divize čekají v rezervě. Tlačítko je pošle tam, kde je <b>průlom</b> nebo krize. Podržení je rozdělí všem frontám.</li>
+  <li><b>Výroba:</b> Masová = víc slabších divizí, Elita = méně silných. Továrny přidávají pušky a odemykají lepší výzbroj.</li>
+  <li><b>Směna (puzzle):</b> otáčej trubky – každá vyřešená síť dá divize navíc.</li>
+  <li><b>Kroužek</b> kolem odznaku = postup. Hory a lesy se dobývají hůř. Pád hlavního města otřese armádou a slabý stát kapituluje.</li>
+  <li><b>Diplomacie:</b> státy válčí i mezi sebou. Pro AI jsi jen další soused – napadne slabého nebo toho, kdo už válčí jinde. Využij to! Fronta proti mírovému sousedovi = vyhlášení války.</li>
+  <li><b>☢️ ICBM:</b> za 200 pušek pošleš raketu na nepřítele – ztratí divize a na čas oslabí jeho armáda i výroba.</li>
+  <li><b>AI to umí taky:</b> nepřátelé šetří pušky, staví továrny a ve válce odpalují rakety – i na tebe. Agresoři spíš střílí, průmyslníci spíš staví.</li>
+  <li><b>Stavba továrny:</b> ve Výrobě přepni na 🏗️ – pušky jdou do nové továrny místo divizí.</li>
+  <li><b>Prohra:</b> když ztratíš většinu svého území.</li></ul>
+  <h3 style="margin:14px 0 4px">🖱️ Ovládání na PC</h3><ul class="help">
+  <li><b>Levé tlačítko</b> = klepnutí, <b>tažení</b> = posun mapy, <b>kolečko</b> = zoom.</li>
+  <li><b>Pravé tlačítko</b> = podržení (přesné % fronty, info o státu).</li>
+  <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / šipky posun · <kbd>Q</kbd><kbd>E</kbd> nebo <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>H</kbd> hlavní město</li>
+  <li><kbd>Mezerník</kbd> pauza · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> rychlost · <kbd>V</kbd> výroba · <kbd>P</kbd> směna (puzzle)</li>
+  <li><kbd>R</kbd> rezerva na průlom · <kbd>Shift</kbd>+<kbd>R</kbd> všem frontám · <kbd>F</kbd> celá obrazovka · <kbd>Esc</kbd> zavřít/menu</li></ul>
+  <button class="bigbtn gray" id="hBack">Zpět</button>`;
+  $('hBack').onclick=()=>{sfx('click');renderMenu()};
+}
+function startPlaying(){screen_='game';$('menu').classList.add('hidden');$('pauseOv').classList.add('hidden');showGameUI(true);updHud(true)}
+function openPause(){
+  G.paused=true;$('pauseOv').classList.remove('hidden');
+  const me=G.states[0],alive=G.states.filter(s=>s.id>0&&s.alive);
+  $('pauseCard').innerHTML=`<h2 style="margin-top:0">⏸ Pauza</h2>
+  <div class="card muted">Tvé provincie: <b>${me.provCount}</b> · továrny: ${me.factories}</div>
+  <div class="card muted" style="line-height:1.6"><b style="color:var(--txt)">🌍 Diplomacie</b><br>${alive.map(s=>`<span style="color:${s.color}">●</span> <b style="color:var(--txt)">${s.name}</b> · ${Math.round(s.divs)} div. · ${s.provCount} prov.<br>&nbsp;&nbsp;${warsList(s.id)}`).join('<br>')}</div>
+  <button class="bigbtn green" id="pRes">▶ Pokračovat</button><button class="bigbtn" id="pSave">💾 Uložit hru</button>
+  <button class="bigbtn gray" id="pFs">${fsActive()?'⛶ Opustit celou obrazovku':'⛶ Celá obrazovka'}</button><button class="bigbtn gray" id="pSnd">${soundOn?'🔊 Zvuk: zap.':'🔇 Zvuk: vyp.'}</button><button class="bigbtn red" id="pMenu">🏠 Hlavní menu</button>`;
+  $('pRes').onclick=()=>{sfx('click');G.paused=false;$('pauseOv').classList.add('hidden');updHud()};
+  $('pSave').onclick=()=>{saveGame();sfx('click')};
+  $('pFs').onclick=()=>{sfx('click');fsToggle();setTimeout(openPause,350)};
+  $('pSnd').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('zf_sound',soundOn?'1':'0')}catch(_){};openPause()};
+  $('pMenu').onclick=()=>{saveGame(true);G.paused=false;screen_='menu';$('pauseOv').classList.add('hidden');showGameUI(false);$('menu').classList.remove('hidden');renderMenu()};
+}
+function gameOver(win){
+  if(G.over)return;G.over=true;sfx(win?'win':'lose');showGameUI(false);
+  try{localStorage.removeItem(SAVE)}catch(_){}
+  const d=new Date(DATE0.getTime()+Math.floor(G.time)*864e5);
+  $('pauseOv').classList.remove('hidden');
+  $('pauseCard').innerHTML=`<div style="text-align:center;font-size:56px">${win?'🏆':'💀'}</div><div class="title">${win?'VÍTĚZSTVÍ!':'PORÁŽKA'}</div>
+  <div class="tag">${win?'Celý kontinent je tvůj.':`${G.states[0].name} – tvůj stát padl.`} (${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()})</div>
+  <div class="card muted">Dobyté provincie: <b>${G.stats.captured}</b><br>Ztracené provincie: <b>${G.stats.lost}</b><br>Vyrobené divize: <b>${Math.round(G.stats.built)}</b><br>Vyřešená potrubí: <b>${G.stats.puzzles}</b></div>
+  <button class="bigbtn gold" id="eNew">⚔️ Nová hra</button>`;
+  $('eNew').onclick=()=>{sfx('click');screen_='menu';$('pauseOv').classList.add('hidden');$('menu').classList.remove('hidden');renderMenu()};
+}
+
+/* ---------- HLAVNÍ SMYČKA ---------- */
+const TIME_SCALE=.4; // 1 herní den = 2,5 s reálného času při rychlosti 1×
+let last=performance.now(),acc=0;
+function frame(t){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(G&&screen_==='game'&&!G.over&&!G.paused&&!PZ.active){acc+=dt*G.speed*TIME_SCALE;let n=0;while(acc>=.1&&n++<8){step(.1);acc-=.1}}else acc=0;
+  if(screen_==='game'&&MAP){const kh=(...c)=>c.some(x=>keys.has(x));
+    const kx=kh('KeyD','ArrowRight')-kh('KeyA','ArrowLeft'),ky=kh('KeyS','ArrowDown')-kh('KeyW','ArrowUp'),kz=kh('KeyE','Equal','NumpadAdd','BracketRight')-kh('KeyQ','Minus','NumpadSubtract','Slash');
+    if(kx||ky){cam.x+=kx*700*dt/cam.s;cam.y+=ky*700*dt/cam.s;clampCam()}if(kz)zoomAt(W/2,H/2,Math.exp(kz*1.8*dt))}
+  if(screen_==='menu'&&G){cam.x+=Math.sin(t/9000)*8*dt;cam.y+=Math.cos(t/11000)*6*dt;clampCam()}  // pomalý průlet mapou v menu
+  // setrvačnost posunu
+  if(!gest&&(Math.abs(cam.vx)>5||Math.abs(cam.vy)>5)){cam.x-=cam.vx*dt/cam.s;cam.y-=cam.vy*dt/cam.s;cam.vx*=Math.pow(.02,dt);cam.vy*=Math.pow(.02,dt);clampCam()}
+  if(G){if(geomDirty)computeBorders();flushMap()}
+  draw(dt);
+  if(PZ.active)puzzleFrame(dt);
+  hudT-=dt;if(hudT<=0&&screen_==='game'){hudT=.2;updHud()}
+}
+// Start: na pozadí menu je ukázková mapa
+resize();
+newGame('medium','normal');$('toasts').innerHTML='';cam.s=minScale()*1.3;
+G.paused=true;
+renderMenu();fsUpdate();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

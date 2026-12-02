@@ -34,6 +34,7 @@ export function MainMenu() {
           <button className="btn big" onClick={() => openSaveDialog('load')}>Načíst hru</button>
           <button className="btn big" onClick={() => startGame(null)}>Prohlížet mapu</button>
           <button className="btn big" onClick={() => setHelp(true)}>Ovládání</button>
+          <a className="btn big menu-lite" href="./lite.html" title="Zjednodušená verze hry pro telefon a tablet (otevře se jako samostatná stránka)">Verze pro mobil</a>
         </nav>
         <footer>{VERSION_LABEL}</footer>
       </div>
