@@ -1,6 +1,7 @@
 // AI: dobrovolníci, licence a atašé (F4). Stejné příkazy jako hráč (`sendVolunteers`, `buyLicence`, `sendAttache`), rozhodnutí podle řazení
 // a `rand01`, bez `state.rng`. Historičtí dobrovolníci jsou data `HIST_VOL`; obecné dobrovolníky a atašé posílá AI jen ve volné historii,
 // licence kupuje v obou režimech (s historickou AI jen od spojence v bloku, pána nebo loutky).
+import { aiReserve } from '../politics/day.js';
 import { getWorld } from '../world.js';
 import { COUNTRIES } from '../../data/countries.js';
 import { HIST_VOL } from '../../data/dip/volunteers.js';
@@ -76,7 +77,7 @@ function aiLicence(state, o) {
     if (hist ? !close : !close && relOf(state, o, b) < AI.LIC_REL) continue;
     for (const k of AI.LIC_KEYS) {
       const off = licOffers(state, o, b).find((x) => x.k === k);
-      if (off && !off.block && own.pp - off.cost >= AI.LIC_LEFT) return buyLicence(state, o, b, k);
+      if (off && !off.block && own.pp - off.cost >= AI.LIC_LEFT + aiReserve(state, o)) return buyLicence(state, o, b, k);
     }
   }
   return state;
@@ -92,6 +93,6 @@ export function aiVolunteers(state, o) {
   if (!t) return state;
   state = sendSome(state, o, t, AI.VOL_N);
   const own = state.pol.own[o];
-  if (own && own.pp >= AI.ATT_KEEP && !attachesOf(state, o).includes(t) && !attBlock(state, o, t)) state = sendAttache(state, o, t);
+  if (own && own.pp >= AI.ATT_KEEP + aiReserve(state, o) && !attachesOf(state, o).includes(t) && !attBlock(state, o, t)) state = sendAttache(state, o, t);
   return state;
 }

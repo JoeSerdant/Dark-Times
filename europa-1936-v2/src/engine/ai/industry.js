@@ -12,6 +12,8 @@ import { slotsOf, slotsUsed } from '../industry/core.js';
 import { I } from '../industry/constants.js';
 import { isUnlocked } from '../research/core.js';
 import { AI } from './constants.js';
+import { fuelOf } from '../fuel/index.js';
+import { BUILDINGS } from '../../data/industry/buildings.js';
 import { personaOf } from './persona.js';
 
 const WAR_SPLIT = { pusky: 0.4, dela: 0.2, auta: 0.15, podpora: 0.1, pdela: 0.06, ltanky: 0.05, vozy: 0.04 };
@@ -95,6 +97,16 @@ function infraState(state, o) {
   return best;
 }
 
+/** P11: postaví budovu `kind` v hlavním městě, jinak v prvním vlastním státě, kde ještě jde (příkaz `build` sám hlídá strop). */
+function buildAnywhere(state, o, kind) {
+  const w = getWorld(), cap = w.provState[w.owners[o].cap];
+  const max = BUILDINGS[kind].max ?? 1;
+  const ok = (s) => s && state.stateOwner[s] === o && state.ind.st[s] && (state.ind.st[s][kind] || 0) < max;
+  if (ok(cap)) { const t = build(state, cap, kind); if (t !== state) return t; }
+  for (let s = 1; s < w.states.length; s++) if (s !== cap && ok(s)) { const t = build(state, s, kind); if (t !== state) return t; }
+  return state;
+}
+
 export function aiIndustry(state, o) {
   let sum = industryOf(state, o);
   const war = hasWar(state.mil, o);
@@ -108,6 +120,13 @@ export function aiIndustry(state, o) {
     const next = s ? build(state, s, kind) : (() => { const i = infraState(state, o); return i ? build(state, i, 'inf') : state; })();
     state = next;
     if (next !== state) sum = industryOf(state, o);
+  }
+  // P11: palivo – při schodku syntetická rafinerie, za války s plnou zásobou palivový sklad (vždy jen jedna stavba)
+  sum = industryOf(state, o);
+  if (sum.build.length < AI.QUEUE && sum.civ >= 10 && !sum.build.some((b) => b.k === 'synt' || b.k === 'silo')) {
+    const f = fuelOf(state, o);
+    const kind = f.use > f.gain * 1.02 || f.ratio < 0.98 ? 'synt' : war && f.use > 0 && f.stock >= f.cap * 0.95 ? 'silo' : null;
+    if (kind) state = buildAnywhere(state, o, kind);
   }
   // linky: volné továrny dostanou výrobu podle nedostatku zásob
   sum = industryOf(state, o);
