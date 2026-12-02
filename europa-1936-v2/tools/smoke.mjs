@@ -39,6 +39,10 @@ try {
   check('hlavní menu se zobrazí', (await page.locator('h1').innerText()).toLowerCase().includes('dark times'));
   await page.waitForTimeout(1500);
   await shot('menu');
+  // verze pro mobil: odkaz v hlavním menu na samostatnou stránku lite.html
+  const liteHref = await page.locator('.menu-lite').getAttribute('href');
+  const liteRes = await page.request.get(new URL(liteHref, page.url()).href);
+  check('hlavní menu odkazuje na verzi pro mobil a stránka existuje', liteHref === './lite.html' && liteRes.ok() && /Dark Times lite/.test(await liteRes.text()));
 
   await page.getByRole('button', { name: 'Nová hra' }).click();
   await page.waitForSelector('.select-list li button');
