@@ -240,6 +240,17 @@ try {
   check('„Nová armáda“ vytvoří armádu a otevře panel Armáda', arm1.panel === 'army' && arm1.id > 0 && arm1.members > 0, `${arm1.name}, ${arm1.members} divizí`);
   check('panel Armáda ukazuje strom s armádou a jejími divizemi', (await page.locator('.army-panel .node.army').count()) >= 1 && (await page.locator('.army-panel .row.div').count()) >= 1);
   await shot('army-panel');
+  // P12: výběr velitele nabízí najmutí nového velitele za politickou moc
+  await page.locator('.army-panel .cmd .sbtn').first().click();
+  await page.waitForTimeout(200);
+  const g0 = await E(() => window.__e1936.gameStore.getState().mil.gens.length);
+  await E(() => { const { gameStore } = window.__e1936; const s = gameStore.getState(); const me = window.__e1936.engine.getWorld().ownerIdx[s.player]; gameStore.setState({ ...s, pol: { ...s.pol, own: s.pol.own.map((x, i) => (i === me ? { ...x, pp: x.pp + 100 } : x)) } }); });
+  await page.locator('.gen-hire').click();
+  await page.waitForTimeout(200);
+  check('P12: výběr velitele umí najmout nového velitele', (await E(() => window.__e1936.gameStore.getState().mil.gens.length)) === g0 + 1);
+  await E(() => { const { gameStore, engine } = window.__e1936; const s = gameStore.getState(); const me = engine.getWorld().ownerIdx[s.player]; gameStore.setState({ ...s, pol: { ...s.pol, own: s.pol.own.map((x, i) => (i === me ? { ...x, pp: 0 } : x)) } }); });
+  await shot('army-hire');
+  await page.keyboard.press('Escape');
   await page.keyboard.press('v');
   await page.waitForTimeout(250);
   const closedV = (await ui()).panel === null;

@@ -4,7 +4,7 @@ import { LAWS, LAW_CATS, ADVISORS, ADV_SLOT_IDS, ADVISOR_IDS } from '../../data/
 import { hasWar } from '../army/war.js';
 import { tallyOwners } from '../industry/core.js';
 import { POL } from './constants.js';
-import { polModsOf, lawBlock, lawCtx } from './core.js';
+import { polModsOf, lawBlock, lawCtx, ppIncome } from './core.js';
 import { polBase } from './setup.js';
 import { partiesDay, ideologyOf, startIdeology } from './parties.js';
 import { POL_IDEO } from '../../data/politics/national.js';
@@ -101,7 +101,7 @@ export function politicsDay(state) {
     if (o !== player) { const mv = aiMove(state, o, cur); if (mv) { next = mv; structural = true; } }
     const t = targetsOf(state, o, next, tally[o].occ);
     const stab = step(next.stab, t.stab, POL.DRIFT), ws = step(next.ws, t.ws, POL.DRIFT);
-    const pp = Math.min(POL.PP_MAX, next.pp + POL.PP_BASE);
+    const pp = Math.min(POL.PP_MAX, next.pp + ppIncome(next.stab));   // P12: příjem podle stability
     if (stab !== next.stab || ws !== next.ws || pp !== next.pp || next !== cur) {
       if (!copy) { arr = arr.slice(); copy = true; }
       arr[o] = { ...next, stab, ws, pp };

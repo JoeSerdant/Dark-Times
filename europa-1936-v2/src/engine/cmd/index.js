@@ -7,7 +7,7 @@ import { hasWar } from '../army/war.js';
 export { CMD, ABILITIES, ABILITY_IDS };
 
 export function createCmd(w) {
-  return { cp: Array.from({ length: w.owners.length }, (_, o) => (o ? CMD.START : 0)), ab: [] };
+  return { cp: Array.from({ length: w.owners.length }, (_, o) => (o ? CMD.START : 0)), ab: [], hired: Array.from({ length: w.owners.length }, () => 0) };   // P12: hired = najmutí velitelé
 }
 
 /** Aktivní schopnost armády (nebo null). */
@@ -36,14 +36,14 @@ export function useAbility(state, o, army, id) {
   if (abilityBlock(state, o, army, id)) return state;
   const A = ABILITIES[id];
   const cp = state.cmd.cp.slice(); cp[o] -= A.cost;
-  return { ...state, cmd: { cp, ab: [...state.cmd.ab, { o, army, id, until: state.tick + A.days * 24 }] } };
+  return { ...state, cmd: { ...state.cmd, cp, ab: [...state.cmd.ab, { o, army, id, until: state.tick + A.days * 24 }] } };
 }
 
 /** Denní krok: přírůstek moci a vypršení schopností. */
 export function cmdDay(state) {
   const cp = state.cmd.cp.map((v, o) => (o ? Math.min(CMD.MAX, v + (hasWar(state.mil, o) ? CMD.PER_DAY_WAR : CMD.PER_DAY)) : 0));
   const live = state.cmd.ab.filter((a) => a.until > state.tick && state.mil.armies[a.army]);
-  return { ...state, cmd: { cp, ab: live.length === state.cmd.ab.length ? state.cmd.ab : live } };
+  return { ...state, cmd: { ...state.cmd, cp, ab: live.length === state.cmd.ab.length ? state.cmd.ab : live } };
 }
 
 export const cmdHour = (state) => (state.tick % 24 === 0 ? cmdDay(state) : state);

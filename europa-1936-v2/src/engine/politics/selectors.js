@@ -3,7 +3,7 @@ import { getWorld } from '../world.js';
 import { LAWS, LAW_CATS, LAW_CAT_IDS, ADVISORS, ADV_SLOTS, ADV_SLOT_IDS, ADVISOR_IDS } from '../../data/politics/index.js';
 import { tallyOwners } from '../industry/core.js';
 import { POL } from './constants.js';
-import { polModsOf, lawBlock, lawCtx, stabMult, outMult, manMult, consOf } from './core.js';
+import { polModsOf, lawBlock, lawCtx, ppIncome, stabMult, outMult, manMult, consOf } from './core.js';
 import { targetsOf } from './day.js';
 import { advOptions, advBlock } from './advisors.js';
 import { rivalOf, supportBlock, ideologyOf } from './parties.js';
@@ -27,7 +27,7 @@ export function politicsOf(state, o) {
   const own = state.pol.own[o];
   const t = targetsOf(state, o, own, tallyOwners(state)[o].occ), ctx = lawCtx(state, o);
   return {
-    o, stab: own.stab, ws: own.ws, pp: own.pp, income: POL.PP_BASE, target: t, mods: polModsOf(state, o),
+    o, stab: own.stab, ws: own.ws, pp: own.pp, income: Math.round(ppIncome(own.stab) * 100) / 100, target: t, mods: polModsOf(state, o),
     parties: partiesView(state, o, own),
     out: outMult(state, o), man: manMult(state, o), cons: consOf(state, o), stabMult: stabMult(own.stab),
     laws: LAW_CAT_IDS.map((cat) => ({

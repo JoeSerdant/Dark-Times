@@ -10,3 +10,4 @@ export { supplyFlow } from './supply.js';
 export { logNeed, logRatios, builtRailEdges, nearTrack, divCount } from './logistics.js';   // S6
 export { geo, adjacency } from './geo.js';
 export { marchEta, marchPreview } from './march.js';
+export { GEN_HIRE, hireCost, hireBlock, hireGeneral, promoteBlock, promoteGeneral, aiHireGenerals } from './hire.js';   // P12

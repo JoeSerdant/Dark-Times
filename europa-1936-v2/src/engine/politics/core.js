@@ -107,6 +107,9 @@ export const manMult = (state, o) => { const own = state.pol.own[o]; return own 
 /** Podíl spotřebního zboží: základ země (`ind.cons`) + zákony a poradci. */
 export const consOf = (state, o) => Math.min(I.CONS_MAX, Math.max(0, state.ind.cons[o] + polModsOf(state, o).cons));
 
+/** P12: denní příjem politické moci podle stability (při 50 % základ, stabilní země víc, nestabilní méně). */
+export const ppIncome = (stab) => POL.PP_BASE * (1 + POL.PP_STAB * (stab - 0.5));
+
 /** Kontext pro pravidla zákonů (P8): ideologie vlády a zda země válčí. */
 export function lawCtx(state, o) {
   return { ideo: ideologyOf(state, o), war: hasWar(state.mil, o), wt: worldTension(state) };
