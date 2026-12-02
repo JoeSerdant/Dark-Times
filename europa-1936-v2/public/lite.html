@@ -90,6 +90,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .clsgrid button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:11px;padding:4px 2px;line-height:1.15}
 .clsgrid button b{display:block;font-size:18px;margin-bottom:2px}
 .clsgrid button.sel{border-color:var(--acc);background:rgba(242,193,78,.16)}
+.peacegrid{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.pbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:54px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04);font-size:13px}
+.pbtn b{font-size:14px}.pbtn i{font-style:normal;font-weight:700;color:var(--acc)}
+.pbtn:disabled{opacity:.45}
 .clsdesc{font-size:13px;line-height:1.45;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .clsdesc .up{color:var(--green)}.clsdesc .down{color:var(--red)}
 .help{font-size:14px;line-height:1.5}
@@ -327,7 +331,7 @@ const PCLS={
   fanatik:{qual:1.3,divCost:1.3,txt:['+30 % kvalita nových divizí','divize o 30 % dražší']},
   oportunista:{atkOpen:1.35,def:.95,txt:['+35 % útok na hranici, kde nepřítel neútočí','−5 % obrana']},
   blesk:{spd:1.8,def:.85,txt:['postup o 80 % rychlejší','−15 % obrana']},
-  mirotvorce:{inc:1.15,def:1.1,atk:.9,txt:['+15 % příjem pušek','+10 % obrana','−10 % útok']},
+  mirotvorce:{inc:1.15,def:1.1,atk:.9,peace:.15,txt:['+15 % příjem pušek','+10 % obrana','+15 % šance, že nepřítel přijme mír','−10 % útok']},
   revansista:{atkRev:1.4,inc:.95,txt:['+40 % útok na státy, které ti vzaly území','−5 % příjem pušek']},
   sakal:{atkWeak:1.35,def:.95,txt:['+35 % útok na státy, které už válčí s někým jiným','−5 % obrana']},
   hegemon:{atkBig:1.3,atkSmall:.9,txt:['+30 % útok na státy větší než ty','−10 % útok na menší státy']},
@@ -441,6 +445,91 @@ function declareWar(a,b){
 }
 function makePeace(a,b){const k=pk(a,b);delete G.wars[k];G.truce[k]=G.time+70;
   toast(`🕊️ ${G.states[a].name} a ${G.states[b].name} uzavřeli mír.`,'',3500)}
+/* ---------- MÍR S HRÁČEM ----------
+   Hráč může ve válce nabídnout mír: bílý mír (beze změn), mír se ziskem území, nebo mír za výkupné v puškách.
+   Šance na přijetí: skóre války (kdo komu vzal víc provincií), poměr sil, délka války, jestli nepřítel válčí i jinde,
+   jeho typ (ochota k míru) a třída hráče. Po míru platí 70 dní příměří. AI sama nabízí mír, když prohrává,
+   a když vyhrává, může za mír chtít území. */
+const PEACE_WILL={agresor:.7,fanatik:.5,hegemon:.8,revansista:.75,mirotvorce:1.6,izolacionista:1.4,pevnost:1.1};
+const PEACE_MIN_DAYS=20, PEACE_RETRY=15, TRUCE_DAYS=70;
+const ransomCost=E=>Math.round(40+6*G.states[E].provCount);
+function warScore(E){const w=warOf(0,E);return w?(w.cA||0)-(w.cB||0):0}
+// základní ochota nepřítele E uzavřít mír (0–1)
+function peaceBase(E){
+  const w=warOf(0,E),st=G.states[E];if(!w)return 0;
+  const ratio=power(0)/(power(E)+1), dur=G.time-w.t0, busy=warsOf(E).length-1;
+  let c=.08+.07*warScore(E)+.15*Math.max(-1,Math.min(1,ratio-1))+Math.min(.15,dur/400)+.08*busy;
+  c*=PEACE_WILL[st.pers]||1;
+  return c+pcv('peace',0)}
+function peaceOptions(E){
+  const w=warOf(0,E);if(!w)return [];
+  const base=peaceBase(E), cl=x=>Math.max(0,Math.min(.95,x)), gain=Math.max(1,Math.min(3,Math.floor(warScore(E)/2)));
+  return [
+    {k:'white',icon:'🕊️',n:'Bílý mír',d:'Válka skončí, hranice zůstanou, jak jsou.',ch:cl(base)},
+    {k:'land',icon:'🗺️',n:`Mír se ziskem území (${gain} prov.)`,d:warScore(E)>=2?`Nepřítel ti odstoupí ${gain} pohraniční provinci${gain>1?'e':'i'}.`:'Nejdřív musíš ve válce vést aspoň o 2 provincie.',ch:warScore(E)>=2?cl(base-.15-.1*gain):0,n2:gain,need:warScore(E)<2},
+    {k:'ransom',icon:'💰',n:'Mír za výkupné',d:`Zaplatíš ${ransomCost(E)} 🔫 a válka skončí.`,ch:cl(base+.35),cost:ransomCost(E)}];
+}
+function peaceBlock(E){
+  const w=warOf(0,E);if(!w)return 'Nejste ve válce.';
+  if(G.time-w.t0<PEACE_MIN_DAYS)return `Mír lze nabídnout až po ${PEACE_MIN_DAYS} dnech války (ještě ${Math.ceil(PEACE_MIN_DAYS-(G.time-w.t0))} dní).`;
+  if(w.offerT>G.time)return `Nepřítel tvou nabídku nedávno odmítl – zkus to za ${Math.ceil(w.offerT-G.time)} dní.`;
+  return null}
+// odstoupení n pohraničních provincií (bez hlavního města) od L ve prospěch W
+function cedeProvinces(L,W,n){
+  const b=borders.get(L===0?W:L)||[...pairs.values()].find(x=>(x.a===L&&x.b===W)||(x.a===W&&x.b===L));if(!b)return 0;
+  const side=b.a===L?b.sa:b.sb;let got=0;
+  for(const p of [...side]){if(got>=n)break;if(G.owner[p]!==L||G.states[L].capital===p)continue;setOwner(p,W);flashProv(p,W===0?'#ffffff':'#ff3b30');got++}
+  return got}
+function concludePeace(E,how,extra){
+  const k=pk(0,E);delete G.wars[k];G.truce[k]=G.time+TRUCE_DAYS;
+  const f=frontOf(E);if(f)removeFront(f);
+  const st=G.states[E];sfx('win');
+  if(how==='land'){const n=cedeProvinces(E,0,extra);toast(`🕊️ Mír se státem ${st.name}: získáváš ${n} provinci${n===1?'i':n<5?'e':'í'}. Příměří ${TRUCE_DAYS} dní.`,'good',4500)}
+  else if(how==='ransom'){toast(`🕊️ Mír se státem ${st.name} za ${extra} 🔫. Příměří ${TRUCE_DAYS} dní.`,'good',4500)}
+  else if(how==='cede'){const n=cedeProvinces(0,E,extra);toast(`🕊️ Mír se státem ${st.name}: odstoupil jsi ${n} provinci${n===1?'i':n<5?'e':'í'}. Příměří ${TRUCE_DAYS} dní.`,'',4500)}
+  else if(how==='gift'){const n=cedeProvinces(E,0,extra);toast(`🕊️ ${st.name} ${vb(st,'uzavřel')} mír a ${vb(st,'odstoupil')} ti ${n} provinci${n===1?'i':'e'}. Příměří ${TRUCE_DAYS} dní.`,'good',4500)}
+  else toast(`🕊️ Bílý mír se státem ${st.name}. Příměří ${TRUCE_DAYS} dní.`,'good',4500);
+  G.stats.peace=(G.stats.peace||0)+1;
+}
+// hráč nabízí mír: vrací true, když nepřítel přijal
+function offerPeace(E,k){
+  const why=peaceBlock(E);if(why){toast(why,'bad');return false}
+  const o=peaceOptions(E).find(x=>x.k===k);if(!o||o.need)return false;
+  if(o.cost&&G.rifles<o.cost){toast(`Na výkupné chybí ${Math.ceil(o.cost-G.rifles)} 🔫.`,'bad');return false}
+  if(Math.random()<o.ch){if(o.cost)G.rifles-=o.cost;concludePeace(E,k,o.cost||o.n2||0);return true}
+  warOf(0,E).offerT=G.time+PEACE_RETRY;sfx('lost');
+  toast(`✋ ${G.states[E].name} ${vb(G.states[E],'odmítl')} mír (${o.n}). Další nabídka za ${PEACE_RETRY} dní.`,'bad',4000);return false}
+// AI nabízí mír hráči (volá se z aiDiplomacy)
+function aiPeaceOffer(s){
+  const w=warOf(0,s);if(!w||G.peaceOffer||G.over||G.time-w.t0<40||(w.aiOfferT||0)>G.time)return;
+  const sc=warScore(s), ratio=power(0)/(power(s)+1), P=PEACE_WILL[G.states[s].pers]||1;
+  let kind=null;
+  if((sc>=3||ratio>1.6)&&Math.random()<.35*P)kind=sc>=5?'gift':'white';          // prohrává → nabídne mír (při velké porážce i s územím)
+  else if((sc<=-4||ratio<.5)&&Math.random()<.25*P)kind='demand';                // vyhrává → mír, když mu dáš území
+  else if(G.time-w.last>50&&Math.random()<.15*P)kind='white';                   // dlouhý pat
+  if(!kind)return;
+  w.aiOfferT=G.time+45;
+  G.peaceOffer={E:s,kind,n:kind==='gift'?Math.min(2,Math.floor(sc/3)):kind==='demand'?Math.min(3,1+Math.floor(-sc/4)):0};
+  showPeaceOffer()}
+function showPeaceOffer(){
+  const o=G.peaceOffer;if(!o)return;const st=G.states[o.E];
+  closeSheets();openSheet={k:'peace'};const el=$('stateSheet');const was=G.paused;G.paused=true;
+  const txt=o.kind==='gift'?`${st.name} ${vb(st,'prohrál')} a nabízí mír – odstoupí ti ${o.n} provinci${o.n>1?'e':'i'}.`
+    :o.kind==='demand'?`${st.name} ${vb(st,'vyhrál')} a nabízí mír, pokud mu odstoupíš ${o.n} provinci${o.n>1?'e':'i'}.`
+    :`${st.name} nabízí bílý mír – válka skončí bez změny hranic.`;
+  el.innerHTML=`<h2>🕊️ Nabídka míru</h2><div class="sub" style="color:${st.color}">${PERS[st.pers].icon} ${st.name}</div>
+  <div class="card">${txt}<br><span class="muted">Skóre války: ${warScore(o.E)>=0?'+':''}${warScore(o.E)} prov. · po míru ${TRUCE_DAYS} dní příměří</span></div>
+  <div class="row"><button class="bigbtn green" id="poYes">✔ Přijmout</button><button class="bigbtn red" id="poNo">✖ Odmítnout</button></div>`;
+  el.classList.remove('hidden');
+  const done=()=>{G.peaceOffer=null;G.paused=was;closeSheets();updHud()};
+  $('poYes').onclick=()=>{const k=o.kind==='demand'?'cede':o.kind;if(atWar(0,o.E))concludePeace(o.E,k,o.n);done()};
+  $('poNo').onclick=()=>{sfx('click');toast(`Nabídku míru od státu ${st.name} jsi odmítl.`);done()};
+}
+function peaceCardHtml(E){
+  const why=peaceBlock(E),opts=peaceOptions(E);if(!opts.length)return '';
+  return `<div class="card"><h3>🕊️ Mírová jednání</h3><div class="muted">Skóre války: <b>${warScore(E)>=0?'+':''}${warScore(E)}</b> prov. · ${why||'vyber nabídku – ukazuje se šance na přijetí'}</div>
+  <div class="peacegrid">${opts.map(o=>`<button class="pbtn" data-pk="${o.k}" ${why||o.need||(o.cost&&G.rifles<o.cost)?'disabled':''}><b>${o.icon} ${o.n}</b><span class="muted">${o.d}</span><i>šance ${Math.round(o.ch*100)} %</i></button>`).join('')}</div></div>`}
+function wirePeace(E,el){for(const b of el.querySelectorAll('.pbtn'))b.onclick=()=>{offerPeace(E,b.dataset.pk);closeSheets()}}
 // síla státu, jak ji vidí AI (u hráče celá armáda × kvalita – žádné zvýhodnění)
 const power=s=>s===0?armyAll()*G.army.Q:G.states[s].divs*G.states[s].q;
 function neighborsOf(s){const r=new Set();for(const b of pairs.values()){if(b.a===s)r.add(b.b);else if(b.b===s)r.add(b.a)}return r}
@@ -449,7 +538,7 @@ const DIPLO={agresor:{dec:1.1,max:3},oportunista:{dec:1.3,max:2,opp:1},prumysl:{
   blesk:{dec:1.15,max:2},mirotvorce:{dec:3.2,max:1},revansista:{dec:1.4,max:2},sakal:{dec:1.2,max:2},hegemon:{dec:1.3,max:2},izolacionista:{dec:3.5,max:1},partyzan:{dec:1.6,max:1}};
 function aiDiplomacy(s){
   const st=G.states[s],D=DIPLO[st.pers];
-  for(const e of warsOf(s)){if(e===0)continue;const w=warOf(s,e);
+  for(const e of warsOf(s)){if(e===0){aiPeaceOffer(s);continue}const w=warOf(s,e);
     const pz=PERS[st.pers].peace||1;
     if(G.time-w.last>40/pz&&G.time-w.t0>60/pz&&Math.random()<.3)makePeace(s,e)}
   if(st.warT>0)return;                       // ještě se mobilizuje
@@ -489,6 +578,7 @@ function allocate(){
 // Vytvoření a zrušení fronty (fronta proti mírovému sousedovi = vyhlášení války)
 function createFront(E,silent){
   if(frontOf(E))return frontOf(E);
+  if(!atWar(0,E)&&G.truce[pk(0,E)]>G.time){toast(`🕊️ Se státem ${G.states[E].name} platí příměří ještě ${Math.ceil(G.truce[pk(0,E)]-G.time)} dní.`,'bad');return null}
   if(!atWar(0,E))declareWar(0,E);
   const f={enemy:E,prio:'mid',w:2,extra:0,deployed:0,target:-1,caps:[],breakT:0};
   G.fronts.push(f);
@@ -602,7 +692,8 @@ function capture(W,L,b,fr){
   else if(L===0){G.stats.lost++;flashProv(p,'#ff3b30');burst(P.mx,P.my,'#ff5a4a',14);floatText(P.mx,P.my,'−1','#ff8a80');sfx('lost');
     Ws.crisisT=10;if(!frontOf(W))toast(`⚠️ ${Ws.name} útočí na nebráněnou hranici!`,'bad')}
   else{flashProv(p,Ws.color);burst(P.mx,P.my,Ws.color,6)}
-  {Ls.lostTo=Ls.lostTo||{};Ls.lostTo[W]=(Ls.lostTo[W]||0)+1;if(L>0)Ls.lostRecent=20}   // paměť pro Revanšistu a Šakala (i třídu hráče)
+  {Ls.lostTo=Ls.lostTo||{};Ls.lostTo[W]=(Ls.lostTo[W]||0)+1;if(L>0)Ls.lostRecent=20}
+  {const ww=warOf(W,L);if(ww){if(W<L)ww.cA=(ww.cA||0)+1;else ww.cB=(ww.cB||0)+1}}   // skóre války pro mírová jednání   // paměť pro Revanšistu a Šakala (i třídu hráče)
   if(Ls.capital===p)capitalFall(L,W);
   if(G.over)return;
   if(Ls.alive&&Ls.provCount===0)eliminate(L,W);
@@ -1012,7 +1103,7 @@ function onTap(sx,sy){
   // nepřátelská provincie
   sfx('click');const b=borders.get(o);
   if(!b){showStateInfo(o,'S tímto státem zatím nesousedíš.');return}
-  let f=frontOf(o);if(!f)f=createFront(o);
+  let f=frontOf(o);if(!f)f=createFront(o);if(!f)return;
   if(b.ep.has(p)){f.target=p;toast(`🎯 Útok soustředěn na provincii (${TERR[MAP.prov[p].terrain].name}).`)}
   else toast('Tahle provincie není u fronty – vyber sousední.');
 }
@@ -1265,9 +1356,11 @@ function openFrontSheet(f){
   <input type="range" id="fsR" min="5" max="95" step="1" ${single?'disabled':''}>
   <div class="muted">${single?'Je to tvá jediná fronta – dostává celou armádu (kromě rezervy).':'Vysoký podíl tady = méně divizí jinde (Schlieffenův plán!).'}</div></div>
   <div class="card muted" id="fsInfo"></div>
+  ${peaceCardHtml(f.enemy)}
   <div class="row"><button class="bigbtn green" id="fsRes">🎖️ Poslat rezervu sem</button><button class="bigbtn red" id="fsDel">✖ Zrušit frontu</button></div>
   <div class="row"><button class="bigbtn gray" id="fsClose">Zavřít</button></div>`;
   el.classList.remove('hidden');
+  wirePeace(f.enemy,el);
   const r=$('fsR');r.value=Math.round(shareOf(f)*100);
   r.oninput=()=>{setShare(f,r.value/100);updFS()};
   $('fsRes').onclick=()=>{sendReserve(f);updFS()};
@@ -1284,8 +1377,9 @@ function showStateInfo(E,extra){
   el.innerHTML=`<h2 style="color:${st.color}">${st.name}</h2><div class="sub">${extra||''}</div>
   <div class="card"><h3>${P.icon} ${P.name}</h3><div class="muted">${P.desc}</div></div>
   <div class="card muted">Divize: <b>${st.divs.toFixed(1)}</b> · kvalita ${st.q.toFixed(2)}<br>Provincie: ${st.provCount} · továrny: ${st.factories}<br>☢️ ${st.nukeT>0?`zasažen ještě ${Math.ceil(st.nukeT)} dní · `:''}raketa ${st.rif>=NUKE_COST&&!(st.nukeCD>0)?'<b style="color:#ff6a5a">PŘIPRAVENA</b>':'nepřipravena'}<br>${warsList(E)}</div>
+  ${atWar(0,E)?peaceCardHtml(E):G.truce[pk(0,E)]>G.time?`<div class="card muted">🕊️ Příměří ještě ${Math.ceil(G.truce[pk(0,E)]-G.time)} dní.</div>`:''}
   <div class="row"><button class="bigbtn gray" id="ssClose">Zavřít</button></div>`;
-  el.classList.remove('hidden');$('ssClose').onclick=closeSheets;
+  el.classList.remove('hidden');$('ssClose').onclick=closeSheets;wirePeace(E,el);
 }
 
 function warsList(E){const ws=warsOf(E);return ws.length?'⚔️ Válčí s: '+ws.map(e=>`<span style="color:${G.states[e].color}">${e===0?'<b>TEBOU</b>':G.states[e].name}</span>`).join(', '):'🕊️ Je v míru se všemi.'}
@@ -1300,7 +1394,7 @@ function hotTarget(){
 function sendReserve(f){
   const n=G.army.reserve;if(n<.5){toast('Rezerva je prázdná. Vyrob další divize.');return}
   if(!f){const E=hotTarget();if(E==null){toast('Nejdřív vytvoř frontu – klepni na „+“ na hranici.');return}
-    f=frontOf(E)||createFront(E,true)}
+    f=frontOf(E)||createFront(E,true);if(!f)return}
   f.extra+=n;G.army.reserve=0;sfx('front');
   toast(`🎖️ ${Math.round(n)} divizí z rezervy míří na frontu: ${G.states[f.enemy].name}`,'good');
 }
@@ -1562,7 +1656,7 @@ function loadGame(){try{
   // továrny se generují stejně ze semínka – zopakujeme stejné náhodné kroky
   const tmp=G;G=null;newGameFactoriesOnly(d);
   for(const q of d.builtF||[])MAP.prov[q].factory=true;
-  d.owner=Int8Array.from(d.owner);d.paused=false;G=d;recount();flashes.length=0;floats.length=0;afterLoad();
+  d.owner=Int8Array.from(d.owner);d.paused=false;d.peaceOffer=null;G=d;recount();flashes.length=0;floats.length=0;afterLoad();
   const c=MAP.prov[G.states[0].capital];centerOn(c.cx,c.cy,true);return true}catch(e){console.error(e);return false}}
 // Továrny se při generování určují náhodou po rozdělení státu – pro jednoduchost je přepočítáme stejně jako v newGame
 function newGameFactoriesOnly(d){
@@ -1630,6 +1724,7 @@ function renderHelp(){
   <li><b>Kroužek</b> kolem odznaku = postup. Hory a lesy se dobývají hůř. Pád hlavního města otřese armádou a slabý stát kapituluje.</li>
   <li><b>Diplomacie:</b> státy válčí i mezi sebou. Pro AI jsi jen další soused – napadne slabého nebo toho, kdo už válčí jinde. Využij to! Fronta proti mírovému sousedovi = vyhlášení války.</li>
   <li><b>☢️ ICBM:</b> za 200 pušek pošleš raketu na nepřítele – ztratí divize a na čas oslabí jeho armáda i výroba.</li>
+  <li><b>🕊️ Mír:</b> po 20 dnech války můžeš v panelu fronty nebo v info o státu nabídnout bílý mír, mír se ziskem území nebo mír za výkupné. Šance závisí na skóre války (kdo komu vzal víc provincií), síle armád a typu nepřítele. AI ti mír nabízí sama – když prohrává, i s územím. Po míru platí 70 dní příměří.</li>
   <li><b>🎖️ Třídy:</b> v menu si vybereš třídu státu (stejné názvy jako typy AI). Hrát můžeš všechno, ale třída dá bonusy a postihy – třeba Průmyslník má levnější divize a továrny, ale horší kvalitu a dražší ICBM, Hegemon silněji útočí na větší státy. U AI je to jen typ chování.</li>
   <li><b>AI to umí taky:</b> nepřátelé šetří pušky, staví továrny a ve válce odpalují rakety – i na tebe. Agresoři spíš střílí, průmyslníci spíš staví.</li>
   <li><b>Stavba továrny:</b> ve Výrobě přepni na 🏗️ – pušky jdou do nové továrny místo divizí.</li>
