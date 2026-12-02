@@ -7,7 +7,7 @@ import { getWorld, countryName, countryStats, formatDate, formatClock, togglePau
 import { setHelp, setMenuOpen, openOverview, togglePanel, playerIdx } from '../actions.js';
 import { fmtInt, fmtPop, fmtSpeed } from '../format.js';
 import { uiScale } from '../scale.js';
-import { targetBreakdown, ppBreakdown, manBreakdown, facBreakdown, fuelBreakdown, convoyBreakdown, logBreakdown } from './breakdown.js';
+import { targetBreakdown, ppBreakdown, manBreakdown, facBreakdown, fuelBreakdown, convoyBreakdown, logBreakdown, tensionBreakdown } from './breakdown.js';
 import { logRatios } from '../../engine/army/logistics.js';
 
 /** UI2: bublina s rozpisem hodnoty (jako v HOI4) – titulek, hodnota s cílem, řádky zdrojů, dopady a popis. Počítá se až při najetí myší. */
@@ -197,7 +197,7 @@ export function TopBar() {
             <Stat icon="navy" label="Volné transporty" value={fmtInt(convoys)} opt tip={convoyBreakdown} />
             <Stat icon="road" label="Logistika" value={`${logi} %`} num={logi} min={5} unit=" %" opt tip={logBreakdown} />
             {fuel && <Stat icon="supply" label="Palivo" hint={`Palivo: zásoba ${fuelStock}, výroba ${fuelGain} a spotřeba ${fuelUse} za den${fuelLow === '1' ? ' (nedostatek)' : ''}`} value={fuelStock} opt tip={fuelBreakdown} />}
-            <Stat icon="regions" label="Napětí ve světě" value={`${tension} %`} num={tension} min={3} unit=" %" opt />
+            <Stat icon="regions" label="Napětí ve světě" value={`${tension} %`} num={tension} min={3} unit=" %" opt tip={tensionBreakdown} />
           </div>
         )}
         <button className="icon-btn" onClick={openOverview} aria-label="Přehled zemí" title="Přehled zemí (O)"><Icon name="population" /></button>

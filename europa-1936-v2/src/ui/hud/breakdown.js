@@ -19,6 +19,8 @@ import { countryStats } from '../../engine/selectors.js';
 import { tplStats } from '../../engine/army/unit.js';
 import { logNeed, logRatios } from '../../engine/army/logistics.js';
 import { industryOf, fuelOf, transportsOf, manpowerOf, warStance, ppIncome } from '../../engine/index.js';
+import { worldTension, tensionParts } from '../../engine/overview.js';
+import { DEM_WT } from '../../engine/dip/commands.js';
 
 const pct = (v, d = 0) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(d).replace('.', ',')} %`;
 const num = (v, d = 0) => Math.round(v).toLocaleString('cs-CZ', { maximumFractionDigits: d });
@@ -117,6 +119,24 @@ export function facBreakdown(state, o) {
     ...modSources(state, o, 'prod').map((r) => ({ n: `Výroba – ${r.n}`, v: pct(r.v, 1), tone: tone(r.v) })),
   ];
   return { title: 'Továrny', value: x.civ + x.mil + x.dok, rows, text: 'Civilní továrny staví budovy a platí spotřební zboží a obchod, vojenské vyrábějí výzbroj a letadla, loděnice lodě.' };
+}
+
+/** P14: prahy světového napětí – co se při jaké hodnotě odemyká (zákony s `req.wt`, ospravedlnění války demokraciemi): [{ wt, n }] vzestupně. */
+export function tensionThresholds() {
+  const out = [{ wt: DEM_WT, n: 'Demokracie smějí ospravedlnit válku' }];
+  for (const cat of Object.keys(LAWS)) for (const l of Object.values(LAWS[cat])) if (l.req && l.req.wt) out.push({ wt: l.req.wt, n: `Zákon: ${l.n}` });
+  return out.sort((a, b) => a.wt - b.wt || a.n.localeCompare(b.n, 'cs'));
+}
+
+/** P14: rozpis světového napětí: zdroje a prahy (odemčené zeleně). Prahy zákonů platí v míru pro demokracie a neutrální vlády. */
+export function tensionBreakdown(state) {
+  const wt = worldTension(state);
+  return {
+    title: 'Napětí ve světě', value: wt,
+    rows: tensionParts(state).map((x) => ({ n: x.n, v: pct(x.v), tone: x.v > 1e-9 ? 'down' : '' })),
+    effects: tensionThresholds().map((t) => ({ n: t.n, v: `${Math.round(t.wt * 100)} %${wt >= t.wt ? ' ✓' : ''}`, tone: wt >= t.wt ? 'up' : '' })),
+    text: 'Napětí roste s časem, válkami a ospravedlňováním válek. Demokracie a neutrální vlády smějí v míru přijímat válečné zákony až při dostatečném napětí; diktatury a země ve válce prahy nemají.',
+  };
 }
 
 /** Rozpis paliva: zásoba, strop, výroba, spotřeba a doba do naplnění nebo vyčerpání. */

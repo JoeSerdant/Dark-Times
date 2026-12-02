@@ -28,6 +28,16 @@ export function countryTable(state) {
 
 /** Napětí ve světě 0–1 (jako indikátor v horní liště): roste s časem, válkami a rozpracovanými ospravedlněními. Čistá funkce stavu. */
 export function worldTension(state) {
+  return Math.min(1, tensionParts(state).reduce((a, x) => a + x.v, 0));
+}
+
+/** P14: z čeho se skládá světové napětí: [{ n, v }] (součet omezený na 100 % = `worldTension`). */
+export function tensionParts(state) {
   const years = state.tick / (24 * 365);
-  return Math.min(1, 0.04 + 0.08 * years + 0.05 * state.mil.wars.length + 0.01 * state.dip.just.length);
+  return [
+    { n: 'Základ', v: 0.04 },
+    { n: `Plynoucí čas (${years.toFixed(1).replace('.', ',')} let)`, v: 0.08 * years },
+    { n: `Probíhající války (${state.mil.wars.length})`, v: 0.05 * state.mil.wars.length },
+    { n: `Ospravedlňované války (${state.dip.just.length})`, v: 0.01 * state.dip.just.length },
+  ];
 }
