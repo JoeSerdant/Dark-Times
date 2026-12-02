@@ -86,6 +86,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .seg{display:flex;gap:6px;margin:6px 0 12px}
 .seg button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:13px;padding:4px}
 .seg button.sel{border-color:var(--acc);background:rgba(242,193,78,.16)}
+.clsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}
+.clsgrid button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:11px;padding:4px 2px;line-height:1.15}
+.clsgrid button b{display:block;font-size:18px;margin-bottom:2px}
+.clsgrid button.sel{border-color:var(--acc);background:rgba(242,193,78,.16)}
+.clsdesc{font-size:13px;line-height:1.45;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.clsdesc .up{color:var(--green)}.clsdesc .down{color:var(--red)}
 .help{font-size:14px;line-height:1.5}
 .help li{margin:6px 0}
 
@@ -308,6 +314,40 @@ const PERS={
   izolacionista:{name:'Izolacionista',icon:'🏔️',desc:'Chce mít klid. Velká armáda doma, ven nevyráží.',attackThr:3,aggr:.85,def:1.5,prod:1.2,qual:1},
   partyzan:{name:'Partyzán',icon:'🌲',desc:'V lesích a horách je téměř nepřemožitelný.',attackThr:1.6,aggr:.95,def:1,prod:1,qual:1,terr:1.6}
 };
+// TŘÍDY HRÁČE: stejné názvy jako typy AI, ale pro hráče jde o pravidla (bonusy a postihy); AI se dál řídí PERS jako typem chování.
+// atk/def = útok a obrana všude, spd = rychlost postupu, divCost/fact/nuke = cena divize / továrny / ICBM, nukeCD = nabíjení ICBM,
+// qual = kvalita nových divizí, inc = příjem pušek, man = limit armády, terr = obrana v lese a horách,
+// atkOpen = útok na hranici, kde nepřítel neútočí, atkRev = útok na stát, který ti vzal území, atkWeak = útok na stát, který válčí i s jiným,
+// atkBig / atkSmall = útok na stát větší / menší než ty
+const PCLS={
+  none:{txt:['Bez bonusů a bez postihů – klasická hra.']},
+  agresor:{atk:1.2,def:.92,txt:['+20 % útok','−8 % obrana']},
+  pevnost:{atk:.85,def:1.35,txt:['+35 % obrana','−15 % útok']},
+  prumysl:{divCost:.75,fact:.6,qual:.85,nuke:1.5,nukeCD:1.5,txt:['divize o 25 % levnější (masová výroba)','továrna o 40 % levnější','−15 % kvalita nových divizí','ICBM o 50 % dražší a déle se nabíjí']},
+  fanatik:{qual:1.3,divCost:1.3,txt:['+30 % kvalita nových divizí','divize o 30 % dražší']},
+  oportunista:{atkOpen:1.35,def:.95,txt:['+35 % útok na hranici, kde nepřítel neútočí','−5 % obrana']},
+  blesk:{spd:1.8,def:.85,txt:['postup o 80 % rychlejší','−15 % obrana']},
+  mirotvorce:{inc:1.15,def:1.1,atk:.9,txt:['+15 % příjem pušek','+10 % obrana','−10 % útok']},
+  revansista:{atkRev:1.4,inc:.95,txt:['+40 % útok na státy, které ti vzaly území','−5 % příjem pušek']},
+  sakal:{atkWeak:1.35,def:.95,txt:['+35 % útok na státy, které už válčí s někým jiným','−5 % obrana']},
+  hegemon:{atkBig:1.3,atkSmall:.9,txt:['+30 % útok na státy větší než ty','−10 % útok na menší státy']},
+  izolacionista:{def:1.4,man:1.2,atk:.8,txt:['+40 % obrana','+20 % limit armády','−20 % útok']},
+  partyzan:{terr:1.6,atk:.95,txt:['mnohem silnější obrana v lesích a horách','−5 % útok']},
+};
+const PCLS_NAME=k=>k==='none'?'Bez třídy':PERS[k].name, PCLS_ICON=k=>k==='none'?'⚪':PERS[k].icon;
+const pc=()=>PCLS[G.cls]||PCLS.none;
+const pcv=(k,d=1)=>pc()[k]??d;
+const divCost=()=>Math.round(DOCT[G.doctrine].cost*pcv('divCost'));
+const factCost=()=>Math.round(FACT_COST*pcv('fact'));
+const nukeCost=()=>Math.round(NUKE_COST*pcv('nuke'));
+// útok hráče proti státu E na dané hranici (podmíněné bonusy tříd)
+function pAtk(E,enemyAttacking){
+  const P=pc(),B=G.states[E],me=G.states[0];let m=P.atk||1;
+  if(P.atkOpen&&!enemyAttacking)m*=P.atkOpen;
+  if(P.atkRev&&me.lostTo&&me.lostTo[E])m*=P.atkRev;
+  if(P.atkWeak&&warsOf(E).length>1)m*=P.atkWeak;
+  if(P.atkBig&&B.provCount>me.provCount)m*=P.atkBig;else if(P.atkSmall&&B.provCount<me.provCount)m*=P.atkSmall;
+  return m}
 const SCEN={small:{label:'Hraniční spor',ai:3,size:'small',desc:'Malá mapa, 3 nepřátelé'},
   medium:{label:'Kontinentální válka',ai:5,size:'medium',desc:'Střední mapa, 5 nepřátel'},
   large:{label:'Světový požár',ai:7,size:'large',desc:'Velká mapa, 7 nepřátel'}};
@@ -321,7 +361,7 @@ const PRIO={low:{w:1,name:'Nízká',col:'#8fb3d9'},mid:{w:2,name:'Střední',col
 let G=null;      // celý stav hry
 let MAP=null;    // geometrie mapy
 
-function newGame(scenKey,diffKey,seed){
+function newGame(scenKey,diffKey,seed,cls){
   seed=seed??((Math.random()*1e9)|0);
   MAP=genMap(seed,SCEN[scenKey].size);
   const rng=MAP.rng, prov=MAP.prov, n=prov.length;
@@ -351,7 +391,7 @@ function newGame(scenKey,diffKey,seed){
   // Továrny: hlavní město + asi každá šestá provincie
   for(let p=0;p<n;p++)prov[p].factory=rng()<.17;
   caps.forEach(c=>prov[c].factory=true);
-  G={v:1,seed,scen:scenKey,diff:diffKey,owner,states,fronts:[],
+  G={v:1,seed,scen:scenKey,diff:diffKey,cls:cls||'none',owner,states,fronts:[],
     army:{total:diff.pdiv,reserve:0,Q:1},rifles:40,doctrine:'std',tech:0,auto:true,mode:'div',build:0,nukeCD:0,
     charges:1,chargeT:0,time:0,speed:1,paused:false,eventT:35,mods:{winter:0,sabotage:0},
     stats:{captured:0,lost:0,built:0,puzzles:0},over:false,tut:0,wars:{},truce:{}};
@@ -375,11 +415,11 @@ function recount(){
 
 /* ---------- 4) SIMULACE ---------- */
 const frontOf=E=>G.fronts.find(f=>f.enemy===E);
-const qualNew=()=>DOCT[G.doctrine].q*(1+.12*G.tech);
+const qualNew=()=>DOCT[G.doctrine].q*(1+.12*G.tech)*pcv('qual');
 function armyAll(){let e=0;for(const f of G.fronts)e+=f.extra;return G.army.total+G.army.reserve+e}
 // Lidské zdroje: strop velikosti armády podle počtu provincií (AI má podobný strop)
-const manCap=()=>Math.round(15+G.states[0].provCount*2.6);
-function income(){return (2.5+G.states[0].factories*1.2)*(G.mods.sabotage>0?.5:1)*(G.nukeT>0?.35:1)}
+const manCap=()=>Math.round((15+G.states[0].provCount*2.6)*pcv('man'));
+function income(){return (2.5+G.states[0].factories*1.2)*(G.mods.sabotage>0?.5:1)*(G.nukeT>0?.35:1)*pcv('inc')}
 // Přidá divize do rezervy a přepočítá průměrnou kvalitu armády
 function addDivs(n,q){const T=armyAll();G.army.Q=(G.army.Q*T+q*n)/(T+n||1);G.army.reserve+=n;G.stats.built+=n;resBump=1}
 
@@ -478,8 +518,8 @@ function step(dt){
   if(G.nukeCD>0)G.nukeCD-=dt;
   if(G.nukeT>0)G.nukeT-=dt;
   // režim stavby: pušky jdou do nové továrny
-  if(G.mode==='build'){const pay=Math.min(G.rifles,income()*dt*1.5);G.rifles-=pay;G.build+=pay;if(G.build>=FACT_COST)finishFactory()}
-  if(G.auto&&armyAll()<manCap()){const d=DOCT[G.doctrine];if(G.rifles>=d.cost){G.rifles-=d.cost;addDivs(1,qualNew())}}
+  if(G.mode==='build'){const pay=Math.min(G.rifles,income()*dt*1.5);G.rifles-=pay;G.build+=pay;if(G.build>=factCost())finishFactory()}
+  if(G.auto&&armyAll()<manCap()){const c=divCost();if(G.rifles>=c){G.rifles-=c;addDivs(1,qualNew())}}
   // Směny v továrně (náboje pro puzzle)
   if(G.charges<3){G.chargeT+=dt;if(G.chargeT>=25){G.chargeT=0;G.charges++;if(G.charges===1)toast('⚡ Továrna má novou směnu – otevři Výrobu!','good')}}
   for(const k in G.mods)if(G.mods[k]>0)G.mods[k]-=dt;
@@ -514,12 +554,12 @@ function battle(b,w,dt){
   const A=G.states[b.a],B=G.states[b.b];if(!A.alive||!B.alive)return;
   const fr=b.a===0?frontOf(b.b):null;
   let FA,qA,aggA,defA,attA;
-  if(b.a===0){const gar=2*Math.sqrt(b.sa.size);FA=fr?Math.max(fr.deployed,gar*.5):gar;qA=G.army.Q*(G.nukeT>0?.7:1);aggA=1;defA=1;attA=!!fr&&fr.deployed>=.5}
+  if(b.a===0){const gar=2*Math.sqrt(b.sa.size);FA=fr?Math.max(fr.deployed,gar*.5):gar;qA=G.army.Q*(G.nukeT>0?.7:1);aggA=pAtk(b.b,!!w.attB);defA=pcv('def');attA=!!fr&&fr.deployed>=.5}
   else{FA=b.allocA||0;qA=A.q*(A.nukeT>0?.7:1);aggA=PERS[A.pers].aggr;defA=PERS[A.pers].def;attA=w.attA}
   const FB=b.allocB||0,qB=B.q*(B.nukeT>0?.7:1),PB=PERS[B.pers];
   const tgt=fr&&fr.target>=0?fr.target:-1, terrB=tgt>=0?TERR[MAP.prov[tgt].terrain].def:b.terrB;
   // útočná a obranná síla (obránce má výhodu terénu a zákopů ×1.3)
-  const attPA=FA*qA*aggA, defPA=FA*qA*defA*b.terrA*1.3, attPB=FB*qB*PB.aggr, defPB=FB*qB*PB.def*(PB.terr&&terrB>1?1+(terrB-1)*PB.terr*2:terrB)*1.3;
+  const pt=b.a===0?pcv('terr',0):0, attPA=FA*qA*aggA, defPA=FA*qA*defA*(pt&&b.terrA>1?1+(b.terrA-1)*pt*2:b.terrA)*1.3, attPB=FB*qB*PB.aggr, defPB=FB*qB*PB.def*(PB.terr&&terrB>1?1+(terrB-1)*PB.terr*2:terrB)*1.3;
   // AI se každých pár dní rozhoduje, jestli na této hranici zaútočí
   w.thinkT=(w.thinkT||0)-dt;
   if(w.thinkT<=0){w.thinkT=1+Math.random()*2;
@@ -532,6 +572,7 @@ function battle(b,w,dt){
   const adv=SA/(SA+SB+.001)-.5, eff=Math.abs(adv)<.06?0:adv-Math.sign(adv)*.06; // malá převaha = pat
   let d=eff*1.1*dt*(G.mods.winter>0?.55:1);
   if(d>0&&b.a!==0&&PERS[A.pers].spd)d*=PERS[A.pers].spd;      // bleskový postup
+  if(d>0&&b.a===0)d*=pcv('spd');                              // třída hráče: Bleskový válečník
   if(d<0&&PERS[B.pers].spd)d*=PERS[B.pers].spd;
   if(d<0&&!attB)d=w.prog<0?Math.min(-w.prog,.1*dt):0;   // kdo neútočí, nepostupuje
   if(d>0&&!attA)d=w.prog>0?-Math.min(w.prog,.1*dt):0;
@@ -561,7 +602,7 @@ function capture(W,L,b,fr){
   else if(L===0){G.stats.lost++;flashProv(p,'#ff3b30');burst(P.mx,P.my,'#ff5a4a',14);floatText(P.mx,P.my,'−1','#ff8a80');sfx('lost');
     Ws.crisisT=10;if(!frontOf(W))toast(`⚠️ ${Ws.name} útočí na nebráněnou hranici!`,'bad')}
   else{flashProv(p,Ws.color);burst(P.mx,P.my,Ws.color,6)}
-  if(L>0){Ls.lostTo=Ls.lostTo||{};Ls.lostTo[W]=(Ls.lostTo[W]||0)+1;Ls.lostRecent=20}   // paměť pro Revanšistu a Šakala
+  {Ls.lostTo=Ls.lostTo||{};Ls.lostTo[W]=(Ls.lostTo[W]||0)+1;if(L>0)Ls.lostRecent=20}   // paměť pro Revanšistu a Šakala (i třídu hráče)
   if(Ls.capital===p)capitalFall(L,W);
   if(G.over)return;
   if(Ls.alive&&Ls.provCount===0)eliminate(L,W);
@@ -1039,11 +1080,11 @@ const NUKE_COST=200, FACT_COST=180;
 let aiming=false;const missiles=[];
 $('bNuke').onclick=()=>{audioInit();sfx('click');closeSheets();
   if(G.nukeCD>0){toast(`☢️ Raketa se nabíjí ještě ${Math.ceil(G.nukeCD)} dní.`);return}
-  if(G.rifles<NUKE_COST){toast(`☢️ ICBM stojí ${NUKE_COST} pušek (máš ${Math.floor(G.rifles)}).`,'bad');return}
+  if(G.rifles<nukeCost()){toast(`☢️ ICBM stojí ${nukeCost()} pušek (máš ${Math.floor(G.rifles)}).`,'bad');return}
   aiming=!aiming;const c=$('coach');c.textContent=aiming?'☢️ Klepni na nepřátelskou provincii – cíl rakety. (Klepnutí jinam = zrušit)':'';c.classList.toggle('hidden',!aiming)};
 function launchICBM(p){
-  if(G.rifles<NUKE_COST||G.nukeCD>0)return;
-  const E=G.owner[p];G.rifles-=NUKE_COST;G.nukeCD=40;
+  if(G.rifles<nukeCost()||G.nukeCD>0)return;
+  const E=G.owner[p];G.rifles-=nukeCost();G.nukeCD=Math.round(40*pcv('nukeCD'));
   if(!atWar(0,E))declareWar(0,E);
   const from=MAP.prov[G.states[0].capital],to=MAP.prov[p];
   missiles.push({x0:from.mx,y0:from.my,x1:to.mx,y1:to.my,t:0,E,p,from:0});
@@ -1198,9 +1239,9 @@ function drawNukes(dt){
 }
 // Dokončení továrny: náhodná vlastní provincie bez továrny, nížiny mají přednost
 function finishFactory(){
-  G.build-=FACT_COST;
+  G.build-=factCost();
   const c=[];MAP.prov.forEach((P,p)=>{if(G.owner[p]===0&&!P.factory)c.push(p)});
-  if(!c.length){G.build=FACT_COST;G.mode='div';toast('Všechny tvé provincie už továrnu mají.');return}
+  if(!c.length){G.build=factCost();G.mode='div';toast('Všechny tvé provincie už továrnu mají.');return}
   let tot=0;const w=c.map(p=>{const v=[6,2,1][MAP.prov[p].terrain];tot+=v;return v});
   let r=Math.random()*tot,p=c[0];for(let i=0;i<c.length;i++){r-=w[i];if(r<=0){p=c[i];break}}
   MAP.prov[p].factory=true;G.builtF=G.builtF||[];G.builtF.push(p);recount();
@@ -1278,6 +1319,7 @@ function reserveToAll(){
 function openProd(){
   closeSheets();openSheet={k:'prod'};const el=$('prodSheet');
   el.innerHTML=`<h2>🏭 Výroba</h2><div class="sub">Pušky se mění v divize. Vyber, jestli chceš <b>hodně</b> divizí, nebo <b>kvalitní</b>.</div>
+  <div class="card"><h3>${PCLS_ICON(G.cls||'none')} Třída: ${PCLS_NAME(G.cls||'none')}</h3><div class="muted">${pc().txt.join(' · ')}</div></div>
   <div class="card"><h3>🔫 Pušky: <span id="pRif"></span> <span class="muted" id="pInc"></span></h3>
     <div class="muted" id="pNext"></div><div class="bar"><i id="pBar"></i></div><div class="muted" style="margin-top:6px">👥 Limit armády: <b id="pCap"></b> (15 + 2,6 za každou provincii)</div></div>
   <div class="card"><h3>Doktrína výroby</h3><div class="row" id="pDocs"></div>
@@ -1285,7 +1327,7 @@ function openProd(){
   <div class="card"><h3>⚙️ Co továrny dělají</h3><div class="seg" id="pMode">
     <button data-m="div">⚔️ Divize</button><button data-m="stop">⏸ Stop<br><span class="muted" style="font-size:11px">šetří pušky</span></button><button data-m="build">🏗️ Továrna</button></div>
     <div class="muted" id="pModeD"></div><div class="bar"><i id="pBuild"></i></div></div>
-  <div class="card"><h3>☢️ ICBM</h3><div class="muted">Raketa na nepřátelský stát: zničí 30 % jeho divizí a na 60 dní mu sníží kvalitu armády (−30 %) a výrobu (−65 %). Cena ${NUKE_COST} 🔫, pak 40 dní nabíjení. Odpal na mírového souseda = válka.</div>
+  <div class="card"><h3>☢️ ICBM</h3><div class="muted">Raketa na nepřátelský stát: zničí 30 % jeho divizí a na 60 dní mu sníží kvalitu armády (−30 %) a výrobu (−65 %). Cena ${nukeCost()} 🔫, pak ${Math.round(40*pcv('nukeCD'))} dní nabíjení. Odpal na mírového souseda = válka.</div>
     <div class="row"><button class="bigbtn red" id="pNuke"></button></div></div>
   <div class="card"><h3>⚙️ Směna v továrně (puzzle)</h3>
     <div class="muted">Spoj potrubí, aby pušky dotekly do všech skladů. Každá vyřešená síť = divize navíc. Hra se během směny pozastaví.</div>
@@ -1297,9 +1339,9 @@ function openProd(){
   el.classList.remove('hidden');
   const docs=$('pDocs');
   for(const k in DOCT){const d=DOCT[k],b=document.createElement('button');b.className='doc';b.dataset.k=k;
-    b.innerHTML=`<b>${d.icon}</b>${d.name}<br><span class="muted">${d.cost} 🔫 · síla ${Math.round(d.q*100)} %</span><br><span class="muted">${d.desc}</span>`;
+    b.innerHTML=`<b>${d.icon}</b>${d.name}<br><span class="muted">${Math.round(d.cost*pcv('divCost'))} 🔫 · síla ${Math.round(d.q*100)} %</span><br><span class="muted">${d.desc}</span>`;
     b.onclick=()=>{G.doctrine=k;sfx('click');updProd()};docs.appendChild(b)}
-  for(const b of $('pMode').children)b.onclick=()=>{G.mode=b.dataset.m;G.auto=G.mode==='div';sfx('click');if(G.mode==='build')toast(`🏗️ Stavba továrny: pušky jdou do stavby (${FACT_COST} 🔫).`);updProd()};
+  for(const b of $('pMode').children)b.onclick=()=>{G.mode=b.dataset.m;G.auto=G.mode==='div';sfx('click');if(G.mode==='build')toast(`🏗️ Stavba továrny: pušky jdou do stavby (${factCost()} 🔫).`);updProd()};
   $('pNuke').onclick=()=>$('bNuke').click();
   $('pPlay').onclick=()=>{if(G.charges<1){toast('Žádná směna k dispozici – počkej, až se nabije.');return}G.charges--;closeSheets();startPuzzle()};
   $('pUp').onclick=()=>{const c=techCost(),need=techNeed();
@@ -1315,12 +1357,12 @@ function updProd(){if(!openSheet||openSheet.k!=='prod')return;
   const d=DOCT[G.doctrine];$('pRif').textContent=Math.floor(G.rifles);$('pInc').textContent=`(+${income().toFixed(1)}/den · ${G.states[0].factories} továren)`;
   $('pNext').textContent=armyAll()>=manCap()?`👥 Dosažen limit armády (${manCap()} divizí). Dobyj další provincie – každá přidá lidi. Pušky se zatím šetří.`:G.auto?`Další divize (${d.name}, síla ${Math.round(qualNew()*100)} %) za ${Math.max(0,d.cost-G.rifles).toFixed(0)} pušek`:(G.mode==='build'?'🏗️ Pušky jdou do stavby továrny.':'Výroba stojí – pušky se šetří (na ICBM nebo výzbroj).');
   $('pCap').textContent=`${Math.floor(armyAll())} / ${manCap()}`;
-  $('pBar').style.width=Math.min(100,G.rifles/d.cost*100)+'%';
+  $('pBar').style.width=Math.min(100,G.rifles/divCost()*100)+'%';
   for(const b of $('pDocs').children)b.classList.toggle('sel',b.dataset.k===G.doctrine);
   for(const b of $('pMode').children)b.classList.toggle('sel',b.dataset.m===G.mode);
-  $('pModeD').textContent=G.mode==='build'?`Stavba nové továrny: ${Math.floor(G.build)} / ${FACT_COST} 🔫 (postaví se v náhodné provincii, nejspíš v nížině)`:G.mode==='stop'?'Výroba stojí – pušky se hromadí (na ICBM nebo výzbroj).':'Továrny vyrábějí divize.'+(G.build>0?` Rozestavěná továrna: ${Math.floor(G.build)}/${FACT_COST}.`:'');
-  $('pBuild').style.width=(G.build/FACT_COST*100)+'%';
-  $('pNuke').textContent=G.nukeCD>0?`Nabíjí se (${Math.ceil(G.nukeCD)} dní)`:`☢️ Zamířit (${NUKE_COST} 🔫)`;$('pNuke').style.opacity=G.nukeCD>0||G.rifles<NUKE_COST?.55:1;
+  $('pModeD').textContent=G.mode==='build'?`Stavba nové továrny: ${Math.floor(G.build)} / ${factCost()} 🔫 (postaví se v náhodné provincii, nejspíš v nížině)`:G.mode==='stop'?'Výroba stojí – pušky se hromadí (na ICBM nebo výzbroj).':'Továrny vyrábějí divize.'+(G.build>0?` Rozestavěná továrna: ${Math.floor(G.build)}/${FACT_COST}.`:'');
+  $('pBuild').style.width=(G.build/factCost()*100)+'%';
+  $('pNuke').textContent=G.nukeCD>0?`Nabíjí se (${Math.ceil(G.nukeCD)} dní)`:`☢️ Zamířit (${nukeCost()} 🔫)`;$('pNuke').style.opacity=G.nukeCD>0||G.rifles<nukeCost()?.55:1;
   $('pCh').textContent='⚡'.repeat(G.charges)+'▫️'.repeat(3-G.charges);$('pChBar').style.width=(G.charges>=3?100:G.chargeT/25*100)+'%';
   $('pPlay').disabled=G.charges<1;$('pPlay').style.opacity=G.charges<1?.5:1;
   $('pTech').textContent=G.tech;
@@ -1460,7 +1502,7 @@ function updHud(force){
   setTxt('bResS',G.army.reserve>=1&&E!=null?'→ '+G.states[E].name:'podrž = všem frontám');
   $('bRes').classList.toggle('pulse',hot&&G.army.reserve>=1);
   $('bProdB').classList.toggle('hidden',G.charges<1);
-  setTxt('bProdS',G.mode==='build'?`🏗️ ${Math.floor(G.build/FACT_COST*100)} %`:G.mode==='stop'?'⏸ stop':G.auto?`${DOCT[G.doctrine].name} · ${Math.min(99,Math.floor(G.rifles/DOCT[G.doctrine].cost*100))} %`:'šetří se');
+  setTxt('bProdS',G.mode==='build'?`🏗️ ${Math.floor(G.build/factCost()*100)} %`:G.mode==='stop'?'⏸ stop':G.auto?`${DOCT[G.doctrine].name} · ${Math.min(99,Math.floor(G.rifles/divCost()*100))} %`:'šetří se');
   $('bPause').textContent=G.paused?'▶':'⏸';$('bPause').classList.toggle('on',G.paused);
   $('bSpeed').textContent=G.speed+'×';
   // nápověda pro první hru
@@ -1542,7 +1584,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&screen_
 window.addEventListener('pagehide',()=>{if(G&&screen_==='game')saveGame(true)});
 
 /* ---------- MENU, PAUZA, KONEC ---------- */
-let screen_='menu',selScen='medium',selDiff='normal';
+let screen_='menu',selScen='medium',selDiff='normal',selCls='none';
+try{const c=localStorage.getItem('zf_cls');if(c&&PCLS[c])selCls=c}catch(_){}
 // Vlastní jméno státu (pamatuje si ho prohlížeč)
 let myName='';try{myName=localStorage.getItem('zf_name')||''}catch(_){}
 const NAME_IDEAS=['Česká republika','Republika Bohemia','Svobodná Morava','Království Šumava','Krkonošská unie','Vltavská federace','Nová Lucemburská říše','Lidová republika Brdy'];
@@ -1554,6 +1597,7 @@ function renderMenu(){
   ${hasSave()?'<button class="bigbtn green" id="mCont">▶ Pokračovat</button>':''}
   <div class="muted" style="margin-top:8px">Scénář</div><div class="seg" id="mScen"></div>
   <div class="muted">Obtížnost</div><div class="seg" id="mDiff"></div>
+  <div class="muted">Třída státu</div><div class="clsgrid" id="mCls"></div><div class="clsdesc" id="mClsD"></div>
   <div class="muted">Název tvého státu</div>
   <div class="row" style="margin-top:4px"><input id="mName" maxlength="28" placeholder="Tvá republika" style="flex:1;min-width:0;height:50px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font:700 16px system-ui;padding:0 12px;user-select:text;-webkit-user-select:text"><button class="ibtn" id="mDice" style="width:50px;height:50px" title="Náhodný název">🎲</button></div>
   <button class="bigbtn gold" id="mNew">⚔️ Nová hra</button>
@@ -1561,8 +1605,10 @@ function renderMenu(){
   <button class="bigbtn gray" id="mFs"></button>`;
   const sc=$('mScen');for(const k in SCEN){const b=document.createElement('button');b.innerHTML=`${SCEN[k].label}<br><span class="muted" style="font-size:11px">${SCEN[k].desc}</span>`;b.classList.toggle('sel',k===selScen);b.onclick=()=>{selScen=k;sfx('click');renderMenu()};sc.appendChild(b)}
   const dc=$('mDiff');for(const k in DIFF){const b=document.createElement('button');b.textContent=DIFF[k].label;b.classList.toggle('sel',k===selDiff);b.onclick=()=>{selDiff=k;sfx('click');renderMenu()};dc.appendChild(b)}
+  const cg=$('mCls');for(const k in PCLS){const b=document.createElement('button');b.innerHTML=`<b>${PCLS_ICON(k)}</b>${PCLS_NAME(k)}`;b.classList.toggle('sel',k===selCls);b.onclick=()=>{selCls=k;try{localStorage.setItem('zf_cls',k)}catch(_){}sfx('click');renderMenu()};cg.appendChild(b)}
+  $('mClsD').innerHTML=`<b>${PCLS_ICON(selCls)} ${PCLS_NAME(selCls)}</b>${selCls!=='none'?` – <span class="muted">${PERS[selCls].desc}</span>`:''}<br>${PCLS[selCls].txt.map(t=>`<span class="${/^[+]|levnější|rychlejší|silnější/.test(t)?'up':/^[−]|dražší|déle/.test(t)?'down':''}">${t}</span>`).join('<br>')}`;
   if($('mCont'))$('mCont').onclick=()=>{audioInit();if(fsPref)fsEnter(true);if(loadGame())startPlaying();else toast('Uloženou hru se nepodařilo načíst.','bad')};
-  $('mNew').onclick=()=>{audioInit();if(fsPref)fsEnter(true);sfx('front');newGame(selScen,selDiff);startPlaying()};
+  $('mNew').onclick=()=>{audioInit();if(fsPref)fsEnter(true);sfx('front');newGame(selScen,selDiff,undefined,selCls);startPlaying()};
   const ni=$('mName');ni.value=myName;
   ni.oninput=()=>{myName=ni.value;try{localStorage.setItem('zf_name',myName)}catch(_){}};
   $('mDice').onclick=()=>{sfx('click');let n;do{n=NAME_IDEAS[Math.floor(Math.random()*NAME_IDEAS.length)]}while(n===myName);ni.value=n;ni.oninput()};
@@ -1584,6 +1630,7 @@ function renderHelp(){
   <li><b>Kroužek</b> kolem odznaku = postup. Hory a lesy se dobývají hůř. Pád hlavního města otřese armádou a slabý stát kapituluje.</li>
   <li><b>Diplomacie:</b> státy válčí i mezi sebou. Pro AI jsi jen další soused – napadne slabého nebo toho, kdo už válčí jinde. Využij to! Fronta proti mírovému sousedovi = vyhlášení války.</li>
   <li><b>☢️ ICBM:</b> za 200 pušek pošleš raketu na nepřítele – ztratí divize a na čas oslabí jeho armáda i výroba.</li>
+  <li><b>🎖️ Třídy:</b> v menu si vybereš třídu státu (stejné názvy jako typy AI). Hrát můžeš všechno, ale třída dá bonusy a postihy – třeba Průmyslník má levnější divize a továrny, ale horší kvalitu a dražší ICBM, Hegemon silněji útočí na větší státy. U AI je to jen typ chování.</li>
   <li><b>AI to umí taky:</b> nepřátelé šetří pušky, staví továrny a ve válce odpalují rakety – i na tebe. Agresoři spíš střílí, průmyslníci spíš staví.</li>
   <li><b>Stavba továrny:</b> ve Výrobě přepni na 🏗️ – pušky jdou do nové továrny místo divizí.</li>
   <li><b>Prohra:</b> když ztratíš většinu svého území.</li></ul>
