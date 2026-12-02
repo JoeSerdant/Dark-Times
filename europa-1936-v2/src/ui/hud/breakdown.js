@@ -18,7 +18,7 @@ import { C as ARMY } from '../../engine/army/constants.js';
 import { countryStats } from '../../engine/selectors.js';
 import { tplStats } from '../../engine/army/unit.js';
 import { logNeed, logRatios } from '../../engine/army/logistics.js';
-import { industryOf, fuelOf, transportsOf, manpowerOf } from '../../engine/index.js';
+import { industryOf, fuelOf, transportsOf, manpowerOf, warStance, ppIncome } from '../../engine/index.js';
 
 const pct = (v, d = 0) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(d).replace('.', ',')} %`;
 const num = (v, d = 0) => Math.round(v).toLocaleString('cs-CZ', { maximumFractionDigits: d });
@@ -55,7 +55,12 @@ export function targetBreakdown(state, o, key) {
   if (g !== s0) { const d = (POL_IDEO[g]?.[key] ?? 0) - (POL_IDEO[s0]?.[key] ?? 0); if (d) rows.push({ n: 'Nová vláda', v: d }); }
   rows.push(...modSources(state, o, key));
   if (key === 'stab' && occ) rows.push({ n: `Okupované státy (${occ})`, v: -Math.min(POL.OCC_MAX, occ * POL.OCC_STAB) });
-  if (key === 'ws' && hasWar(state.mil, o)) rows.push({ n: 'Země je ve válce', v: POL.WAR_WS });
+  if (key === 'ws' && hasWar(state.mil, o)) {
+    rows.push({ n: 'Země je ve válce', v: POL.WAR_WS });
+    const st = warStance(state, o);   // P13
+    if (st === 'off') rows.push({ n: 'Útočná válka', v: POL.OFF_WS });
+    else if (st === 'def') rows.push({ n: 'Obranná válka – země byla napadena', v: POL.DEF_WS });
+  }
   const effects = key === 'stab'
     ? [{ n: 'Výroba a stavby', v: stabMult(own.stab) - 1 }]
     : [{ n: 'Přírůstek lidské síly', v: POL.WS_MAN_BASE + POL.WS_MAN_SLOPE * own.ws - 1 }];
@@ -74,7 +79,7 @@ export function ppBreakdown(state, o) {
   const own = state.pol.own[o];
   return {
     title: 'Politická moc', value: own.pp,
-    rows: [{ n: 'Přírůstek za den', v: `+${POL.PP_BASE.toFixed(2).replace('.', ',')}`, tone: 'up' }, { n: 'Základ', v: POL.PP_BASE.toFixed(2).replace('.', ',') }, { n: 'Strop', v: num(POL.PP_MAX) }],
+    rows: [{ n: 'Přírůstek za den', v: `+${ppIncome(own.stab).toFixed(2).replace('.', ',')}`, tone: 'up' }, { n: 'Základ', v: POL.PP_BASE.toFixed(2).replace('.', ',') }, { n: 'Stabilita (P12)', v: (ppIncome(own.stab) - POL.PP_BASE).toFixed(2).replace('.', ',') }, { n: 'Strop', v: num(POL.PP_MAX) }],
     text: 'Politickou mocí se mění zákony, najímají poradci a náčelníci štábů, podporují strany a provádějí rozhodnutí a diplomatické akce.',
   };
 }

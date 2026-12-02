@@ -4,7 +4,7 @@ import { LAWS, ADVISORS, ADV_SLOT_IDS, LEADER_TRAITS } from '../../data/politics
 import { getWorld } from '../world.js';
 import { COUNTRIES, IDEOLOGIES } from '../../data/countries.js';
 import { ideologyOf } from './parties.js';
-import { hasWar } from '../army/war.js';
+import { hasWar, atWar } from '../army/war.js';
 import { worldTension } from '../overview.js';
 const IDEO_N = Object.fromEntries(Object.entries(IDEOLOGIES).map(([k, v]) => [k, v.name]));
 import { I } from '../industry/constants.js';
@@ -106,6 +106,19 @@ export const outMult = (state, o) => { const own = state.pol.own[o]; return own 
 export const manMult = (state, o) => { const own = state.pol.own[o]; return own ? Math.max(0, 1 + polModsOf(state, o).man) * (POL.WS_MAN_BASE + POL.WS_MAN_SLOPE * own.ws) * aiMult(state, o, 'man') : 1; };   // F3: obtížnost (Elitní +15 % lidské síly AI)
 /** Podíl spotřebního zboží: základ země (`ind.cons`) + zákony a poradci. */
 export const consOf = (state, o) => Math.min(I.CONS_MAX, Math.max(0, state.ind.cons[o] + polModsOf(state, o).cons));
+
+/** P13: postoj ve válce – 'off' (vede válku, kterou sama vyhlásila), 'def' (napadená a sama neútočí), jinak ''. Útočník = klíč `a>b` v `dip.goal`. */
+export function warStance(state, o) {
+  let def = false;
+  for (const k in state.dip.goal) {
+    const i = k.indexOf('>'), a = +k.slice(0, i), b = +k.slice(i + 1);
+    if (a !== o && b !== o) continue;
+    if (!atWar(state.mil, a, b)) continue;
+    if (a === o) return 'off';
+    def = true;
+  }
+  return def ? 'def' : '';
+}
 
 /** P12: denní příjem politické moci podle stability (při 50 % základ, stabilní země víc, nestabilní méně). */
 export const ppIncome = (stab) => POL.PP_BASE * (1 + POL.PP_STAB * (stab - 0.5));

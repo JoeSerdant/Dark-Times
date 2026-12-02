@@ -4,7 +4,7 @@ import { LAWS, LAW_CATS, ADVISORS, ADV_SLOT_IDS, ADVISOR_IDS } from '../../data/
 import { hasWar } from '../army/war.js';
 import { tallyOwners } from '../industry/core.js';
 import { POL } from './constants.js';
-import { polModsOf, lawBlock, lawCtx, ppIncome } from './core.js';
+import { polModsOf, lawBlock, lawCtx, ppIncome, warStance } from './core.js';
 import { polBase } from './setup.js';
 import { partiesDay, ideologyOf, startIdeology } from './parties.js';
 import { POL_IDEO } from '../../data/politics/national.js';
@@ -29,7 +29,8 @@ export function targetsOf(state, o, own, occ) {
   const b = polBase(getWorld().owners[o].tag), m = polModsOf(state, o);
   const g = govBase(state, o);   // M72: po převratu platí základ nové vlády
   const stab = clamp01(b.stab + g.stab + m.stab - Math.min(POL.OCC_MAX, occ * POL.OCC_STAB));
-  const ws = clamp01(b.ws + g.ws + m.ws + (hasWar(state.mil, o) ? POL.WAR_WS : 0));
+  const st = hasWar(state.mil, o) ? warStance(state, o) : null;   // P13: útočná / obranná válka
+  const ws = clamp01(b.ws + g.ws + m.ws + (st === null ? 0 : POL.WAR_WS + (st === 'off' ? POL.OFF_WS : st === 'def' ? POL.DEF_WS : 0)));
   return { stab, ws };
 }
 

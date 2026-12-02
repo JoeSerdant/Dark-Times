@@ -14,7 +14,7 @@ import {
   orderDrop, dropBlock, AIR, dropNuke, nukeBlock, confClaim, confClaimsDone,
   proposePact, answerPact, breakPact, pactBlock, breakBlock, improveRelations, improveBlock, pactOf, orderRail, railBlock,
   volKind, volBlock, sendVolunteers, recallVolunteers, attBlock, sendAttache, recallAttache, licBlock, buyLicence, PLANES,
-  tightenControl, loosenControl, useAbility, abilityBlock, ABILITIES, guarantee, revokeGuarantee, guaranteeBlock, accessBlock, grantBlock, requestAccess, grantAccess, revokeAccess, demand, demandSpec, demandBlock, DEMAND_BY_ID, lendLease, lendBlock, lendMax, EQUIP, buildFort, hireAgent, startOp, cancelOp, ackEnd, takeDecision, adoptDoctrine, setDesign, hireBureau, bureauBlock, offerBlock, offerOnMarket, withdrawOffer, buyBlock, buyFromMarket, industryOf, raidBlock, orderRaid, cancelRaid, medalBlock, awardMedal, confPuppet, confAnnex, confSkip, confTake, confTribute, annexPuppet, confRelease, runCheat, formWing, disbandWing, reinforceWing, setMission, rebaseWing, missionBlock, build, cancelBuild, moveBuild, addLine, setLineFactories, setLineEquip, addTrade, setTradeAmount, cancelTrade, stateIndustry, IND, BUILDINGS, buildRoom, fortRoom,
+  tightenControl, loosenControl, useAbility, abilityBlock, ABILITIES, guarantee, revokeGuarantee, guaranteeBlock, accessBlock, grantBlock, requestAccess, grantAccess, revokeAccess, demand, demandSpec, demandBlock, DEMAND_BY_ID, lendLease, lendBlock, lendMax, EQUIP, buildFort, hireAgent, startOp, cancelOp, ackEnd, takeDecision, adoptDoctrine, setDesign, hireBureau, bureauBlock, offerBlock, offerOnMarket, withdrawOffer, buyBlock, buyFromMarket, industryOf, raidBlock, orderRaid, cancelRaid, medalBlock, awardMedal, confPuppet, confAnnex, confSkip, confTake, confTribute, annexPuppet, confRelease, runCheat, formWing, disbandWing, reinforceWing, setMission, rebaseWing, missionBlock, build, cancelBuild, moveBuild, addLine, setLineFactories, setLineEquip, setLineConvert, addTrade, setTradeAmount, cancelTrade, stateIndustry, IND, BUILDINGS, buildRoom, fortRoom,
   setOccLaw, setCollab, collabBlock, OCC_LAWS,   // S7
 } from '../engine/index.js';
 import { gameStore, uiStore, setUi, NONE } from './store.js';
@@ -814,6 +814,7 @@ export function setLineFac(id, fac) {
   return true;
 }
 export const setLineEq = (id, eq) => ownLine(gameStore.getState(), id) && run(setLineEquip, id, eq);
+export const setLineConv = (id, on) => ownLine(gameStore.getState(), id) && run(setLineConvert, id, on);   // P13
 
 /** Obchodní smlouva: `out` = hráč vyváží, jinak dováží od partnera. */
 export function newTrade(partner, res, amt, out) {

@@ -1,4 +1,5 @@
 // Denní krok průmyslu (M19), pořadí: souhrn továren → linky zkrácené na dostupné továrny → obchod se surovinami → toky surovin → výroba → stavby.
+import { CONVERSIONS, CONV } from '../../data/industry/conversions.js';
 import { getWorld } from '../world.js';
 import { I } from './constants.js';
 import { logAddMany } from '../log.js';
@@ -69,9 +70,16 @@ export function industryDay(state) {
     if (res.ropa) oil[o] = res.ropa.ext - res.ropa.exp + res.ropa.imp - res.ropa.dem;
     for (const l of linesBy[o]) {
       const f = lineFactor(l, res);
-      let acc = l.acc + lineRate(l, lvo) * f * out;
-      const whole = Math.floor(acc);
+      // P13: převod – ze zdrojových kusů ve skladu za zlomek ceny; bez nich linka vyrábí normálně
+      const src = l.cv && CONVERSIONS[l.eq] === l.cv ? l.cv : null, have = src ? Math.floor(stock[o][src] || 0) : 0;
+      let acc = l.acc + lineRate(l, lvo) * f * out * (have > 0 ? 1 / CONV.COST : 1);
+      let whole = Math.floor(acc);
       acc -= whole;
+      if (have > 0 && whole > 0) {
+        if (whole > have) { whole = have; acc = 0; }
+        if (!stockOwn) { stock = stock.slice(); stockOwn = true; }
+        stock[o] = { ...stock[o], [src]: stock[o][src] - whole };
+      }
       if (whole > 0 && isShip(l.eq) && navPool) {
         if (!poolOwn) { navPool = navPool.slice(); poolOwn = true; }
         navPool[o] = { ...navPool[o], [l.eq]: (navPool[o][l.eq] || 0) + whole };

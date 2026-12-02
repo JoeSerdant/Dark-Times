@@ -6,7 +6,8 @@ import { deriveStats } from '../army/stats.js';
 import { desiredMix, tplOfKind, targetDivs } from './army.js';
 import { EQUIP } from '../../data/army/equipment.js';
 import { hasWar } from '../army/war.js';
-import { build, addLine, setLineFactories, setLineEquip } from '../industry/commands.js';
+import { build, addLine, setLineFactories, setLineEquip, setLineConvert } from '../industry/commands.js';
+import { CONVERSIONS, CONV } from '../../data/industry/conversions.js';
 import { industryOf, producibleEquip } from '../industry/selectors.js';
 import { slotsOf, slotsUsed } from '../industry/core.js';
 import { I } from '../industry/constants.js';
@@ -120,6 +121,13 @@ export function aiIndustry(state, o) {
     const next = s ? build(state, s, kind) : (() => { const i = infraState(state, o); return i ? build(state, i, 'inf') : state; })();
     state = next;
     if (next !== state) sum = industryOf(state, o);
+  }
+  // P13: převod výzbroje – linka s cílovým typem přestavuje starší kusy, když jich má sklad aspoň CONV.AI_MIN
+  if (state.tick % (24 * 7) === 0) {
+    for (const l of state.ind.lines) {
+      if (l.o !== o || l.cv || !CONVERSIONS[l.eq] || (state.mil.stock[o][CONVERSIONS[l.eq]] || 0) < CONV.AI_MIN) continue;
+      state = setLineConvert(state, l.id, true);
+    }
   }
   // P11: palivo – při schodku syntetická rafinerie, za války s plnou zásobou palivový sklad (vždy jen jedna stavba)
   sum = industryOf(state, o);

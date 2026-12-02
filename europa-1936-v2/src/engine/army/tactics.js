@@ -30,12 +30,13 @@ export function chooseTactics(tick, bid, att, dep) {
     return v;
   });
   const xa = rand01(tick, bid, 'ta'), xd = rand01(tick, bid, 'td');
-  if (att.rec > dep.rec) {
+  const sa = att.rec + C.INI_W * (att.ini || 0), sd = dep.rec + C.INI_W * (dep.ini || 0);   // P13: průzkum + iniciativa velitele
+  if (sa > sd) {
     const td = pick(DEP_TACTICS, weights(DEP_TACTICS, dep, ''), xd);
     return { ta: pick(ATT_TACTICS, weights(ATT_TACTICS, att, td), xa), td };
   }
   const ta = pick(ATT_TACTICS, weights(ATT_TACTICS, att, ''), xa);
-  return { ta, td: pick(DEP_TACTICS, weights(DEP_TACTICS, dep, dep.rec > att.rec ? ta : ''), xd) };
+  return { ta, td: pick(DEP_TACTICS, weights(DEP_TACTICS, dep, sd > sa ? ta : ''), xd) };
 }
 
 /** Účinky taktik v boji: { att: { atk, def, foe }, dep: {…}, beaten: 'att' | 'dep' | '' } (zrušená taktika ztrácí kladné účinky). */
@@ -45,6 +46,15 @@ export function tacticEffects(ta, td) {
   const cut = (T) => ({ atk: Math.min(0, T.atk), def: Math.min(0, T.def), foe: 0 });
   const aBeaten = D.beats.includes(ta), dBeaten = A.beats.includes(td);
   return { att: aBeaten ? cut(A) : A, dep: dBeaten ? cut(D) : D, beaten: aBeaten ? 'att' : dBeaten ? 'dep' : '' };
+}
+
+/** P13: iniciativa strany – manévr (mn) velitele armády první divize v linii, bez velitele 0. */
+export function iniOf(ctx, ids) {
+  for (const id of ids) {
+    const d = ctx.divs[id], army = d && d.army ? ctx.armies[d.army] : null;
+    if (army && army.cmd && ctx.gens[army.cmd]) return ctx.gens[army.cmd].mn || 1;
+  }
+  return 0;
 }
 
 /** Úroveň velitele armády první divize strany (0 bez velitele). */

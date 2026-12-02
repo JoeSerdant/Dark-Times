@@ -15,7 +15,7 @@ import { adjKind } from './paths.js';
 import { atMap, editDiv, removeDiv, relocate, removeBattle, editBattle, editGen, addMan, addCas, bumpVer, rnd } from './ctx.js';
 import { statsOf, lackOf, modsOf } from './unit.js';
 import { fuelRatio, FUEL } from '../fuel/index.js';
-import { chooseTactics, tacticEffects, leadOf } from './tactics.js';
+import { chooseTactics, tacticEffects, leadOf, iniOf } from './tactics.js';
 import { airPenalty } from '../air/zones.js';
 import { medalBonus } from './medals.js';
 import { AIR } from '../air/constants.js';
@@ -191,7 +191,7 @@ function fightOne(ctx, bid) {
   let ta = b0.ta, td = b0.td;
   if (!ta || !td || b0.hrs % C.TACTIC_HOURS === 0) {
     const armored = (ids) => ids.some((id) => statsOf(mil, ctx.divs[id]).mech > 0.3);
-    ({ ta, td } = chooseTactics(ctx.tick, b0.id, { lead: leadOf(ctx, fa.front), arm: armored(fa.front), rec: recA }, { lead: leadOf(ctx, fd.front), arm: armored(fd.front), rec: recD }));
+    ({ ta, td } = chooseTactics(ctx.tick, b0.id, { lead: leadOf(ctx, fa.front), arm: armored(fa.front), rec: recA, ini: iniOf(ctx, fa.front) }, { lead: leadOf(ctx, fd.front), arm: armored(fd.front), rec: recD, ini: iniOf(ctx, fd.front) }));
   }
   const tac = tacticEffects(ta, td);
   const info = {

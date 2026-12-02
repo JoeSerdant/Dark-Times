@@ -5,6 +5,8 @@ export const POL = {
   PP_MAX: 2000,
   DRIFT: 0.005,       // denní přiblížení stability a podpory války k cíli
   WAR_WS: 0.15,       // bonus cíle podpory války ve válce
+  OFF_WS: -0.05,      // P13: útočná válka (země vyhlásila válku, která trvá) – podpora války klesá
+  DEF_WS: 0.08,       // P13: obranná válka (zemi napadli a sama neútočí) – podpora války roste
   OCC_STAB: 0.02,     // postih cíle stability za okupovaný stát
   OCC_MAX: 0.2,
   STAB_OUT: 0.4,      // vliv stability na výstup továren a staveb: (stab − 0,5) × STAB_OUT

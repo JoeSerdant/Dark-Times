@@ -1,5 +1,6 @@
 // Příkazy průmyslu (M19): čisté funkce `(state, …) → state`; neplatný vstup vrací tentýž objekt. Země jsou indexy (`o`), státy ids.
 // Příkazy nehlídají, komu věci patří vůči hráči – to dělá `ui/actions.js` (engine je neutrální pro AI).
+import { CONVERSIONS } from '../../data/industry/conversions.js';
 import { nearTrack } from '../army/logistics.js';
 import { getWorld } from '../world.js';
 import { I } from './constants.js';
@@ -108,7 +109,7 @@ export function setLineFactories(state, id, fac) {
 export function setLineEquip(state, id, eq) {
   const ind = state.ind, l = ind.lines.find((x) => x.id === id);
   if (!l || !PROD[eq] || eq === l.eq || kindOf(eq) !== kindOf(l.eq) || (!isShip(eq) && !isUnlocked(state, l.o, unlockOf(eq)))) return state;
-  return patch(state, { lines: ind.lines.map((x) => (x.id === id ? { ...x, eq, eff: I.EFF_START, acc: 0, out: 0 } : x)) });
+  return patch(state, { lines: ind.lines.map((x) => (x.id === id ? { ...x, eq, eff: I.EFF_START, acc: 0, out: 0, cv: undefined } : x)) });
 }
 
 export const removeLine = (state, id) => setLineFactories(state, id, 0);
@@ -135,4 +136,11 @@ export function setTradeAmount(state, id, amt) {
 export function cancelTrade(state, id) {
   if (!state.ind.trade.some((d) => d.id === id)) return state;
   return patch(state, { trade: state.ind.trade.filter((d) => d.id !== id) });
+}
+
+/** P13: zapne nebo vypne na lince převod starší výzbroje (`CONVERSIONS[eq]`) – přestavba stojí jen `CONV.COST` výrobní ceny. */
+export function setLineConvert(state, id, on) {
+  const l = state.ind.lines.find((x) => x.id === id);
+  if (!l || !CONVERSIONS[l.eq] || !!l.cv === !!on) return state;
+  return patch(state, { lines: state.ind.lines.map((x) => (x.id === id ? { ...x, cv: on ? CONVERSIONS[l.eq] : undefined } : x)) });
 }
