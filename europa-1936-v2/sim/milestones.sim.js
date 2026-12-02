@@ -35,7 +35,8 @@ it('milníky války', () => {
     ['válka SSSR–Japonsko', (l) => l.k === 'war' && pair(l, 'SOV', 'JAP')],
     ['kapitulace Japonska', (l) => l.k === 'cap' && l.o === I('JAP')],
   ];
-  const got = new Map(), govs = [], wars = [], caps = [], vols = [];
+  const got = new Map(), govs = [], wars = [], caps = [], vols = [], wear = [];
+  const MAJ = ['GER', 'SOV', 'ENG', 'FRA', 'ITA', 'JAP', 'USA', 'CHI'];   // P16: ztráty (tis.) a podpora války velmocí každého půl roku
   let seen = 0, capLost = '';
   const me = cfg.player ? w.ownerIdx[cfg.player] : 0;
   const last = simulate(cfg, END, (s) => {
@@ -49,6 +50,7 @@ it('milníky války', () => {
       if (l.k === 'vol') vols.push(`${dateOf(s)} ${tagOf(l.a)}→${tagOf(l.b)} ${l.y}${l.x === 'exp' ? ' (sbor)' : ''}`);   // F4
     }
     seen = s.log.n;
+    if (s.tick % (24 * 182) === 0) wear.push(`${dateOf(s)} ` + MAJ.map((t) => `${t} ${Math.round((s.mil.cas[I(t)] || 0) / 1000)}k/${Math.round(s.pol.own[I(t)].ws * 100)}%`).join(' '));
     return false;
   });
   const out = [`Milníky: semínko ${cfg.seed}, hráč ${cfg.player || 'pozorovatel'}, historická AI ${cfg.hist ? 'ano' : 'ne'}, do ${dateOf(last)}`];
@@ -58,6 +60,7 @@ it('milníky války', () => {
   out.push(`vyhlášené války (${wars.length}): ${wars.join('; ') || 'žádné'}`);
   out.push(`kapitulace (${caps.length}): ${caps.join('; ') || 'žádné'}`);
   out.push(`dobrovolníci (${vols.length}): ${vols.join('; ') || 'žádní'}`);
+  out.push(`ztráty a podpora války (${wear.length}):`, ...wear.map((x) => `  ${x}`));
   writeReport('milestones', cfg, out);
   expect(got.size).toBeGreaterThanOrEqual(0);
 });

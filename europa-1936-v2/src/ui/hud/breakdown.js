@@ -7,7 +7,7 @@ import { SPIRITS } from '../../data/nat/spirits.js';
 import { CONT_FOCUSES } from '../../data/nat/continuous.js';
 import { FAC_GOALS } from '../../data/dip/facgoals.js';
 import { POL } from '../../engine/politics/constants.js';
-import { polModsOf, stabMult, manMult, leaderTraitOf } from '../../engine/politics/core.js';
+import { polModsOf, stabMult, manMult, leaderTraitOf, wearinessOf, threatWs } from '../../engine/politics/core.js';
 import { polBase } from '../../engine/politics/setup.js';
 import { targetsOf } from '../../engine/politics/day.js';
 import { ideologyOf, startIdeology } from '../../engine/politics/parties.js';
@@ -63,6 +63,9 @@ export function targetBreakdown(state, o, key) {
     if (st === 'off') rows.push({ n: 'Útočná válka', v: POL.OFF_WS });
     else if (st === 'def') rows.push({ n: 'Obranná válka – země byla napadena', v: POL.DEF_WS });
   }
+  const ww = wearinessOf(state, o);   // P16: válečná únava ze ztrát
+  if (ww[key] > 1e-4) rows.push({ n: `Válečná únava: ztráty ${num(ww.cas / 1000)} tis. (${(ww.share * 100).toFixed(1).replace('.', ',')} % obyvatel)`, v: -ww[key] });
+  if (key === 'ws') { const th = threatWs(state, o); if (th > 1e-4) rows.push({ n: 'Pocit ohrožení – napětí ve světě', v: th }); }
   const effects = key === 'stab'
     ? [{ n: 'Výroba a stavby', v: stabMult(own.stab) - 1 }]
     : [{ n: 'Přírůstek lidské síly', v: POL.WS_MAN_BASE + POL.WS_MAN_SLOPE * own.ws - 1 }];
@@ -72,7 +75,7 @@ export function targetBreakdown(state, o, key) {
     effects: effects.map((e) => ({ n: e.n, v: pct(e.v, 1), tone: tone(e.v) })),
     text: key === 'stab'
       ? `Stabilita se každý den přibližuje k cíli o ${pct(POL.DRIFT, 1).slice(1)}. Vysoká stabilita zrychluje výrobu a stavby, nízká hrozí převratem.`
-      : `Podpora války se přibližuje k cíli o ${pct(POL.DRIFT, 1).slice(1)} denně. Určuje přírůstek lidské síly a dostupnost válečných zákonů.`,
+      : `Podpora války se přibližuje k cíli o ${pct(POL.DRIFT, 1).slice(1)} denně. Určuje přírůstek lidské síly a dostupnost válečných zákonů. Ztráty ve válce ji postupně snižují (válečná únava), bombardování ji srazí hned; demokraciím v míru roste s napětím ve světě.`,
   };
 }
 

@@ -209,3 +209,43 @@ describe('čistota a determinismus', () => {
     for (let o = 1; o < a.pol.own.length; o++) { const e = a.pol.own[o]; expect(e.stab).toBeGreaterThanOrEqual(0); expect(e.stab).toBeLessThanOrEqual(1); expect(e.ws).toBeGreaterThanOrEqual(0); expect(e.ws).toBeLessThanOrEqual(1); expect(e.pp).toBeGreaterThanOrEqual(0); }
   });
 });
+
+// P16: válečná únava ze ztrát a pocit ohrožení demokracií
+import { wearinessOf, threatWs, popOf } from '../src/engine/politics/core.js';
+import { targetsOf } from '../src/engine/politics/day.js';
+import { targetBreakdown } from '../src/ui/hud/breakdown.js';
+import { startWar } from '../src/engine/dip/commands.js';
+import { worldTension } from '../src/engine/overview.js';
+import { tallyOwners } from '../src/engine/industry/core.js';
+
+describe('válečná únava a pocit ohrožení (P16)', () => {
+  const withCas = (s, o, n) => { const cas = s.mil.cas.slice(); cas[o] = n; return { ...s, mil: { ...s.mil, cas } }; };
+  it('ztráty za války snižují cíl podpory války a stability, v míru ne', () => {
+    const g = createGame({ player: 'ENG' }), ger = idx('GER'), pol = idx('POL');
+    expect(popOf(g, ger)).toBeGreaterThan(50000);
+    expect(wearinessOf(withCas(g, ger, 2e6), ger).ws).toBe(0);   // mír
+    const war = startWar(g, ger, pol, true);
+    const occ = tallyOwners(war)[ger].occ;
+    const t0 = targetsOf(war, ger, war.pol.own[ger], occ);
+    const heavy = withCas(war, ger, 2.5e6);
+    const ww = wearinessOf(heavy, ger);
+    expect(ww.ws).toBeGreaterThan(0.05);
+    expect(ww.ws).toBeLessThanOrEqual(POL.WW_WS);
+    expect(ww.stab).toBeGreaterThan(0);
+    const t1 = targetsOf(heavy, ger, heavy.pol.own[ger], occ);
+    expect(t1.ws).toBeLessThan(t0.ws);
+    expect(t1.stab).toBeLessThan(t0.stab);
+    expect(wearinessOf(withCas(war, ger, 5e6), ger).ws).toBeGreaterThan(ww.ws);   // víc ztrát = víc únavy
+    const rows = targetBreakdown(heavy, ger, 'ws').rows.map((r) => r.n).join(' | ');
+    expect(rows).toMatch(/Válečná únava/);
+  });
+  it('demokracie v míru získává podporu války s napětím ve světě', () => {
+    const g = createGame({ player: 'GER' }), eng = idx('ENG'), ger = idx('GER');
+    expect(threatWs(g, eng)).toBe(0);   // napětí na začátku pod prahem
+    const tense = { ...g, dip: { ...g.dip, wtx: { war: 0.12, annex: 0.12, ult: 0.12, puppet: 0.12, take: 0.12 } } };
+    expect(worldTension(tense)).toBeGreaterThan(POL.THREAT_FROM);
+    expect(threatWs(tense, eng)).toBeGreaterThan(0);
+    expect(threatWs(tense, ger)).toBe(0);   // nedemokracie ne
+    expect(targetBreakdown(tense, eng, 'ws').rows.map((r) => r.n).join(' | ')).toMatch(/Pocit ohrožení/);
+  });
+});

@@ -18,8 +18,8 @@ function hoursAlong(ctx, d, path, prog) {
     const next = path[i];
     const e = adj[from].find((x) => x.to === next);
     if (!e || e.kind === 2) return -1;
-    const speed = moveSpeed(ctx, d, st, next, e.kind);
     const rail = ctx.ctrl[from] === d.o && ctx.ctrl[next] === d.o ? e.rl : 0;
+    const speed = moveSpeed(ctx, d, st, next, e.kind, rail);
     const hours = Math.max(1, legHours(e, speed, rail, d.rd));
     total += i === 0 ? hours * (1 - Math.min(99, Math.max(0, prog)) / 100) : hours;
     from = next;

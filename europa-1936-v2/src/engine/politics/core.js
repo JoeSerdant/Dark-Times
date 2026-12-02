@@ -147,3 +147,30 @@ export function lawBlock(own, cat, id, ctx) {
   if (r.stab && own.stab < r.stab) return `Vyžaduje stabilitu ${Math.round(r.stab * 100)} %.`;
   return null;
 }
+
+// ---- P16: válečná únava a pocit ohrožení ----
+let popCache = null;
+/** Obyvatelé země v tisících (provincie jejích států; kolonie jen zlomkem jako u lidské síly). Mezipaměť podle `stateOwner`. */
+export function popOf(state, o) {
+  if (!popCache || popCache.so !== state.stateOwner) {
+    const w = getWorld(), arr = new Float64Array(w.owners.length);
+    for (let p = 1; p <= w.L; p++) { const so = state.stateOwner[w.provState[p]]; if (so) arr[so] += w.manPop[p]; }
+    popCache = { so: state.stateOwner, arr };
+  }
+  return popCache.arr[o] || 0;
+}
+
+/** Válečná únava země za války: { cas (ztráty), share (podíl z obyvatel), ws, stab (postihy cílů) }; v míru nulová. */
+export function wearinessOf(state, o) {
+  const cas = (state.mil.cas && state.mil.cas[o]) || 0, pop = popOf(state, o);
+  if (!cas || !pop || !hasWar(state.mil, o)) return { cas, share: 0, ws: 0, stab: 0 };
+  const share = cas / (pop * 1000), k = 1 - Math.exp(-share / POL.WW_X0);
+  return { cas, share, ws: POL.WW_WS * k, stab: POL.WW_STAB * k };
+}
+
+/** Pocit ohrožení: demokracie v míru získává podporu války, když napětí ve světě překročí práh (0, jinak). */
+export function threatWs(state, o) {
+  if (ideologyOf(state, o) !== 'democracy' || hasWar(state.mil, o)) return 0;
+  const wt = worldTension(state);
+  return wt > POL.THREAT_FROM ? POL.THREAT_WS * (wt - POL.THREAT_FROM) / (1 - POL.THREAT_FROM) : 0;
+}

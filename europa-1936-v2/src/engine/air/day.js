@@ -18,6 +18,7 @@ const DFIELD = { atk: 'atk', cas: 'cas', bomb: 'bomb' };   // M97: pole síly le
 import { planesOf, coastStatesOf, powerOf } from '../nav/core.js';
 const fleetPowerHp = (f) => powerOf(f.ships).hp;
 import { NAV } from '../nav/constants.js';
+import { weatherOverState } from '../weather.js';
 
 const key = (o, s) => `${o}:${s}`;
 
@@ -41,7 +42,9 @@ export function airDay(state) {
   // 2) síla hlídek podle země a cílového státu
   const patrol = new Map();      // `${o}:${s}` → síla
   const dmul = { atk: 'patrol', cas: 'cas', bomb: 'bomb' };
-  const power = (wg, field) => wg.n * PLANES[wg.t][field] * levelMult(state, wg.o, wg.t) * (1 + AIR.ACE_BONUS * (wg.a || 0)) * fuelAirMult(state, wg.o) * (1 + (dmul[field] ? docMods(state, wg.o)[dmul[field]] : 0)) * (1 + techModsOf(state, wg.o).air) * (DFIELD[field] ? designMultOf(state, wg.o, wg.t)[DFIELD[field]] : 1);   // M96: letecké technologie; M97: návrh varianty
+  const wxMul = new Map();   // P16: počasí nad cílovým státem tlumí letectvo (déšť, bouře, sněžení, vánice); rakety létají za každého počasí
+  const wxAir = (wg) => { if (PLANES[wg.t].rocket) return 1; let v = wxMul.get(wg.to); if (v == null) { v = weatherOverState(state.tick, wg.to).air; wxMul.set(wg.to, v); } return v; };
+  const power = (wg, field) => wxAir(wg) * wg.n * PLANES[wg.t][field] * levelMult(state, wg.o, wg.t) * (1 + AIR.ACE_BONUS * (wg.a || 0)) * fuelAirMult(state, wg.o) * (1 + (dmul[field] ? docMods(state, wg.o)[dmul[field]] : 0)) * (1 + techModsOf(state, wg.o).air) * (DFIELD[field] ? designMultOf(state, wg.o, wg.t)[DFIELD[field]] : 1);   // M96: letecké technologie; M97: návrh varianty
   for (const wg of wings) if (wg && wg.m === 'air') patrol.set(key(wg.o, wg.to), (patrol.get(key(wg.o, wg.to)) || 0) + power(wg, 'atk'));
   // F4c: stíhání – stíhači nad státem napadají jen bombardéry, bitevní letouny a úderná letadla (ne hlídky)
   const intc = new Map();
