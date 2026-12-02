@@ -2,6 +2,7 @@
 //  - je-li v ní nepřítel, otevře/připojí se bitva (postup stojí, dokud trvá),
 //  - jinak roste postup `prog`; při 100 % divize vstoupí a případnou nepřátelskou provincii obsadí.
 import { weatherAt } from '../weather.js';
+import { WX } from '../../data/world/weather.js';
 import { getWorld } from '../world.js';
 import { C } from './constants.js';
 import { TERRAIN_RULES, RIVER } from '../../data/army/terrain.js';
@@ -22,12 +23,12 @@ function clearOrder(ctx, id) {
 }
 
 /** Rychlost divize při vstupu do provincie `next` (index rychlosti, pěšák 4). */
-export function moveSpeed(ctx, d, st, next, kind) {
+export function moveSpeed(ctx, d, st, next, kind, rail = 0) {
   const w = getWorld();
   const t = w.terrain[next];
   let mult = 1 + (st.terr[t]?.mov || 0) + (kind === 1 ? st.terr.r?.mov || 0 : 0) + modsOf(ctx, d).speed;
   mult -= C.INFRA_SPEED * (5 - ctx.infra[next]);
-  mult -= weatherAt(ctx.tick, next).spd;   // M43: mráz a bláto zpomalují pochod
+  mult -= weatherAt(ctx.tick, next).spd * (rail ? WX.RAIL : 1);   // M43, P16: počasí zpomaluje pochod (na železnici jen z poloviny)
   const share = st.org ? d.org / st.org : 1;
   if (share < C.ORG_SPEED_LOW) mult += C.ORG_SPEED_ZERO * (1 - share / C.ORG_SPEED_LOW);
   mult += C.SUP_SPEED * lackOf(d);
@@ -69,8 +70,8 @@ export function movementStep(ctx) {
       startBattleAgainst(ctx, id, next, foes);
       continue;
     }
-    const speed = moveSpeed(ctx, d0, st, next, e.kind);
     const rail = ctx.ctrl[d0.p] === d0.o && ctx.ctrl[next] === d0.o ? e.rl : 0;   // M46: železnice ve vlastním území (e.rl = railLevel)
+    const speed = moveSpeed(ctx, d0, st, next, e.kind, rail);
     const hours = legHours(e, speed, rail, d0.rd);   // e.h = stepHours
     const d = editDiv(ctx, id);
     d.prog += 100 / Math.max(1, hours);

@@ -32,7 +32,7 @@ export const POL = {
   ELECT_STAB: 0.03,
   ELECT_GOV_HIT: 0.05, // ztráta stability při změně vlády ve volbách (převrat COUP_HIT)
   // P16: válečná únava – ztráty (`mil.cas`) vůči obyvatelům za války ubírají podporu války a trochu stability (nasycuje se)
-  WW_X0: 0.03,        // podíl ztrát z obyvatel, při kterém únava dosáhne ~63 % svého maxima
+  WW_X0: 0.015,       // podíl ztrát z obyvatel, při kterém únava dosáhne ~63 % svého maxima
   WW_WS: 0.2,         // nejvyšší postih podpory války
   WW_STAB: 0.06,      // nejvyšší postih stability
   // P16: pocit ohrožení – demokracie v míru získávají podporu války s napětím ve světě nad prahem

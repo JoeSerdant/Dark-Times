@@ -31,9 +31,9 @@ export const WX_TYPES = {
   clear:    { n: 'jasno',         atk: 0,    spd: 0,    org: 0,    air: 1,    attr: 0 },
   rain:     { n: 'déšť',          atk: 0.03, spd: 0.06, org: 0.03, air: 0.8,  attr: 0 },
   storm:    { n: 'bouře',         atk: 0.08, spd: 0.12, org: 0.08, air: 0.45, attr: 0.2 },
-  snow:     { n: 'sněžení',       atk: 0.05, spd: 0.1,  org: 0.05, air: 0.6,  attr: 0.2 },
-  blizzard: { n: 'vánice',        atk: 0.14, spd: 0.25, org: 0.14, air: 0.1,  attr: 1 },
-  sand:     { n: 'písečná bouře', atk: 0.12, spd: 0.25, org: 0.12, air: 0.2,  attr: 1 },
+  snow:     { n: 'sněžení',       atk: 0.05, spd: 0.08, org: 0.05, air: 0.6,  attr: 0.2 },
+  blizzard: { n: 'vánice',        atk: 0.14, spd: 0.2,  org: 0.14, air: 0.1,  attr: 1 },
+  sand:     { n: 'písečná bouře', atk: 0.12, spd: 0.2,  org: 0.12, air: 0.2,  attr: 1 },
 };
 
 export const WX = {
@@ -48,6 +48,8 @@ export const WX = {
   MUD_K: 0.5,       // kolik bláta udělá déšť posledních dní
   MUD_SEASON: 0.2,  // jarní tání a podzimní plískanice v mírném pásu
   GROUND: { mudAtk: 0.06, mudSpd: 0.3, mudOrg: 0.12, snowAtk: 0.03, snowSpd: 0.1, snowOrg: 0.04 },
-  CAP: { atk: 0.4, spd: 0.6, org: 0.7 },
+  COLD_SPD: 0.25,   // postih pochodu za plný mráz (sníh na zemi a sněžení mají vlastní postih)
+  CAP: { atk: 0.35, spd: 0.45, org: 0.7 },
+  RAIL: 0.5,        // na železnici působí počasí na rychlost jen z poloviny
   ATTR_HP: 0.0003,  // ztráta síly za hodinu pochodu ve vánici nebo písečné bouři (podíl maxima)
 };
