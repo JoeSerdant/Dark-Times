@@ -1,10 +1,10 @@
 import { memo, useMemo, useRef, useState } from 'react';
-import { uiStore, useUi, useGameSlow } from '../store.js';
+import { uiStore, useUi, useGameSlow, useGame } from '../store.js';
 import { Icon } from '../common/Icon.jsx';
-import { abilityOf, ABILITIES, ABILITY_IDS, armyTree, divisionView, generalsOf, TRAITS, PLAN_MODES, MODE_NAMES } from '../../engine/index.js';
+import { abilityOf, ABILITIES, ABILITY_IDS, GEN_HIRE, armyTree, divisionView, generalsOf, TRAITS, PLAN_MODES, MODE_NAMES } from '../../engine/index.js';
 import {
   playerIdx, armyAbility, selectArmy, selectGroup, toggleDivision, setOpen, focusProvince, newArmy, newGroup, renameArmyTo, renameGroupTo, disbandArmyById,
-  disbandGroupById, moveDivisionsToArmy, moveArmiesToGroup, setCommander, startPlanEdit, clearArmyPlan, setArmyPlanMode, ownSelected,
+  disbandGroupById, moveDivisionsToArmy, moveArmiesToGroup, setCommander, hireGen, promoteGen, genHireCost, startPlanEdit, clearArmyPlan, setArmyPlanMode, ownSelected,
 } from '../actions.js';
 import { summarize, planText, pct, provName, RANK_NAMES, SKILLS } from './helpers.js';
 import { ClsIcon, Bar, Status } from './parts.jsx';
@@ -87,6 +87,7 @@ function GenCard({ g, on, note, onPick }) {
 }
 
 function CommanderPicker({ kind, id, gens, current, onClose }) {
+  const hireCostNow = useGame(genHireCost);   // P12: cena dalšího velitele (číslo – stabilní hodnota)
   const list = kind === 'group' ? gens.filter((g) => g.gen.r === 'M') : gens;
   return (
     <div className="picker gen-picker" role="listbox" aria-label="Velitelé">
@@ -96,6 +97,10 @@ function CommanderPicker({ kind, id, gens, current, onClose }) {
         <GenCard key={g.id} g={g} on={g.id === current} onPick={() => { setCommander(kind, id, g.id); onClose(); }}
           note={g.post && !(g.post.kind === kind && g.post.id === id) ? 'velí jinde (bude přeložen)' : ''} />
       ))}
+      {kind === 'group' && gens.filter((g) => g.gen.r !== 'M').map((g) => (
+        <GenCard key={`p${g.id}`} g={g} onPick={() => { if (promoteGen(g.id, id)) onClose(); }} note={`povýšit na maršála a jmenovat · ${GEN_HIRE.PROMOTE_CP} VM`} />
+      ))}
+      <button className="pick-none gen-hire" onClick={stop(() => hireGen())}>Najmout nového velitele · {hireCostNow} PM</button>
     </div>
   );
 }

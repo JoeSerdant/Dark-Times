@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   createGame, getWorld, advance, validateState, GAME_VERSION, packGame, unpackGame, polModsOf, startFocus, focusTree, NAT, NO_POL,
-  CONT_FOCUSES, CONT_IDS, contBlock, setContinuous,
+  CONT_FOCUSES, CONT_IDS, contBlock, setContinuous, ppIncome,
 } from '../src/engine/index.js';
 
 const W = getWorld();
@@ -63,11 +63,12 @@ describe('podmínky a bonus', () => {
     const pp0 = s.pol.own[GER].pp;
     const t = advance(s, 24);
     expect(t.nat.own[GER].cont).toBe('stavby');
-    expect(t.pol.own[GER].pp).toBeLessThan(pp0 + 2.01);
-    expect(t.pol.own[GER].pp).toBeCloseTo(pp0 + 2 - NAT.CONT_PP, 6);
+    const inc = ppIncome(s.pol.own[GER].stab);   // P12: příjem podle stability
+    expect(t.pol.own[GER].pp).toBeLessThan(pp0 + inc + 0.01);
+    expect(t.pol.own[GER].pp).toBeCloseTo(pp0 + inc - NAT.CONT_PP, 1);
     const low = advance({ ...s, pol: { ...s.pol, own: s.pol.own.map((p, i) => (i === GER ? { ...p, pp: 0 } : p)) } }, 24);
     expect(low.nat.own[GER].cont).toBe('stavby');   // denní příjem politické moci přijde dřív než platba
-    expect(low.pol.own[GER].pp).toBeCloseTo(2 - NAT.CONT_PP, 6);
+    expect(low.pol.own[GER].pp).toBeCloseTo(inc - NAT.CONT_PP, 1);
     const free = focusTree(s, GER).find((f) => f.status === 'available');
     expect(startFocus(s, GER, free.id).nat.own[GER].cont).toBe('');
   });

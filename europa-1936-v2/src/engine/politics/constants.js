@@ -1,6 +1,7 @@
 // Vyvážení politiky: všechna čísla na jednom místě (vlastní hodnoty). Čas ve dnech, podíly 0–1.
 export const POL = {
   PP_BASE: 2,         // politická moc za den
+  PP_STAB: 0.5,       // P12: násobek příjmu moci = 1 + PP_STAB × (stabilita − 0,5) – stabilní země má víc moci
   PP_MAX: 2000,
   DRIFT: 0.005,       // denní přiblížení stability a podpory války k cíli
   WAR_WS: 0.15,       // bonus cíle podpory války ve válce

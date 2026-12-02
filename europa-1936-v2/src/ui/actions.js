@@ -3,7 +3,7 @@
 import {
   createGame, getWorld, setPaused, provinceOwner, countryName, geo, ARMY,
   declareWar, makePeace, orderMove, cancelOrder, disband,
-  createArmy, renameArmy, disbandArmy, assignDivisions, createGroup, renameGroup, disbandGroup, assignArmies, assignCommander,
+  createArmy, renameArmy, disbandArmy, assignDivisions, createGroup, renameGroup, disbandGroup, assignArmies, assignCommander, hireGeneral, hireBlock, hireCost, promoteGeneral, promoteBlock,
   setPlan, clearPlan, setPlanMode, suggestFront, takeCommand, marchPreview,
   recruit, cancelRecruit, createTemplate, editTemplate, deleteTemplate, validateTemplate,
   justifyWar, startWar, proposePeace, createFaction, inviteToFaction, leaveFaction, setFacGoal, dropFacGoal, facGoalBlock, kickBlock, kickFromFaction, warBlock, peaceBlock, inviteBlock, justReady,
@@ -595,6 +595,28 @@ export function moveArmiesToGroup(armyIds, groupId) {
   if (!ok) toast(groupId ? `Skupina armád smí mít nejvýš ${ARMY.GROUP_CAP} armád.` : 'Armády už jsou mimo skupiny.');
   return ok;
 }
+
+/** P12: najme nového generála (politická moc, každý další dražší). */
+export function hireGen() {
+  const s = gameStore.getState(), me = playerIdx(s);
+  if (!me) return false;
+  const why = hireBlock(s, me);
+  if (why) { toast(why); return false; }
+  const ok = run(hireGeneral, me);
+  if (ok) toast(`Nový velitel: ${gameStore.getState().mil.gens.at(-1).nm}.`);
+  return ok;
+}
+/** P12: povýší generála na polního maršála (velitelská moc) a případně ho jmenuje velitelem skupiny armád. */
+export function promoteGen(genId, groupId = 0) {
+  const s = gameStore.getState(), me = playerIdx(s);
+  if (!me) return false;
+  const why = promoteBlock(s, me, genId);
+  if (why) { toast(why); return false; }
+  const ok = run(promoteGeneral, me, genId);
+  if (ok) { toast(`${gameStore.getState().mil.gens[genId].nm} je polním maršálem.`); if (groupId) run(assignCommander, 'group', groupId, genId); }
+  return ok;
+}
+export const genHireCost = (s) => { const me = playerIdx(s); return me ? hireCost(s, me) : 0; };
 
 /** Jmenuje velitele armády/skupiny armád (genId 0 = odvolat). */
 export function setCommander(kind, id, genId) {

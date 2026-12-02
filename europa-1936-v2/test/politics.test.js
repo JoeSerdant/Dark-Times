@@ -46,9 +46,10 @@ describe('začátek', () => {
 
 describe('denní krok', () => {
   const s0 = createGame({ player: 'GER' });
-  it('politická moc roste o PP_BASE za den a má strop', () => {
+  it('politická moc roste podle stability (P12) a má strop', () => {
     const a = day(s0, 10);
-    expect(a.pol.own[GER].pp).toBe(10 * POL.PP_BASE);
+    expect(a.pol.own[GER].pp).toBeGreaterThan(10 * POL.PP_BASE);   // stabilní Německo (přes 50 %) má víc než základ
+    expect(a.pol.own[GER].pp).toBeLessThan(10 * POL.PP_BASE * 1.25);
     const b = day(set(s0, GER, { pp: POL.PP_MAX - 1 }), 3);
     expect(b.pol.own[GER].pp).toBe(POL.PP_MAX);
   });

@@ -42,6 +42,7 @@ export function validateState(s) {
   if (!Array.isArray(s.mil.raids)) return 'Uložená hra je poškozená (nájezdy).';   // S5c
   if (!s.ind.mkt || !Array.isArray(s.ind.mkt.off) || !Array.isArray(s.ind.mkt.deals)) return 'Uložená hra je poškozená (trh s výzbrojí).';   // S5b
   if (!s.ind.bux || typeof s.ind.bux !== 'object') return 'Uložená hra je poškozená (konstrukční kanceláře).';   // S5a
+  if (!Array.isArray(s.cmd.hired)) return 'Uložená hra je poškozená (velitelé).';   // P12
   if (!s.nat.mech || typeof s.nat.mech !== 'object') return 'Uložená hra je poškozená (národní mechaniky).';   // S4
   if (s.nav.fleets.some((f) => f && (!f.lv || typeof f.lv !== 'object'))) return 'Uložená hra je poškozená (úrovně lodí flotil).';   // S9
   if (!s.ind.dmg || typeof s.ind.dmg !== 'object' || !s.air.az || typeof s.air.az !== 'object') return 'Uložená hra je poškozená (bombardování a vzdušné zóny).';   // S8
