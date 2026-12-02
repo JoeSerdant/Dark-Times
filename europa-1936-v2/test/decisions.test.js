@@ -11,7 +11,7 @@ describe('rozhodnutí', () => {
   const s0 = withPp(createGame({ player: 'GER' }), GER, 500);
   it('data: unikátní id, cena a obnovení kladné, účinky neprázdné', () => {
     expect(new Set(DECISIONS.map((d) => d.id)).size).toBe(DECISIONS.length);
-    for (const d of DECISIONS) { expect(d.cost).toBeGreaterThan(0); expect(d.cd).toBeGreaterThan(0); expect(d.fx.length).toBeGreaterThan(0); }
+    for (const d of DECISIONS) { expect(d.cost).toBeGreaterThan(0); expect(d.cd).toBeGreaterThan(0); expect(d.fx.length + (d.mission ? d.mission.ok.length : 0)).toBeGreaterThan(0); }
   });
   it('použití zaplatí politickou moc, provede účinky a spustí obnovení', () => {
     const before = industryOf(s0, GER).mil;

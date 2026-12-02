@@ -1,5 +1,6 @@
 // Příkazy diplomacie (M23): čisté funkce `(state, …) → state`; neplatný vstup vrací tentýž objekt. Země jsou indexy.
 // Příkazy nehlídají, komu věc patří vůči hráči – to dělá `ui/actions.js`.
+import { worldTension } from '../overview.js';
 import { getWorld } from '../world.js';
 import { COUNTRIES } from '../../data/countries.js';
 import { declareWar, makePeace, cleanName } from '../army/commands.js';
@@ -31,10 +32,19 @@ export function warBlock(state, a, b) {
   return null;
 }
 
+/** P10: demokracie smí ospravedlnit válku až při světovém napětí `DEM_WT` (jinak důvod česky, nebo null). */
+export const DEM_WT = 0.5;
+export function justTensionBlock(state, a) {
+  if (ideologyOf(state, a) !== 'democracy') return null;
+  const wt = worldTension(state);
+  return wt < DEM_WT ? `Demokracie potřebuje napětí ve světě ${Math.round(DEM_WT * 100)} % (teď ${Math.round(wt * 100)} %).` : null;
+}
+
 /** Ospravedlní válku `a` proti `b`: stojí politickou moc a trvá `JUST_DAYS` dní. `hist` = vynucená historická válka (W5): bez ceny, jako historický pakt. */
 export function justifyWar(state, a, b, goal = 'conquest', hist = false) {
   const G = WARGOALS[goal];
   if (!G || warBlock(state, a, b)) return state;
+  if (!hist && justTensionBlock(state, a)) return state;   // P10
   if (state.dip.just.some((j) => j.a === a && j.b === b)) return state;
   if (state.dip.just.filter((j) => j.a === a).length >= DIP.JUST_MAX) return state;
   const p = state.pol.own[a], cost = hist ? 0 : G.pp;

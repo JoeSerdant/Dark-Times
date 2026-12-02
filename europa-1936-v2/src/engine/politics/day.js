@@ -54,6 +54,14 @@ function aiMove(state, o, own) {
     }
     if (opts.length && own.pp >= ADVISORS[opts[0]].pp + 50) return { ...own, pp: own.pp - ADVISORS[opts[0]].pp, adv: { ...own.adv, [slot]: opts[0] } };
   }
+  // P10: nové zákony – diktatury propagandu, za války přesčasy nebo pracovní povinnost a demokracie cenzuru (s rezervou 50 PM)
+  const ctx = lawCtx(state, o), fc = ctx.ideo === 'fascism' || ctx.ideo === 'communism', want = [];
+  if (fc) want.push(['prs', 'prop']);
+  if (ctx.war) { want.push(['lab', fc ? 'forced' : 'over']); if (ctx.ideo === 'democracy') want.push(['prs', 'cens']); }
+  for (const [cat, id] of want) {
+    if (own.laws[cat] === id || own.pp < LAWS[cat][id].pp + 50 || lawBlock(own, cat, id, ctx)) continue;
+    return { ...own, pp: own.pp - LAWS[cat][id].pp, laws: { ...own.laws, [cat]: id } };
+  }
   return null;
 }
 

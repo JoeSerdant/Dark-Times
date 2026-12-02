@@ -3,10 +3,11 @@
 //  when   podmínky (data): war true/false, stab / ws [min, max], tag [tagy], notTag [tagy], ideo [ideologie], year (od roku),
 //         focus [id splněných cílů; '*_px_cmd' = cíl ve stromu vlastní země], atWar [tagy – válka aspoň s jednou], owns [jména států – všechny], faction true (W6)
 //  fx     účinky ve tvaru účinků cílů a událostí (nat/effects.js)    ai   smí je používat AI
-export const DECISION_CATS = { eco: 'Hospodářství', mil: 'Armáda', war: 'Válečné operace', tech: 'Výzkum a vývoj', dip: 'Diplomacie', pol: 'Politika', nat: 'Národní' };   // W6: nové kategorie
+export const DECISION_CATS = { eco: 'Hospodářství', mil: 'Armáda', war: 'Válečné operace', tech: 'Výzkum a vývoj', dip: 'Diplomacie', pol: 'Politika', nat: 'Národní', mis: 'Mise' };   // P10: mise   // W6: nové kategorie
 
 import { FORMABLES } from './formables.js';
 import { REGION_DECISIONS } from './regions.js';
+import { MISSIONS } from './missions.js';
 
 export const DECISIONS = [
   // ---- hospodářství ----
@@ -102,7 +103,7 @@ export const DECISIONS = [
   { id: 'bra_volta', cat: 'nat', n: 'Ocelárna za americký úvěr', info: 'Spojené státy financují ocelárnu (za příklon k nim).', cost: 40, cd: 99999, when: { tag: ['BRA'], year: 1940 }, fx: [{ t: 'factory', k: 'civ', n: 1 }, { t: 'factory', k: 'mil', n: 1 }, { t: 'rel', tag: 'USA', nm: 'Spojené státy', v: 30 }], ai: true },
 ];
 // P3: vyhlášení formovatelných národů (bez `ai` – AI by měnila historii)
-DECISIONS.push(...REGION_DECISIONS);   // P5: regionální a národní rozhodnutí nevelmocí
+DECISIONS.push(...REGION_DECISIONS, ...MISSIONS);   // P5: regionální a národní rozhodnutí nevelmocí
 for (const [id, F] of Object.entries(FORMABLES)) DECISIONS.push({ id: `form_${id}`, cat: 'nat', n: `Vyhlásit: ${F.n}`, info: `Sjednocení zemí ${F.members.join(', ')} pod jednou vlajkou. Vyžaduje hlavní města všech členů.`, cost: 50, cd: 99999, when: { tag: F.members, ownsCaps: F.members }, fx: [{ t: 'form', id }, { t: 'stab', v: 0.05 }, { t: 'pp', v: 50 }] });
 export const DECISION_BY_ID = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 

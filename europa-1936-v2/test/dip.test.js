@@ -12,7 +12,7 @@ const [GER, FRA, ENG, POL, CZE, ROM, YUG, ITA, BEL, SOV, SWE, FIN, LAT] = ['GER'
 const day = (s, n = 1) => advance(s, 24 * n);
 const pp = (s, o, v) => { const own = s.pol.own.slice(); own[o] = { ...own[o], pp: v }; return { ...s, pol: { ...s.pol, own } }; };
 /** Rychle ospravedlněná válka: platí, ospravedlnění je hotové. */
-const ready = (s, a, b) => { const j = justifyWar(pp(s, a, 500), a, b); return day(j, DIP.JUST_DAYS + 1); };
+const ready = (s, a, b) => { const p = pp(s, a, 500); let j = justifyWar(p, a, b); if (j === p) j = justifyWar(p, a, b, 'conquest', true); return day(j, DIP.JUST_DAYS + 1); };   // P10: demokracie v klidném světě jen historicky
 /** Provincie země `o` (index), které má kontrolovat `c`. */
 const takeAll = (s, o, c, fraction = 1) => {
   const ctrl = s.ctrl.slice();

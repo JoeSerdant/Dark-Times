@@ -32,7 +32,8 @@ describe('P8: pravidla zákonů', () => {
   });
   it('podpora války: demokracie potřebuje na válečnou ekonomiku víc, za války méně', () => {
     let s = withOwn(withOwn(createGame({ player: 'GER' }), ENG, { pp: 999, ws: 0.45 }), GER, { pp: 999, ws: 0.35 });
-    expect(lawBlock(s.pol.own[ENG], 'eco', 'war', lawCtx(s, ENG))).toMatch(/50 %/);
+    expect(lawBlock(s.pol.own[ENG], 'eco', 'war', lawCtx(s, ENG))).toMatch(/napětí/);   // P10: v míru napětí ve světě
+    expect(lawBlock(s.pol.own[ENG], 'eco', 'war', { ...lawCtx(s, ENG), wt: 0.3 })).toMatch(/50 %/);
     expect(lawBlock(s.pol.own[GER], 'eco', 'war', lawCtx(s, GER))).toBe(null);
     s = declareWar(s, 'GER', 'POL');
     s = withOwn(s, POL, { pp: 999, ws: 0.25 });
@@ -52,5 +53,43 @@ describe('P9: poradci a velitelé všech zemí', () => {
     expect(names('SOV')).toContain('Georgij Žukov');
     expect(names('FIN')).toContain('Carl Gustaf Mannerheim');
     for (const t of ['GER', 'SOV', 'ENG']) expect(new Set(names(t)).size).toBe(names(t).length);
+  });
+});
+
+describe('P10: mise, napětí a nové stavby', () => {
+  it('mise: přijetí spustí odpočet, splnění dá odměnu, vypršení postih', async () => {
+    const { takeDecision, decisionBlock, missionsDay } = await import('../src/engine/index.js');
+    const FIN = W.ownerIdx.FIN;
+    let s = withOwn(createGame({ player: 'FIN' }), FIN, { pp: 300, stab: 0.5 });
+    s = takeDecision(s, FIN, 'mis_stab');
+    expect(s.nat.own[FIN].mis.mis_stab).toBeTruthy();
+    expect(decisionBlock(s, FIN, 'mis_stab')).toMatch(/Mise probíhá/);
+    const okPP = missionsDay(withOwn(s, FIN, { stab: 0.65 }));
+    expect(okPP.nat.own[FIN].mis.mis_stab).toBeUndefined();
+    expect(okPP.pol.own[FIN].pp).toBeGreaterThan(s.pol.own[FIN].pp);
+    const late = missionsDay({ ...s, tick: s.nat.own[FIN].mis.mis_stab.d });
+    expect(late.nat.own[FIN].mis.mis_stab).toBeUndefined();
+    expect(late.pol.own[FIN].pp).toBeLessThan(s.pol.own[FIN].pp);
+  });
+  it('demokracie neospravedlní válku v klidném světě, diktatura ano', async () => {
+    const { justifyWar, worldTension } = await import('../src/engine/index.js');
+    const s = withOwn(withOwn(createGame({ player: 'GER' }), ENG, { pp: 500 }), GER, { pp: 500 });
+    expect(worldTension(s)).toBeLessThan(0.5);
+    expect(justifyWar(s, ENG, W.ownerIdx.ITA)).toBe(s);
+    expect(justifyWar(s, GER, W.ownerIdx.CZE)).not.toBe(s);
+  });
+});
+
+describe('P10: palivo ze syntetických rafinerií a sklady', () => {
+  it('rafinerie přidá výrobu paliva, sklad zvětší kapacitu', async () => {
+    const { fuelOf, fuelDay, tallyOwners } = await import('../src/engine/index.js');
+    const s = createGame({ player: 'GER' });
+    const sid = W.provState[W.owners[GER].cap];
+    const st = s.ind.st.slice(); st[sid] = { ...st[sid], synt: 2, silo: 3 };
+    const t = { ...s, ind: { ...s.ind, st } };
+    const oil = new Array(W.owners.length).fill(0);
+    const a = fuelDay(s, oil, tallyOwners(s)), b = fuelDay(t, oil, tallyOwners(t));
+    expect(b.ind.fuel[GER].g).toBeGreaterThan(a.ind.fuel[GER].g + 1);
+    expect(fuelOf(b, GER).cap).toBeGreaterThan(fuelOf(a, GER).cap + 100);
   });
 });

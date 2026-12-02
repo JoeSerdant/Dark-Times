@@ -21,7 +21,8 @@ import { createStat, recordStat } from './stat/index.js';
 import { createRules } from './rules.js';
 import { DIFF_IDS } from '../data/ai/difficulty.js';
 
-export const GAME_VERSION = 64;   // P8: zákony prs a lab
+export const GAME_VERSION = 65;   // P10: nat.own[o].mis (mise)
+// dřívější: 64   // P8: zákony prs a lab
 // dřívější: 63   // P3: nat.own[o].form (formovatelné národy)
 export const SPEEDS = [0, 4, 12, 36, 96, 240];   // herních hodin za reálnou sekundu při rychlosti 1–5 (index 0 = pauza); F3: rychlost 1 = den za 6 s jako v HOI4
 export const MAX_SPEED = 5;
