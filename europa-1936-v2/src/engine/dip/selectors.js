@@ -1,4 +1,5 @@
 // Dotazy na diplomacii pro rozhraní a AI (čisté, bez změn stavu).
+import { embargoes, embargoBlock } from './embargo.js';   // P18
 import { facVote, kickBlock, facProgress, facGoalBlock } from './facgoals.js';
 import { FAC_GOAL_IDS } from '../../data/dip/facgoals.js';
 import { getWorld } from '../world.js';
@@ -49,6 +50,7 @@ export function diplomacyOf(state, o) {
       canDeclare: !wb && justReady(state, o, t),
       goals: WARGOAL_IDS.map((g) => ({ id: g, n: WARGOALS[g].n, pp: WARGOALS[g].pp, days: WARGOALS[g].days, info: WARGOALS[g].info, block: jb || (j ? 'Už se ospravedlňuje.' : state.dip.just.filter((x) => x.a === o).length >= DIP.JUST_MAX ? 'Příliš mnoho ospravedlnění.' : state.pol.own[o].pp < WARGOALS[g].pp ? `Chybí politická moc (${Math.ceil(WARGOALS[g].pp - state.pol.own[o].pp)}).` : null) })),
       garMine: guarantees(state, o, t), garTheirs: guarantees(state, t, o), garBlock: guaranteeBlock(state, o, t),
+      embMine: embargoes(state, o, t), embTheirs: embargoes(state, t, o), embBlock: embargoBlock(state, o, t),   // P18
       pact: pactView(state, o, t), pactBlock: pactBlock(state, o, t), pactOdds: pactAccepts(state, o, t).ok, improveBlock: improveBlock(state, o, t),   // M75
       access: hasAccess(state.dip, o, t), accGiven: hasAccess(state.dip, t, o),   // M67: smíte na jejich území / smějí na vaše
       accDeal: grants(state, t, o), accMine: grants(state, o, t), accBlock: accessBlock(state, o, t), giveBlock: grantBlock(state, o, t),

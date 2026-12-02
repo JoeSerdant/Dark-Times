@@ -1,4 +1,5 @@
 // Denní krok průmyslu (M19), pořadí: souhrn továren → linky zkrácené na dostupné továrny → obchod se surovinami → toky surovin → výroba → stavby.
+import { embargoed } from '../dip/embargo.js';   // P18
 import { CONVERSIONS, CONV } from '../../data/industry/conversions.js';
 import { getWorld } from '../world.js';
 import { I } from './constants.js';
@@ -35,9 +36,10 @@ export function industryDay(state) {
   // 2) obchod: vývozce dodá nejvýš svůj přebytek (těžba − vlastní poptávka − už vyvezené); válka smlouvu přeruší
   const sold = Array.from({ length: nO }, () => ({}));
   const convCache = new Map();
+  const emb = state.dip && state.dip.emb && state.dip.emb.length > 0;
   const trade = ind.trade.map((d) => {
     let got = 0;
-    if (!wars.has(warKey(d.from, d.to))) {
+    if (!wars.has(warKey(d.from, d.to)) && !(emb && embargoed(state, d.from, d.to))) {   // P18: embargo zastaví dodávky
       const have = (tally[d.from].res[d.res] || 0) * (1 + modsOf(state, d.from).extract + polModsOf(state, d.from).extract) - (dem[d.from][d.res] || 0) - (sold[d.from][d.res] || 0);
       got = Math.max(0, Math.min(d.amt, have));
       got = Math.round(got * 1000) / 1000;

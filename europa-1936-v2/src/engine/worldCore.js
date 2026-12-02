@@ -1,8 +1,9 @@
 // Jádro načítání světa (bez importu JSON, aby šlo použít i v nástrojích běžících čistě v Node): buildWorld, decodeArcs, ringToPoints.
 // Svět je neměnný – nikdy ho nezapisujeme do herního stavu; stav drží jen to, co se ve hře mění (vlastníci, jednotky, ...).
 
-export const TERRAIN = { PLAINS: 0, FOREST: 1, HILLS: 2, MOUNTAINS: 3, MARSH: 4, DESERT: 5, URBAN: 6 };
-export const TERRAIN_CS = ['Rovina', 'Les', 'Pahorkatina', 'Hory', 'Bažiny', 'Poušť', 'Město'];
+export const TERRAIN = { PLAINS: 0, FOREST: 1, HILLS: 2, MOUNTAINS: 3, MARSH: 4, DESERT: 5, URBAN: 6, JUNGLE: 7 };
+export const TERRAIN_CS = ['Rovina', 'Les', 'Pahorkatina', 'Hory', 'Bažiny', 'Poušť', 'Město', 'Džungle'];
+const JUNGLE_CLIMATE = /^(tropical|monsoon)/;   // P17: les v tropickém a monzunovém podnebí je džungle
 export const ADJ = { LAND: 0, RIVER: 1, STRAIT: 2 };
 export const CLIMATE_CS = {
   oceanic: 'Oceánské', temperate: 'Mírné', continental: 'Kontinentální', subarctic: 'Subarktické', arctic: 'Arktické',
@@ -43,6 +44,7 @@ export function buildWorld(raw) {
   for (let p = 1; p <= L; p++) {
     const o = raw.land[p];
     provOwner0[p] = o.o; provState[p] = o.s; terrain[p] = o.t; vp[p] = o.v; pop[p] = o.p; area[p] = o.a; region[p] = o.r;
+    if (o.t === TERRAIN.FOREST && o.r && JUNGLE_CLIMATE.test(raw.regions[o.r - 1]?.[1] || '')) terrain[p] = TERRAIN.JUNGLE;
     if (o.h) { portSea[p] = o.h[0]; portLevel[p] = o.h[1]; }
   }
   const landAdj = csr(L, (p) => raw.land[p].j, [['kind', Uint8Array], ['len', Uint16Array]]);

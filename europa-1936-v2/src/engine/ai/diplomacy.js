@@ -1,4 +1,6 @@
 // AI: diplomacie (M24). Používá stejné příkazy jako hráč: proposePeace, justifyWar, startWar.
+import { HIST_EMBARGOES } from '../../data/dip/cores.js';   // P18
+import { embargo, embargoes } from '../dip/embargo.js';
 import { getWorld } from '../world.js';
 import { HIST_WARS, HIST_FACTIONS, HIST_GUARANTEES } from '../../data/ai/plans.js';
 import { HIST_DEMANDS, HIST_JACKALS } from '../../data/dip/demands.js';
@@ -76,6 +78,16 @@ export function aiDiplomacy(state, o) {
     }
   }
   const day = state.tick / 24;
+  // P18: historická embarga (ropné embargo na Japonsko 1941) – AI je uvalí, jen když drží historický kurz
+  if (course) {
+    for (const e of HIST_EMBARGOES) {
+      if (e.a !== tag || day < e.from + shift || day > e.until + shift) continue;
+      const b = w.ownerIdx[e.b];
+      if (!b || embargoes(state, o, b)) continue;
+      if (e.owns) { const x = w.ownerIdx[e.owns[0]], st = w.states.findIndex((q) => q && q.n === e.owns[1]); if (!x || st < 1 || state.stateOwner[st] !== x) continue; }
+      state = embargo(state, o, b);   // pokud nejde (politická moc), zkusí to další den
+    }
+  }
   // historická ultimáta (M68): vznese je jen země s přesilou, takže cíl obvykle ustoupí; odmítnutí dá ospravedlnění války
   if (course && !hasCapitulated(state, o) && state.pol.own[o].stab >= AI.STAB_MIN) {
     for (const d of HIST_DEMANDS) {

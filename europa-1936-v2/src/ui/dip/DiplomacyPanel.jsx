@@ -6,7 +6,7 @@ import { diplomacyOf, FAC_GOALS, DIP, AUTONOMY_NAMES, getWorld, EQUIP, EQUIP_IDS
 import { EquipIcon } from '../industry/EquipIcon.jsx';
 import { EQUIP_GROUPS } from '../../data/industry/groups.js';
 import { IDEOLOGIES, COUNTRIES } from '../../data/countries.js';
-import { playerIdx, annexOwnPuppet, tightenPuppet, loosenPuppet, justifyOn, declareWarOn, makePeaceWith, lendTo, guaranteeFor, revokeGuaranteeFor, requestAccessFrom, grantAccessTo, revokeAccessFrom, offerPactTo, breakPactWith, answerPactFrom, improveWith, demandFrom, foundBloc, inviteBloc, leaveBloc, blocGoal, kickBloc, selectLabel, volunteerIds, volunteersTo, recallVolunteersFrom, attacheTo, licenceFrom } from '../actions.js';
+import { playerIdx, annexOwnPuppet, tightenPuppet, loosenPuppet, justifyOn, declareWarOn, makePeaceWith, lendTo, guaranteeFor, revokeGuaranteeFor, embargoOn, liftEmbargoOn, requestAccessFrom, grantAccessTo, revokeAccessFrom, offerPactTo, breakPactWith, answerPactFrom, improveWith, demandFrom, foundBloc, inviteBloc, leaveBloc, blocGoal, kickBloc, selectLabel, volunteerIds, volunteersTo, recallVolunteersFrom, attacheTo, licenceFrom } from '../actions.js';
 import { fmtNum } from '../format.js';
 import { Screen } from '../common/Screen.jsx';
 
@@ -23,6 +23,8 @@ function badgesOf(c) {
   if (c.garMine) b.push(['ally', 'shield', 'Zaručujete její nezávislost']);
   if (c.garTheirs) b.push(['ally', 'shield', 'Zaručuje vaši nezávislost']);
   if (c.pact) b.push(['ally', 'handshake', `Pakt o neútočení (${c.pact.days} dní)`]);
+  if (c.embMine) b.push(['war', 'trade', 'Uvalili jste na ni embargo']);   // P18
+  if (c.embTheirs) b.push(['war', 'trade', 'Uvalila na vás embargo']);
   if (c.access || c.accGiven) b.push(['ally', 'road', c.access ? 'Smíte projít jejím územím' : 'Smí projít vaším územím']);
   if (c.mine) b.push(['ally', 'chain', 'Vaše loutka']);
   else if (c.overlord) b.push(['cap', 'chain', 'Loutka jiné země']);
@@ -171,6 +173,8 @@ function Detail({ c, state, me, onClose }) {
               : <Act icon="handshake" n="Pakt o neútočení" cost={`${DIP.NAP_PP} PM · ${c.pactOdds ? 'přijme' : 'odmítne'}`} onClick={() => offerPactTo(c.tag)} block={c.pactBlock} />)}
             {c.garMine ? <Act icon="shield" n="Zrušit záruku" onClick={() => revokeGuaranteeFor(c.tag)} />
               : <Act icon="shield" n="Zaručit nezávislost" cost={`${DIP.GAR_PP} PM`} onClick={() => guaranteeFor(c.tag)} block={c.garBlock} />}
+            {c.embMine ? <Act icon="trade" n="Zrušit embargo" onClick={() => liftEmbargoOn(c.tag)} hint="Obchod se surovinami a výzbrojí bude zase možný." />
+              : <Act icon="trade" n="Uvalit embargo" tone="danger" cost={`${DIP.EMB_PP} PM`} onClick={() => embargoOn(c.tag)} block={c.embBlock} hint={`Zastaví obchod se surovinami oběma směry (smlouvy se zruší) a nákup výzbroje na trhu; vztahy klesnou o ${DIP.EMB_REL}.`} />}
             <Act icon="flag" n="Pozvat do bloku" cost={c.vote ? `hlasy pro ${Math.round((100 * c.vote.yes) / Math.max(0.1, c.vote.yes + c.vote.no))} %` : ''} onClick={() => inviteBloc(c.tag)} block={c.inviteBlock}
               hint={c.vote ? `Hlasování členů (váha podle továren, vedoucí dvojnásob): ${c.vote.list.map((v) => `${getWorld().owners[v.o].name} ${v.y ? 'pro' : 'proti'} (${v.w})`).join(', ')}` : ''} />
             {c.kick ? <Act icon="close" n="Vyloučit z bloku" tone="danger" onClick={() => kickBloc(c.tag)} block={c.kick.block} hint="O vyloučení hlasují ostatní členové podle vztahů k vylučovanému." /> : null}

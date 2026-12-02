@@ -40,6 +40,25 @@ export function powerOf(ships) {
   return { hp, atk, n };
 }
 
+/** P17: lehké krytí a těžké lodě skupiny lodí a počet bojových lodí (bez transportů): { scr, cap, n }. */
+export function screenParts(ships) {
+  let scr = 0, cap = 0, n = 0;
+  for (const id of SHIP_IDS) {
+    const c = ships[id] || 0;
+    if (!c) continue;
+    const S = SHIPS[id];
+    scr += c * (S.scr || 0); cap += c * (S.cap || 0);
+    if (id !== 'tr') n += c;
+  }
+  return { scr, cap, n };
+}
+
+/** P17: krytí těžkých lodí lehkými (0–1); kde těžké lodě nejsou, je krytí úplné. */
+export const screenShare = ({ scr, cap }) => (cap > 0 ? Math.min(1, scr / (NAV.SCREEN_PER_CAP * cap)) : 1);
+
+/** P17: násobek palby strany s `n` loděmi proti protivníkovi s `foe` loděmi – početnější strana se hůř rozvine do sestavy. */
+export const positioning = (n, foe) => (n > foe && foe > 0 ? 1 - Math.min(NAV.POS_MAX, NAV.POS_K * (n / foe - 1)) : 1);
+
 /** Síla lodí země `o` s úrovní techniky typů lodí (M96, `mil.lv[o][typ]`): palba +`NAV.LV_ATK` a odolnost +`NAV.LV_HP` za úroveň nad první. */
 export function fleetPower(state, o, ships, flv = null) {
   const lv = state.mil.lv && state.mil.lv[o];

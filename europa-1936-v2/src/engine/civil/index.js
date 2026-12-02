@@ -2,6 +2,7 @@
 // (se zkopírovanými šablonami), podíl zásob výzbroje a lidské síly, kopii výzkumu, doktrín a politiky a letecká křídla z odtržených států; obě země jsou hned
 // ve válce (`dip.goal['rebel>parent'] = 'civil'`), kterou nelze ukončit bílým mírem a po kapitulaci jedné strany ji vítěz anektuje (viz `dip/subjects.js`).
 // Čisté funkce, neplatný vstup vrací tentýž stav.
+import { addCores } from '../dip/cores.js';   // P18
 import { getWorld } from '../world.js';
 import { logAdd } from '../log.js';
 import { declareWar } from '../army/commands.js';
@@ -80,6 +81,7 @@ export function splitCountry(state, parent, rebel, ids, civil = true, defect = 0
     ...state, stateOwner, ctrl, ownerVer: state.ownerVer + 1,
     mil: { ...mil, divs, tpl, queue, stock, man, lv, ver: mil.ver + 1 },
   };
+  s = addCores(s, rebel, mine);   // P18: nová země bere své státy za jádrová území
 
   // ---- výzkum, doktríny, politika ----
   const copyOwn = (key) => { if (!s[key] || !s[key].own) return; const own = s[key].own.slice(); own[rebel] = clone(own[parent]); s = { ...s, [key]: { ...s[key], own, ...(s[key].ver != null ? { ver: s[key].ver + 1 } : {}) } }; };

@@ -1,4 +1,4 @@
-// Pravidla terénu (index = kód terénu ve světě: 0 rovina, 1 les, 2 pahorkatina, 3 hory, 4 bažiny, 5 poušť, 6 město).
+// Pravidla terénu (index = kód terénu ve světě: 0 rovina, 1 les, 2 pahorkatina, 3 hory, 4 bažiny, 5 poušť, 6 město, 7 džungle – P17: les v tropech).
 //  cost    – násobek doby přechodu provincie (rovina = 1)
 //  width   – šířka bitvy v provincii (jednotky šířky praporů; 2 na liniový prapor)
 //  atk     – modifikátor útoku útočníka v tomto terénu (obránce jím „dostává“ obranu)
@@ -13,6 +13,7 @@ export const TERRAIN_RULES = [
   { id: 4, n: 'Bažiny',      cost: 2.0, width: 50, atk: -0.35, attr: 0.35,  flow: 0.9,  infra: 1 },
   { id: 5, n: 'Poušť',       cost: 1.1, width: 72, atk: -0.05, attr: 0.15,  flow: 0.7,  infra: 1 },
   { id: 6, n: 'Město',       cost: 1.2, width: 84, atk: -0.3,  attr: 0,     flow: 0.3,  infra: 4 },
+  { id: 7, n: 'Džungle',     cost: 1.8, width: 54, atk: -0.3,  attr: 0.2,   flow: 0.85, infra: 1 },
 ];
 
 /** Přechod přes řeku (druh sousednosti 1): útok −20 %, doba přechodu +25 %. */

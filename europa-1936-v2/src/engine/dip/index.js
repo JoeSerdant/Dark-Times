@@ -16,6 +16,9 @@ export { HIST_CIVIL, HIST_AID } from '../../data/dip/civil.js';
 export { demandSpec, demandForce, acceptsDemand, demandBlock, demand, resolveDemand } from './demand.js';
 export { HIST_DEMANDS, DEMAND_BY_ID, HIST_JACKALS } from '../../data/dip/demands.js';
 export { guarantees, guarantorsOf, guaranteedBy, guaranteeBlock, guarantee, revokeGuarantee, joiningGuarantors } from './guarantee.js';
+export { isCore, coreManFactor, integrateCost, integrateBlock, integrateState, addCores } from './cores.js';   // P18
+export { embargoes, embargoed, embargoedBy, embargoBlock, embargo, liftEmbargo, embargoDay } from './embargo.js';   // P18
+export { EXTRA_CORES, START_EMBARGOES, HIST_EMBARGOES } from '../../data/dip/cores.js';
 export { WARGOALS, WARGOAL_IDS } from '../../data/dip/wargoals.js';
 export { pactOf, pactBlock, pactAccepts, proposePact, answerPact, breakBlock, breakPact, voidPacts, pactDay, improveBlock, improveRelations, pactOffers } from './pact.js';
 export { HIST_PACTS } from '../../data/dip/pacts.js';

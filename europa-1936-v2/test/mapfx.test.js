@@ -61,7 +61,7 @@ describe('šum a reliéf', () => {
     }
   });
   it('terén má výšku i členitost a hory jsou nejvyšší', () => {
-    expect(TERRAIN_RELIEF.length).toBe(7);
+    expect(TERRAIN_RELIEF.length).toBe(8);   // P17: džungle
     expect(TERRAIN_RELIEF[3].h).toBe(Math.max(...TERRAIN_RELIEF.map((t) => t.h)));
     expect(TERRAIN_RELIEF[3].amp).toBe(Math.max(...TERRAIN_RELIEF.map((t) => t.amp)));
   });

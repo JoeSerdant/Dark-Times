@@ -12,7 +12,7 @@ import { PLANES } from '../data/air/planes.js';
 import { FAC_GOALS } from '../data/dip/facgoals.js';
 import { RAID_KINDS } from '../data/army/raids.js';
 import { ACE_NAMES } from '../engine/air/constants.js';
-import { EQUIP } from '../data/army/index.js';
+import { EQUIP, TRAITS } from '../data/army/index.js';
 import { BUILDINGS } from '../data/industry/buildings.js';
 import { SHIPS } from '../data/navy/ships.js';
 
@@ -76,6 +76,10 @@ export function logLine(e, me = 0) {
     case 'access': return { icon: 'dip', tone: 'info', world: true, mine: e.a === me || e.b === me, text: `${nm(e.a)} dovoluje armádám země ${nm(e.b)} průchod svým územím.` };
     case 'accend': return { icon: 'dip', tone: 'info', world: true, mine: e.a === me || e.b === me, text: `${nm(e.a)} odvolala přístup armádám země ${nm(e.b)}.` };
     case 'garend': return { icon: 'dip', tone: 'info', world: true, mine: e.a === me || e.b === me, text: `${nm(e.a)} už nezaručuje nezávislost země ${nm(e.b)}.` };
+    case 'emb': return { icon: 'trade', tone: e.b === me ? 'bad' : 'info', world: true, mine: e.a === me || e.b === me, text: `${nm(e.a)} uvalila embargo na zemi ${nm(e.b)}.` };
+    case 'embend': return { icon: 'trade', tone: e.b === me ? 'good' : 'info', world: true, mine: e.a === me || e.b === me, text: `${nm(e.a)} zrušila embargo vůči zemi ${nm(e.b)}.` };
+    case 'integ': return { icon: 'flag', tone: 'good', world: false, mine: e.o === me, text: `${nm(e.o)} začlenila stát ${w.states[e.x]?.n || ''} jako jádrové území.` };
+    case 'gtrait': return { icon: 'army', tone: 'good', world: false, mine: true, text: `Velitel ${e.x}: nová vlastnost z bojů – ${TRAITS[e.y]?.n || e.y}.` };
     case 'ace': return { icon: 'air', tone: 'good', world: false, mine: true, text: `Křídlo ${PLANES[e.x]?.n || e.x}: ${ACE_NAMES[e.y] || 'eso'} se vyznamenal ve vzdušném boji.` };
     case 'free': return { icon: 'flag', tone: 'info', world: true, mine: true, text: `${w.owners[e.x].name} se osamostatnila a přestala být loutkou země ${w.owners[e.o].name}.` };
     case 'take': return { icon: 'flag', tone: 'info', world: true, mine: true, text: `${nm(e.o)} převzala ${e.y} ${e.y === 1 ? 'stát' : e.y < 5 ? 'státy' : 'států'} země ${nm(e.x)}.` };

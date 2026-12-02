@@ -152,6 +152,12 @@ function startWars(state, wars, tick) {
   return { ...s, dip: { ...s.dip, goal, since, ver: s.dip.ver + 1 } };
 }
 
+/** P18: embarga s koncem před začátkem scénáře (sankce z roku 1936) ve scénáři neplatí. */
+function dropEnded(s) {
+  const emb = (s.dip.emb || []).filter((e) => e.t == null || e.t > s.tick);
+  return emb.length === (s.dip.emb || []).length ? s : { ...s, dip: { ...s.dip, emb } };
+}
+
 export function applyScenario(state, id) {
   const sc = SCENARIOS[id];
   if (!sc) return state;
@@ -205,5 +211,5 @@ export function applyScenario(state, id) {
   const nap = (sc.pacts || []).map(([a, b]) => ({ a: w.ownerIdx[a], b: w.ownerIdx[b], t: sc.tick })).filter((x) => x.a && x.b);   // M75: pakty o neútočení platné na začátku
   s = { ...s, dip: { ...s.dip, nap, ver: s.dip.ver + 1 } };
   // 4) čas
-  return { ...s, tick: sc.tick };
+  return dropEnded({ ...s, tick: sc.tick });
 }

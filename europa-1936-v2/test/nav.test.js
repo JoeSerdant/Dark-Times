@@ -305,3 +305,34 @@ describe('čistota, determinismus, AI', () => {
     expect(total(a, GER)).toBe(total(s, GER));
   });
 });
+
+describe('krytí a rozvinutí flotil (P17)', async () => {
+  const { screenParts, screenShare, positioning } = await import('../src/engine/index.js');
+  it('krytí těžkých lodí lehkými a postih početnější strany', () => {
+    expect(screenShare(screenParts({ bb: 2 }))).toBe(0);
+    expect(screenShare(screenParts({ dd: 3 }))).toBe(1);
+    expect(screenShare(screenParts({ bb: 2, dd: 2 * NAV.SCREEN_PER_CAP }))).toBe(1);
+    expect(screenShare(screenParts({ bb: 2, dd: NAV.SCREEN_PER_CAP }))).toBeCloseTo(0.5, 5);
+    expect(screenParts({ bb: 1, tr: 5, ss: 2 }).n).toBe(3);
+    expect(positioning(10, 20)).toBe(1);
+    expect(positioning(20, 10)).toBeCloseTo(1 - NAV.POS_K, 5);
+    expect(positioning(200, 10)).toBeCloseTo(1 - NAV.POS_MAX, 5);
+  });
+  it('nekrytá flotila utrpí v bitvě větší ztráty', () => {
+    const fleetsAt = (s) => new Set(s.nav.fleets.filter(Boolean).map((f) => f.p));
+    const s0 = declareWar(base(), 'ENG', 'FRA');
+    const used = fleetsAt(s0);
+    const sea = [...Array(W.S).keys()].map((i) => W.L + 1 + i).find((l) => isSeaLabel(l) && !used.has(l));
+    const run = (k) => {
+      const keep = NAV.UNSCREENED;
+      NAV.UNSCREENED = k;
+      try {
+        const s = withFleet(withFleet(s0, ENG, sea, { bb: 4 }, 'E'), FRA, sea, { bb: 2, dd: 12 }, 'F');
+        const t = day(s, 1);
+        const e = t.nav.fleets[s.nav.fleets.length - 2];
+        return e ? powerOf(e.ships).hp * (1 - (e.dm || 0)) : 0;
+      } finally { NAV.UNSCREENED = keep; }
+    };
+    expect(run(NAV.UNSCREENED)).toBeLessThan(run(0));
+  });
+});

@@ -212,6 +212,12 @@ function dayAt(g, d, r) {
     air: E.air * (1 - 0.25 * cold),
     attr: WEATHER.ATTR * cold + 0.5 * heat + E.attr,
   };
+  // P17: zimní část postihů (mráz, sníh na zemi, sněžení a vánice) – tu tlumí velitel se zimní zkušeností
+  const Ew = x0.w === 'snow' || x0.w === 'blizzard' ? E : WX_TYPES.clear;
+  res.watk = Math.min(res.atk, WX.COLD_ATK * cold + Ew.atk + GR.snowAtk * snow);
+  res.wspd = Math.min(res.spd, WX.COLD_SPD * cold + Ew.spd + GR.snowSpd * snow);
+  res.worg = Math.min(res.org, WX.COLD_ORG * cold + Ew.org + GR.snowOrg * snow);
+  res.wattr = WEATHER.ATTR * cold + Ew.attr;
   arr[r] = res;
   return res;
 }
@@ -219,7 +225,8 @@ function dayAt(g, d, r) {
 let lastDay = NaN, lastArr = null, lastG = null;   // F2: systémy se ptají tisíckrát za hodinu – rychlá cesta pro tentýž den
 /**
  * Počasí v provincii `p` v hodině `tick` (počasí jejího strategického regionu): { t, w, i, cold, mud, snow, heat, label, ground,
- * atk (postih útoku), spd (postih rychlosti), org (zpomalení obnovy organizace), air (násobek účinnosti letectva), attr (navýšení opotřebení) }.
+ * atk (postih útoku), spd (postih rychlosti), org (zpomalení obnovy organizace), air (násobek účinnosti letectva), attr (navýšení opotřebení),
+ * watk/wspd/worg/wattr (z toho zimní část, P17) }.
  */
 export function weatherAt(tick, p) {
   const g = geo(), d = Math.floor(tick / 24), r = g.w.region[p];

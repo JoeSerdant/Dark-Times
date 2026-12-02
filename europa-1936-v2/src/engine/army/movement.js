@@ -26,9 +26,10 @@ function clearOrder(ctx, id) {
 export function moveSpeed(ctx, d, st, next, kind, rail = 0) {
   const w = getWorld();
   const t = w.terrain[next];
-  let mult = 1 + (st.terr[t]?.mov || 0) + (kind === 1 ? st.terr.r?.mov || 0 : 0) + modsOf(ctx, d).speed;
+  const m = modsOf(ctx, d), wx = weatherAt(ctx.tick, next);
+  let mult = 1 + (st.terr[t]?.mov || 0) + (kind === 1 ? st.terr.r?.mov || 0 : 0) + m.speed;
   mult -= C.INFRA_SPEED * (5 - ctx.infra[next]);
-  mult -= weatherAt(ctx.tick, next).spd * (rail ? WX.RAIL : 1);   // M43, P16: počasí zpomaluje pochod (na železnici jen z poloviny)
+  mult -= (wx.spd - (m.winter || 0) * wx.wspd) * (rail ? WX.RAIL : 1);   // M43, P16: počasí zpomaluje pochod (na železnici jen z poloviny); P17: zimní specialista
   const share = st.org ? d.org / st.org : 1;
   if (share < C.ORG_SPEED_LOW) mult += C.ORG_SPEED_ZERO * (1 - share / C.ORG_SPEED_LOW);
   mult += C.SUP_SPEED * lackOf(d);

@@ -2,6 +2,7 @@
 // kupující je odebírá po dobu `MKT.DAYS` dní a po tu dobu platí civilními továrnami, které dostává prodávající na stavby.
 //  ind.mkt = { n: další id, off: [{ id, o, eq, n }], deals: [{ id, s, b, eq, left, rate, fac, days }] }
 // Čisté funkce a příkazy (neplatný vstup = tentýž stav); denní dodávky a platby provádí `marketDay` (v `industryDay`).
+import { embargoed } from '../dip/embargo.js';   // P18
 import { getWorld } from '../world.js';
 import { EQUIP } from '../../data/army/index.js';
 import { EQUIP_PROD } from '../../data/industry/buildings.js';
@@ -65,6 +66,7 @@ export function buyBlock(state, b, id, n, civ) {
   if (!okO(b) || state.dip.cap[b]) return 'Neplatná země.';
   if (x.o === b) return 'Vlastní nabídku koupit nelze.';
   if (atWar(state.mil, x.o, b)) return 'S nepřítelem se neobchoduje.';
+  if (embargoed(state, x.o, b)) return 'Mezi zeměmi platí embargo.';   // P18
   if (!Number.isInteger(n) || n < 1 || n > x.n) return 'Neplatné množství.';
   const p = marketPrice(x.eq, n);
   if (civ != null && freeCivFor(state, b, civ) < p.fac) return `Chybí civilní továrny (potřeba ${p.fac}).`;

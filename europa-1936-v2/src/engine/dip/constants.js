@@ -28,6 +28,11 @@ export const DIP = {
   GAR_PP: 10,             // záruka nezávislosti: cena v politické moci
   GAR_MAX: 6,             // nejvíc záruk najednou na zemi
   GAR_REL: 10,            // zlepšení vztahu se zaručenou zemí (zrušení o totéž zhorší)
+  NONCORE_MAN: 0.25,      // P18: podíl lidské síly z vlastního nejádrového území (dobyté, postoupené)
+  INT_PP: 25,             // P18: začlenění státu – základní cena v politické moci
+  INT_PP_M: 10,           // P18: … a příplatek za milion obyvatel
+  EMB_PP: 10,             // P18: embargo – cena v politické moci
+  EMB_REL: 25,            // P18: embargo zhorší vztah obou zemí
   GAR_STAB: 0.35,         // pod touto stabilitou se zaručitel do války nepřipojí a záruka zaniká
   LEND_MAX: 0.25,         // půjčka a pronájem: nejvíc podíl skladu najednou
   LEND_REL: 3,            // zlepšení vztahu za jednu zásilku

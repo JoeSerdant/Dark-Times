@@ -28,7 +28,22 @@ export function pierceMult(pierce, armor) {
   return C.PIERCE_D[C.PIERCE_D.length - 1];
 }
 
-const hillish = (t) => t === 2 || t === 3;
+// P17: bonusy velitele podle terénu bitvy (index = kód terénu) a druh terénní zkušenosti, kterou z boje získá
+const TERR_ATK = ['', 'forAtk', 'hillAtk', 'hillAtk', 'marAtk', 'desAtk', 'urbAtk', 'forAtk'];
+const TERR_DEF = ['', 'forDef', 'hillDef', 'hillDef', 'marDef', 'desDef', 'urbDef', 'forDef'];
+const TERR_EXP = ['', 'forest', 'hill', 'hill', 'marsh', 'desert', 'urban', 'forest'];
+
+/** P17: velitel se učí z hodiny boje jedné divize (`k` = 1 generál armády, 0,3 polní maršál): zkušenosti a druhy bojové zkušenosti. */
+function learn(g, k, P, info) {
+  g.xp += C.LEADER_XP_PER_DIV_HOUR * k;
+  const ex = g.ex || (g.ex = {});
+  const add = (key) => { ex[key] = (ex[key] || 0) + k; };
+  add(P.att ? 'att' : 'def');
+  add(P.st.cls === 'arm' ? 'arm' : 'inf');
+  if (info.texp) add(info.texp);
+  if (info.cold) add('cold');
+  if (P.riv) add('river');
+}
 
 /** Sestaví bojový profil divize pro danou bitvu a roli: hodnoty po všech úpravách. */
 function profile(ctx, id, role, info) {
@@ -46,10 +61,11 @@ function profile(ctx, id, role, info) {
   let f = 1 + (ut ? ut.def : 0) + m.def + C.XP_BONUS * lvl + (att ? C.SUP_DEF_ATT : C.SUP_DEF_DEF) * lack;
   if (st.cls === 'arm') a += m.atkArm;
   else { a += m.atkInf; f += m.defInf; }
-  if (hillish(t)) { a += m.hillAtk; f += m.hillDef; }
+  if (TERR_ATK[t]) { a += m[TERR_ATK[t]] || 0; f += m[TERR_DEF[t]] || 0; }   // P17: terénní rysy velitele (dřív jen kopce a hory)
+  const riv = att && adjKind(d.p, info.p) === 1;
   if (att) {
     a += TERRAIN_RULES[t].atk;
-    if (adjKind(d.p, info.p) === 1) a += RIVER.atk + (st.terr.r ? st.terr.r.atk : 0);
+    if (riv) a += RIVER.atk + (st.terr.r ? st.terr.r.atk : 0) + (m.rivAtk || 0);   // P17: ženista
     const army = d.army ? ctx.armies[d.army] : null;
     if (army) a += army.pl;
   } else {
@@ -58,7 +74,7 @@ function profile(ctx, id, role, info) {
     if (fl) f += C.FORT_DEF * fl;
     if (info.dirs > 1) f += C.MULTIDIR_DEF * (1 - 1 / info.dirs);
   }
-  a -= weatherAt(ctx.tick, info.p).atk;   // M43: počasí v bojové provincii
+  a -= info.wx.atk - (m.winter || 0) * info.wx.watk;   // M43: počasí v bojové provincii; P17: zimní specialista tlumí zimní část
   if (st.mech) { const fl = st.mech * (1 - fuelRatio(ctx.state, d.o)); a -= FUEL.ATK * fl; f -= FUEL.DEF * fl; }   // M73: nedostatek paliva
   const side = att ? info.attSide : info.depSide;
   const asup = ctx.state.air && ctx.state.air.sup;   // M30: podpora z letadel (klíč `vlastník:stát`)
@@ -73,7 +89,7 @@ function profile(ctx, id, role, info) {
   f -= side.over * 0.5;
   a += side.recon;
   return {
-    id, st, att, power, lack,
+    id, st, att, power, lack, riv,
     soft: st.soft, hard: st.hard, pierce: st.pierce, armor: st.armor, hardness: st.hardness,
     atk: Math.max(0.1, a), guard: Math.max(0.25, f), def: st.def, brk: st.brk,
   };
@@ -194,8 +210,10 @@ function fightOne(ctx, bid) {
     ({ ta, td } = chooseTactics(ctx.tick, b0.id, { lead: leadOf(ctx, fa.front), arm: armored(fa.front), rec: recA, ini: iniOf(ctx, fa.front) }, { lead: leadOf(ctx, fd.front), arm: armored(fd.front), rec: recD, ini: iniOf(ctx, fd.front) }));
   }
   const tac = tacticEffects(ta, td);
+  const wx = weatherAt(ctx.tick, b0.p);
   const info = {
-    terr: t, p: b0.p, dirs, tac,
+    terr: t, p: b0.p, dirs, tac, wx,
+    texp: TERR_EXP[t], cold: wx.watk >= C.TRAIT_COLD,   // P17: co se z bitvy naučí velitelé
     attSide: sideInfo(ctx, fa.front, fa.reserve, fa.sum, W, dirs, recA, recD),
     depSide: sideInfo(ctx, fd.front, fd.reserve, fd.sum, W, 1, recD, recA),
   };
@@ -242,9 +260,9 @@ function fightOne(ctx, bid) {
     if (e.army) {
       const army = ctx.armies[e.army];
       if (army) {
-        if (army.cmd) editGen(ctx, army.cmd).xp += C.LEADER_XP_PER_DIV_HOUR;
+        if (army.cmd) learn(editGen(ctx, army.cmd), 1, P, info);
         const grp = army.grp ? mil.groups[army.grp] : null;
-        if (grp && grp.cmd) editGen(ctx, grp.cmd).xp += C.LEADER_XP_PER_DIV_HOUR * 0.3;
+        if (grp && grp.cmd) learn(editGen(ctx, grp.cmd), 0.3, P, info);
       }
     }
   }

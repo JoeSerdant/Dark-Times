@@ -14,7 +14,7 @@ import {
   orderDrop, dropBlock, AIR, dropNuke, nukeBlock, confClaim, confClaimsDone,
   proposePact, answerPact, breakPact, pactBlock, breakBlock, improveRelations, improveBlock, pactOf, orderRail, railBlock,
   volKind, volBlock, sendVolunteers, recallVolunteers, attBlock, sendAttache, recallAttache, licBlock, buyLicence, PLANES,
-  tightenControl, loosenControl, useAbility, abilityBlock, ABILITIES, guarantee, revokeGuarantee, guaranteeBlock, accessBlock, grantBlock, requestAccess, grantAccess, revokeAccess, demand, demandSpec, demandBlock, DEMAND_BY_ID, lendLease, lendBlock, lendMax, EQUIP, buildFort, hireAgent, startOp, cancelOp, ackEnd, takeDecision, adoptDoctrine, setDesign, hireBureau, bureauBlock, offerBlock, offerOnMarket, withdrawOffer, buyBlock, buyFromMarket, industryOf, raidBlock, orderRaid, cancelRaid, medalBlock, awardMedal, confPuppet, confAnnex, confSkip, confTake, confTribute, annexPuppet, confRelease, runCheat, formWing, disbandWing, reinforceWing, setMission, rebaseWing, missionBlock, build, cancelBuild, moveBuild, addLine, setLineFactories, setLineEquip, setLineConvert, addTrade, setTradeAmount, cancelTrade, stateIndustry, IND, BUILDINGS, buildRoom, fortRoom,
+  tightenControl, loosenControl, useAbility, abilityBlock, ABILITIES, guarantee, revokeGuarantee, guaranteeBlock, embargo, liftEmbargo, embargoBlock, integrateState, integrateBlock, accessBlock, grantBlock, requestAccess, grantAccess, revokeAccess, demand, demandSpec, demandBlock, DEMAND_BY_ID, lendLease, lendBlock, lendMax, EQUIP, buildFort, hireAgent, startOp, cancelOp, ackEnd, takeDecision, adoptDoctrine, setDesign, hireBureau, bureauBlock, offerBlock, offerOnMarket, withdrawOffer, buyBlock, buyFromMarket, industryOf, raidBlock, orderRaid, cancelRaid, medalBlock, awardMedal, confPuppet, confAnnex, confSkip, confTake, confTribute, annexPuppet, confRelease, runCheat, formWing, disbandWing, reinforceWing, setMission, rebaseWing, missionBlock, build, cancelBuild, moveBuild, addLine, setLineFactories, setLineEquip, setLineConvert, addTrade, setTradeAmount, cancelTrade, stateIndustry, IND, BUILDINGS, buildRoom, fortRoom,
   setOccLaw, setCollab, collabBlock, OCC_LAWS,   // S7
 } from '../engine/index.js';
 import { gameStore, uiStore, setUi, NONE } from './store.js';
@@ -821,7 +821,7 @@ export function newTrade(partner, res, amt, out) {
   const me = playerIdx();
   if (!me || !partner) return false;
   const ok = out ? run(addTrade, me, partner, res, amt) : run(addTrade, partner, me, res, amt);
-  if (!ok) toast('Smlouvu nelze uzavřít (válka, příliš mnoho smluv nebo neplatné množství).');
+  if (!ok) toast('Smlouvu nelze uzavřít (válka, embargo, příliš mnoho smluv nebo neplatné množství).');
   return ok;
 }
 const ownTrade = (s, id) => { const d = s.ind.trade.find((x) => x.id === id); const me = playerIdx(s); return !!d && (d.from === me || d.to === me); };
@@ -1110,6 +1110,29 @@ export function guaranteeFor(tag) {
   return true;
 }
 export const revokeGuaranteeFor = (tag) => { const me = playerIdx(), t = getWorld().ownerIdx[tag]; return !!me && !!t && run(revokeGuarantee, me, t); };
+
+// ============================================================ embarga a jádra území (P18)
+/** Uvalí embargo na zemi `tag`; při neúspěchu řekne proč. */
+export function embargoOn(tag) {
+  const s = gameStore.getState(), me = playerIdx(s), t = getWorld().ownerIdx[tag];
+  if (!me || !t) return false;
+  const why = embargoBlock(s, me, t);
+  if (why) { toast(why); return false; }
+  if (!run(embargo, me, t)) return false;
+  toast(`Embargo: ${countryName(tag)}. Obchod mezi vámi se zastavil.`);
+  return true;
+}
+export const liftEmbargoOn = (tag) => { const me = playerIdx(), t = getWorld().ownerIdx[tag]; return !!me && !!t && run(liftEmbargo, me, t); };
+/** Začlení vlastní stát `s` jako jádrové území (plná lidská síla). */
+export function integrateOwnState(s) {
+  const st = gameStore.getState(), me = playerIdx(st);
+  if (!me) return false;
+  const why = integrateBlock(st, me, s);
+  if (why) { toast(why); return false; }
+  if (!run(integrateState, me, s)) return false;
+  toast(`Stát ${getWorld().states[s].n} je začleněn: dává plnou lidskou sílu.`);
+  return true;
+}
 
 // ============================================================ vojenský přístup (M67)
 /** Požádá zemi `tag` o průchod armád jejím územím. */

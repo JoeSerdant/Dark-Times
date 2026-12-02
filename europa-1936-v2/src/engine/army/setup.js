@@ -165,7 +165,7 @@ export function createMil(w = getWorld(), rngState = 1936) {
     const wanted = [];
     for (const kind of kinds) for (let i = 0; i < nat.divs[kind]; i++) wanted.push(kind);
     const suit = {
-      hory: (p) => (w.terrain[p] === 3 ? 4 : w.terrain[p] === 2 ? 2 : 0) + (w.terrain[p] === 1 ? 0.3 : 0),
+      hory: (p) => (w.terrain[p] === 3 ? 4 : w.terrain[p] === 2 ? 2 : 0) + (w.terrain[p] === 1 || w.terrain[p] === 7 ? 0.3 : 0),
       tank: (p) => (g.hub[p] ? 4 : 0) + (w.terrain[p] === 0 ? 2 : 0) + w.vp[p] * 0.2,
       motor: (p) => (g.hub[p] ? 3 : 0) + (w.terrain[p] === 0 ? 1 : 0) + w.vp[p] * 0.1,
       kav: (p) => (w.terrain[p] === 0 || w.terrain[p] === 5 ? 3 : 0) + (g.railMax[p] ? 0 : 1),
