@@ -47,7 +47,7 @@ export function validateState(s) {
   if (s.nav.fleets.some((f) => f && (!f.lv || typeof f.lv !== 'object'))) return 'Uložená hra je poškozená (úrovně lodí flotil).';   // S9
   if (!s.ind.dmg || typeof s.ind.dmg !== 'object' || !s.air.az || typeof s.air.az !== 'object') return 'Uložená hra je poškozená (bombardování a vzdušné zóny).';   // S8
   if (!s.occ.law || typeof s.occ.law !== 'object' || !s.occ.col || typeof s.occ.col !== 'object') return 'Uložená hra je poškozená (okupační zákony).';   // S7
-  if (!isArr(s.dip.fac) || s.dip.fac.length !== w.owners.length || !isArr(s.dip.sub) || !isArr(s.dip.conf) || !isArr(s.dip.gar) || !isArr(s.dip.au) || !isArr(s.dip.acc) || !isArr(s.dip.ult) || !isArr(s.dip.nap) || !isArr(s.dip.napq) || !isArr(s.dip.exile) || !isArr(s.dip.ally0) || !isArr(s.dip.att) || s.dip.ally0.length !== w.owners.length || !s.dip.goal || typeof s.dip.goal !== 'object') return 'Uložená hra je poškozená (diplomacie).';
+  if (!isArr(s.dip.fac) || s.dip.fac.length !== w.owners.length || !isArr(s.dip.sub) || !isArr(s.dip.conf) || !isArr(s.dip.gar) || !isArr(s.dip.au) || !isArr(s.dip.acc) || !isArr(s.dip.ult) || !isArr(s.dip.nap) || !isArr(s.dip.napq) || !isArr(s.dip.exile) || !isArr(s.dip.ally0) || !isArr(s.dip.att) || s.dip.ally0.length !== w.owners.length || !s.dip.goal || typeof s.dip.goal !== 'object' || !s.dip.wtx || typeof s.dip.wtx !== 'object') return 'Uložená hra je poškozená (diplomacie).';
   return null;
 }
 

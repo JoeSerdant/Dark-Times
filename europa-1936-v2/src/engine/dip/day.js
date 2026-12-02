@@ -1,3 +1,4 @@
+import { TENSION } from '../../data/dip/tension.js';
 // Denní krok diplomacie (M23): kapitulace zemí, zapomínání změn vztahů v míru, vypršení ospravedlnění.
 import { facGoalsDay } from './facgoals.js';
 import { getWorld } from '../world.js';
@@ -80,6 +81,17 @@ export function forcedEnd(state, o, ar) {
   return capitulate(state, o, ar.conf ? { noExile: true, victor: getWorld().ownerIdx[ar.armistice] } : { armistice: true, peace: !!ar.peace });
 }
 
+/** P15: každá složka světového napětí z činů denně klesá o `TENSION.DECAY`. */
+function tensionDay(state) {
+  const wtx = state.dip.wtx;
+  if (!wtx) return state;
+  const keys = Object.keys(wtx).filter((k) => wtx[k] > 0);
+  if (!keys.length) return state;
+  const n = {};
+  for (const k of keys) { const v = wtx[k] - TENSION.DECAY; if (v > 1e-9) n[k] = v; }
+  return { ...state, dip: { ...state.dip, wtx: n } };
+}
+
 export function dipDay(state) {
   const w = getWorld();
   state = civilDay(state);   // M69: historické občanské války
@@ -88,6 +100,7 @@ export function dipDay(state) {
   state = overseasDay(state);   // M79: zámořská pomoc
   state = exileDay(state);   // M83: obnova exilových zemí
   state = facGoalsDay(state);   // S10: společné cíle bloků (týdně)
+  state = tensionDay(state);   // P15: napětí z činů opadá
   // kapitulace
   const player = state.player ? w.ownerIdx[state.player] || 0 : 0;
   for (let o = 1; o < w.owners.length; o++) {
