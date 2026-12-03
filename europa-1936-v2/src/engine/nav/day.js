@@ -12,7 +12,7 @@ import { BUILDINGS } from '../../data/industry/buildings.js';
 import { tradeRoute, routeRisk, needOf } from './convoy.js';
 import { docMods } from '../doc/core.js';
 import { fuelNavMult } from '../fuel/index.js';
-import { seaGraph, seaKm, powerOf, fleetPower, fleetSpeed, seaRoute, homeSeas, seaBlocked, airPower, aswOf, deckOf, planesOf, damageOf, enemyMines, baseLevelAt, screenParts, screenShare, positioning } from './core.js';
+import { seaGraph, seaKm, powerOf, fleetPower, fleetSpeed, seaRoute, repairSeas, repairLevelAt, seaBlocked, airPower, aswOf, deckOf, planesOf, damageOf, enemyMines, screenParts, screenShare, positioning } from './core.js';
 import { modsOf as techModsOf } from '../research/core.js';
 import { refitDay } from './refit.js';
 import { isMarine } from '../army/special.js';
@@ -88,7 +88,7 @@ export function navHour(state) {
 // ---------------------------------------------------------------- denně
 /** Najde nejbližší domovskou oblast pro ústup flotily. */
 function retreatTo(state, f) {
-  const goals = homeSeas(state, f.o);
+  const goals = repairSeas(state, f.o);   // P19: i přístavy spojenců a zemí s kotvištěm
   if (!goals.size) return f.p;
   if (goals.has(f.p)) return f.p;
   const r = seaRoute(f.p, goals, routeBlock(state, f.o), 1e9);   // P19: průplavy
@@ -253,7 +253,7 @@ export function refillDecks(state) {
     const cap = deckOf(f.ships), pl = f.pl || 0;
     if (pl === cap || (!cap && !pl)) continue;
     let h = homes.get(f.o);
-    if (!h) { h = homeSeas(state, f.o); homes.set(f.o, h); }
+    if (!h) { h = repairSeas(state, f.o); homes.set(f.o, h); }
     if (!h.has(f.p) || f.path.length) continue;
     const have = (pool[f.o] && pool[f.o].pal) || 0;
     const move = pl > cap ? cap - pl : Math.min(NAV.PLANE_REFILL, cap - pl, have);
@@ -313,8 +313,8 @@ export function minesAndRepairs(state) {
     if (mines > 0) dm = Math.min(NAV.DMG_MAX, dm + mines * NAV.MINE_DMG * (f.m === 'sweep' ? 0.5 : 1));
     else if (dm > 0 && !f.path.length) {
       let h = homes.get(f.o);
-      if (!h) { h = homeSeas(state, f.o); homes.set(f.o, h); }
-      if (h.has(f.p)) dm = Math.max(0, dm - NAV.REPAIR - NAV.REPAIR_LV * baseLevelAt(state, f.o, f.p));
+      if (!h) { h = repairSeas(state, f.o); homes.set(f.o, h); }
+      if (h.has(f.p)) dm = Math.max(0, dm - NAV.REPAIR - NAV.REPAIR_LV * repairLevelAt(state, f.o, f.p));   // P19: kotviště
     }
     dm = Math.round(dm * 1000) / 1000;
     if (dm === damageOf(f)) continue;

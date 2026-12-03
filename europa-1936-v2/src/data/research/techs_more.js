@@ -23,13 +23,13 @@ export const MORE_TECHS = {
   inf_komando: t('pesi', 'Útočné oddíly', 1943, 100, ['inf_tez', 'vysadek'], { army: { atk: 0.01, planGain: 0.025 } }, 'Výběroví vojáci pro průlomy a nájezdy.'),
   // ---- dělostřelectvo ----
   art_opt: t('zbran', 'Optické zaměřovače', 1936, 60, [], { army: { atk: 0.01 } }, 'Přesnější míření na skryté cíle.'),
-  art_pl: t('zbran', 'Protiletadlová děla', 1937, 70, [], { army: { def: 0.01 } }, 'Ochrana vojsk před nálety.'),
+  art_pl: t('zbran', 'Protiletadlová děla', 1937, 70, [], { army: { def: 0.01 } }, 'Ochrana vojsk před nálety. Odemyká protiletadlová děla a protiletadlovou rotu.'),
   art_mot: t('zbran', 'Dělostřelecké tahače', 1938, 70, ['dela2', 'auta2'], { army: { speed: 0.01 } }, 'Děla jezdí za motorem, ne za koňmi.'),
   art_rad: t('zbran', 'Řízení palby rádiem', 1939, 80, ['art_opt'], { army: { planGain: 0.025 } }, 'Předsunutý pozorovatel řídí palbu baterie.'),
-  art_pl2: t('zbran', 'Těžké protiletadlové kanóny', 1940, 90, ['art_pl'], { army: { def: 0.01 } }, 'Kanóny, které poslouží i proti tankům.'),
-  art_sp: t('zbran', 'Samohybná děla', 1941, 100, ['dela3', 'mtank'], { army: { atk: 0.015 } }, 'Děla na podvozku tanku drží krok s útokem.'),
-  art_rak: t('zbran', 'Raketomety', 1942, 100, ['art_sp'], { army: { atk: 0.015 } }, 'Salvy raket zasypou celý úsek fronty.'),
-  art_stih: t('zbran', 'Stíhače tanků', 1943, 110, ['pdela4'], { army: { atkArm: 0.015 } }, 'Protitankové kanóny na pancéřovém podvozku.'),
+  art_pl2: t('zbran', 'Těžké protiletadlové kanóny', 1940, 90, ['art_pl'], { army: { def: 0.01 } }, 'Kanóny, které poslouží i proti tankům. Odemyká prapor samohybných protiletadlových děl.'),
+  art_sp: t('zbran', 'Samohybná děla', 1941, 100, ['dela3', 'mtank'], { army: { atk: 0.015 } }, 'Děla na podvozku tanku drží krok s útokem. Odemyká prapor samohybných děl.'),
+  art_rak: t('zbran', 'Raketomety', 1942, 100, ['art_sp'], { army: { atk: 0.015 } }, 'Salvy raket zasypou celý úsek fronty. Odemyká raketomety a raketometnou rotu.'),
+  art_stih: t('zbran', 'Stíhače tanků', 1943, 110, ['pdela4'], { army: { atkArm: 0.015 } }, 'Protitankové kanóny na pancéřovém podvozku. Odemyká prapor stíhačů tanků.'),
   // ---- tanky a motorizace ----
   tank_rad: t('tanky', 'Tanková rádia', 1938, 80, ['ltank2'], { army: { atkArm: 0.015 } }, 'Každý tank slyší velitele roty.'),
   tank_sus: t('tanky', 'Torzní odpružení', 1939, 90, ['mtank'], { army: { speed: 0.015 } }, 'Rychlejší jízda terénem a stabilnější střelba.'),

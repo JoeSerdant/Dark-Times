@@ -1,7 +1,7 @@
 // Válečné cíle (M56): cena a doba, uložení cíle při vyhlášení války, možnosti mírové konference podle cíle.
 import { describe, it, expect } from 'vitest';
 import {
-  createGame, getWorld, advance, justifyWar, startWar, justReady, WARGOALS, WARGOAL_IDS, diplomacyOf, confTake, confTribute, confPuppet, confAnnex, confSkip, validateState, overlordOf,
+  createGame, getWorld, advance, justifyWar, startWar, justReady, WARGOALS, WARGOAL_IDS, diplomacyOf, confTake, confTribute, confPuppet, confAnnex, confSkip, validateState, overlordOf, claimsOn, DIP,
 } from '../src/engine/index.js';
 
 const W = getWorld();
@@ -21,7 +21,7 @@ describe('válečné cíle (M56)', () => {
       expect(s.pol.own[GER].pp).toBe(base().pol.own[GER].pp - WARGOALS[g].pp);
       const j = s.dip.just.find((x) => x.b === POL);
       expect(j.g).toBe(g);
-      expect(j.ready).toBe(WARGOALS[g].days * 24);
+      expect(j.ready).toBe(Math.round(WARGOALS[g].days * (claimsOn(base(), GER, POL) ? 1 - DIP.CLAIM_JUST : 1)) * 24);   // P19: nárok zkrátí ospravedlnění
     }
     const s = base();
     expect(justifyWar(s, GER, POL, 'nic')).toBe(s);

@@ -31,7 +31,7 @@ export const DIP = {
   NONCORE_MAN: 0.25,      // P18: podíl lidské síly z vlastního nejádrového území (dobyté, postoupené)
   INT_PP: 25,             // P18: začlenění státu – základní cena v politické moci
   INT_PP_M: 10,           // P18: … a příplatek za milion obyvatel
-  EMB_PP: 10,
+  EMB_PP: 10,             // P18: embargo – cena v politické moci
   CLAIM_JUST: 0.3,        // P19: o tolik kratší ospravedlnění války proti vlastníkovi nárokovaného státu
   CLAIM_CONF: 0.3,        // P19: o tolik levnější nárokovaný stát na mírové konferenci
   REMIL_PP: 50,           // P19: cena remilitarizace demilitarizovaného pásma rozhodnutím
@@ -44,7 +44,21 @@ export const DIP = {
   RIGHTS_YEARS: 8,        // P19: trvání těžebních práv
   REP_SHARE: 0.15,        // P19: podíl civilních továren, který poražený odvádí jako reparace
   REP_YEARS: 6,           // P19: trvání reparací
-  LOOT: 0.25,             // P19: podíl skladu výzbroje a paliva poraženého, který při kapitulaci získá hlavní dobyvatel             // P18: embargo – cena v politické moci
+  DOCK_PP: 10,            // P19: žádost o kotviště (opravy a zásobení flotil v cizích přístavech)
+  DOCK_REL: 0,            // P19: nejmenší vztah, při kterém země kotviště dovolí (jinak jen se zárukou)
+  REQ_LEND_PP: 10,        // P19: žádost o výzbroj od přítele – cena v politické moci
+  REQ_LEND_REL: 25,       // P19: … přítel mimo blok vyhoví jen se vztahem aspoň tolik
+  REQ_LEND_SHARE: 0.5,    // P19: … pošle nejvýš tento podíl toho, co by sám smí půjčit (`LEND_MAX`)
+  REQ_LEND_COST: 5,       // P19: … vztah dárce k žadateli klesne
+  REQF_PP: 15,            // P19: žádost o expediční sbor loutky – cena v politické moci
+  REQF_SHARE: 0.5,        // P19: … nejvýš tento podíl divizí loutky
+  REQF_AU: 5,             // P19: … autonomie loutky vzroste
+  CTRL_PP: 10,            // P19: žádost spolubojovníka o správu obsazeného státu
+  LEAD_PP: 100,           // P19: zpochybnění vedení bloku – cena v politické moci
+  LEAD_RATIO: 1.25,       // P19: … vyzyvatel potřebuje tolikrát víc továren než vedoucí
+  LEAD_REL: 30,           // P19: … vztah sesazeného vedoucího k vyzyvateli klesne
+  COND_MIN: 0.5,          // P19: podmíněnou kapitulaci lze nabídnout od této části cesty ke kapitulaci
+  LOOT: 0.25,             // P19: podíl skladu výzbroje a paliva poraženého, který při kapitulaci získá hlavní dobyvatel
   EMB_REL: 25,            // P18: embargo zhorší vztah obou zemí
   GAR_STAB: 0.35,         // pod touto stabilitou se zaručitel do války nepřipojí a záruka zaniká
   LEND_MAX: 0.25,         // půjčka a pronájem: nejvíc podíl skladu najednou

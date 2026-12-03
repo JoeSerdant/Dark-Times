@@ -206,6 +206,19 @@ export function disband(state, divIds) {
   });
 }
 
+/** P19: priorita doplňování divizí `divIds` (0 = běžná, 1 = vysoká, 2 = nízká): divize s vyšší prioritou dostanou výzbroj a muže dřív. */
+export function setReinforcePriority(state, divIds, rp) {
+  if (![0, 1, 2].includes(rp)) return state;
+  return withCtx(state, (ctx) => {
+    for (const id of uniq(divIds)) {
+      const d = isId(id) && id < ctx.divs.length ? ctx.divs[id] : null;
+      if (!d || (d.rp || 0) === rp) continue;
+      const e = editDiv(ctx, id);
+      if (rp) e.rp = rp; else delete e.rp;
+    }
+  });
+}
+
 // ============================================================ rozkazy
 const isDefending = (mil, d, id) => {
   if (!d.b) return false;

@@ -13,9 +13,17 @@ import { manMult } from '../politics/core.js';
 import { atWar } from './war.js';
 import { NAV } from '../nav/constants.js';
 
+/** P19: pořadí doplňování podle priority divize (`rp`: 1 = vysoká, 0 = běžná, 2 = nízká); null = všechny běžné (pořadí podle id). */
+function reinforceOrder(ctx) {
+  const hi = [], mid = [], lo = [];
+  for (let id = 1; id < ctx.divs.length; id++) { const d = ctx.divs[id]; if (d) (d.rp === 1 ? hi : d.rp === 2 ? lo : mid).push(id); }
+  return hi.length || lo.length ? hi.concat(mid, lo) : null;
+}
+
 function dailyReinforce(ctx) {
-  const mil = ctx.mil;
-  for (let id = 1; id < ctx.divs.length; id++) {
+  const mil = ctx.mil, order = reinforceOrder(ctx), n = order ? order.length : ctx.divs.length - 1;
+  for (let i = 0; i < n; i++) {
+    const id = order ? order[i] : i + 1;
     const d = ctx.divs[id];
     if (!d || d.b !== 0 || d.sup < C.MIN_HP_FOR_REINF_SUP) continue;
     const st = statsOf(mil, d);

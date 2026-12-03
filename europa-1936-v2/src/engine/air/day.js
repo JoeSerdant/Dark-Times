@@ -13,6 +13,7 @@ import { nukeProduction } from './nuke.js';
 import { modsOf as techModsOf } from '../research/core.js';
 import { designMultOf } from '../design/core.js';
 import { zonePowers, aaOf } from './zones.js';
+import { tplStats } from '../army/unit.js';
 
 const DFIELD = { atk: 'atk', cas: 'cas', bomb: 'bomb' };   // M97: pole síly letounu → násobek návrhu
 import { planesOf, coastStatesOf, powerOf } from '../nav/core.js';
@@ -66,6 +67,23 @@ export function airDay(state) {
   const strikers = new Set();   // `${o}:${s}` – země s údernými misemi nad státem (stíhání má co stíhat)
   for (const wg of wings) if (wg && (wg.m === 'cas' || wg.m === 'bomb' || wg.m === 'nav' || wg.m === 'port')) strikers.add(key(wg.o, wg.to));
   const enemyStrikes = (o, s) => { for (const k of strikers) { const [p, z] = k.split(':').map(Number); if (z === s && p !== o && atWar(state.mil, o, p)) return true; } return false; };
+  // P19: protiletadlová palba divizí – součet `aa` podle státu a vlastníka (jen když létají bitevní letouny)
+  let divAA = null;
+  const enemyAA = (o, s) => {
+    if (!divAA) {
+      divAA = new Map();
+      const w = getWorld();
+      for (let i = 1; i < state.mil.divs.length; i++) {
+        const d = state.mil.divs[i];
+        if (!d) continue;
+        const aa = tplStats(state.mil, d.tpl).aa;
+        if (aa > 0) { const k = key(d.o, w.provState[d.p]); divAA.set(k, (divAA.get(k) || 0) + aa); }
+      }
+    }
+    let e = 0;
+    for (const [k, v] of divAA) { const [p, z] = k.split(':').map(Number); if (z === s && p !== o && atWar(state.mil, o, p)) e += v; }
+    return e;
+  };
   // F4c: úder na lodě – nepřátelské flotily v mořích u cílového státu
   const fleetsNear = (o, s) => (state.nav ? state.nav.fleets.map((f, i) => (f && atWar(state.mil, o, f.o) && seasOfState(s).includes(f.p) ? i : 0)).filter(Boolean) : []);
   const navStrikes = [];
@@ -116,6 +134,8 @@ export function airDay(state) {
         if (near.length) { frac += AIR.LOSS_NAV; navStrikes.push({ ids: near, p: power(wg, PLANES[wg.t].cas > PLANES[wg.t].bomb ? 'cas' : 'bomb') * cov * AIR.PORT_K }); }
       }
       if (wg.m === 'cas') {
+        const aa = enemyAA(wg.o, wg.to);   // P19: protiletadlová palba nepřátelských divizí ve státě
+        if (aa > 0) frac += AIR.AA_DIV_LOSS * Math.min(1, aa / AIR.AA_DIV_REF) * tm.exp;
         sup[key(wg.o, wg.to)] = (sup[key(wg.o, wg.to)] || 0) + power(wg, 'cas') * cov;
       } else if (wg.m === 'bomb') {
         const t = state.stateOwner[wg.to];

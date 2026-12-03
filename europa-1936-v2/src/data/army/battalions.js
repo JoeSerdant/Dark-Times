@@ -11,6 +11,9 @@
 //  sym   značka pro žeton na mapě
 //  para  prapor umí letecký výsadek (M80; divize seskočí, jen když jsou všechny liniové prapory výsadkové)
 //  fuel  spotřeba paliva za den v pohybu nebo v boji (M73; jen motorizované a tankové prapory)
+//  aa    protiletadlová palba (P19): tlumí podporu nepřátelských bitevních letounů v bitvě a sestřeluje je
+//  mp    vojenská policie (P19): divize se v okupovaném státu počítá do posádky (1 + mp)×
+//  cap   podíl ukořistěné výzbroje navíc (P19)       rel   spolehlivost (P19): menší opotřebení bez zásobování
 
 export const BATTALIONS = {
   pesi: {
@@ -87,6 +90,35 @@ export const BATTALIONS = {
     terr: { 1: { atk: -0.4, mov: -0.4 }, 2: { atk: -0.2 }, 3: { atk: -0.3 }, 4: { atk: -0.4, mov: -0.2 }, 6: { atk: -0.5, def: -0.2 }, r: { atk: -0.4, mov: -0.4 } },
     unlock: 'htank', info: 'Pomalý a žíznivý, ale téměř nezranitelný.',
   },
+  // ---- P19 ----
+  obrv: {
+    n: 'Prapor obrněných vozů', ab: 'OBR', sym: 'mot', w: 2, hp: 12, org: 40, men: 500, days: 90, spd: 10, sup: 0.08, fuel: 0.03,
+    soft: 5.5, hard: 1.5, pierce: 6, def: 6, brk: 7, armor: 6, hardness: 0.4, rec: 0.5,
+    need: { vozy: 30, pusky: 20 }, kind: 'vozy',
+    terr: { 1: { atk: -0.15, mov: -0.4 }, 3: { atk: -0.1 }, 4: { atk: -0.15, mov: -0.3 }, 6: { atk: -0.15 }, r: { atk: -0.1, mov: -0.1 } },
+    unlock: 'vozy2', info: 'Rychlý obrněný průzkum: pronásleduje ustupující a zlepšuje průzkum divize.',
+  },
+  stihk: {
+    n: 'Prapor stíhačů tanků', ab: 'STH', sym: 'arm', w: 2, hp: 9, org: 25, men: 450, days: 110, spd: 7, sup: 0.14, fuel: 0.06,
+    soft: 4, hard: 16, pierce: 34, def: 7, brk: 5, armor: 20, hardness: 0.6,
+    need: { mtanky: 20, pdela: 24 }, kind: 'pdela',
+    terr: { 1: { atk: -0.2, mov: -0.4 }, 3: { atk: -0.2 }, 4: { atk: -0.1, mov: -0.1 }, 6: { atk: -0.3 }, r: { atk: -0.2, mov: -0.2 } },
+    unlock: 'art_stih', info: 'Protitankový kanón na tankovém podvozku: drtí tanky, na pěchotu je slabý.',
+  },
+  sh: {
+    n: 'Prapor samohybných děl', ab: 'SHD', sym: 'arm', w: 2, hp: 9, org: 25, men: 450, days: 110, spd: 7, sup: 0.16, fuel: 0.06,
+    soft: 19, hard: 4, pierce: 9, def: 5, brk: 7, armor: 14, hardness: 0.55,
+    need: { mtanky: 20, dela: 24 }, kind: 'dela',
+    terr: { 1: { atk: -0.2, mov: -0.4 }, 3: { atk: -0.2 }, 4: { atk: -0.1, mov: -0.1 }, 6: { atk: -0.3 }, r: { atk: -0.2, mov: -0.2 } },
+    unlock: 'art_sp', info: 'Dělostřelectvo na podvozku tanku drží krok s útokem.',
+  },
+  spaa: {
+    n: 'Prapor samohybných protiletadlových děl', ab: 'SPL', sym: 'arm', w: 2, hp: 8, org: 25, men: 400, days: 100, spd: 8, sup: 0.12, fuel: 0.05,
+    soft: 4, hard: 3, pierce: 8, def: 5, brk: 3, armor: 10, hardness: 0.5, aa: 14,
+    need: { ltanky: 20, pldela: 20 }, kind: 'pldela',
+    terr: { 1: { atk: -0.2, mov: -0.4 }, 3: { atk: -0.2 }, 4: { atk: -0.1, mov: -0.1 }, 6: { atk: -0.3 }, r: { atk: -0.2, mov: -0.2 } },
+    unlock: 'art_pl2', info: 'Kryje tankové a motorizované divize před nálety.',
+  },
 };
 
 // Podpůrné roty: bez šířky, doplňují divizi (lze jich dát až 5). Zápory útoku jsou už zapracované v číslech.
@@ -129,6 +161,31 @@ export const SUPPORT = {
     n: 'Polní nemocnice', ab: 'NEM', sym: 'med', w: 0, hp: 1, org: 0, men: 240, days: 100, spd: 99, sup: 0.03,
     soft: 0, hard: 0, pierce: 0, def: 1, brk: 0, armor: 0, hardness: 0, eng: 0, rec: 0, healing: 0.25,
     need: { podpora: 12 }, kind: 'pusky', terr: {}, unlock: 'nem', info: 'Rychlejší doplňování síly po bojích.',
+  },
+  // ---- P19 ----
+  plr: {
+    n: 'Protiletadlová rota', ab: 'PLR', sym: 'aa', w: 0, hp: 2, org: 0, men: 300, days: 90, spd: 99, sup: 0.05,
+    soft: 1.5, hard: 1, pierce: 5, def: 3, brk: 0, armor: 0, hardness: 0, eng: 0, rec: 0, aa: 6,
+    need: { pldela: 12 }, kind: 'pldela', terr: {}, unlock: 'art_pl',
+    info: 'Sestřeluje bitevní letouny nad bitvou a tlumí jejich podporu nepříteli.',
+  },
+  rkt: {
+    n: 'Raketometná rota', ab: 'RKT', sym: 'rkt', w: 0, hp: 2, org: 0, men: 300, days: 100, spd: 99, sup: 0.14,
+    soft: 16, hard: 1.5, pierce: 5, def: 1, brk: 6, armor: 0, hardness: 0, eng: 0, rec: 0,
+    need: { raketomet: 12 }, kind: 'raketomet', terr: {}, unlock: 'art_rak',
+    info: 'Ničivé salvy na měkké cíle a průlom obrany; méně přesné než děla.',
+  },
+  vp: {
+    n: 'Vojenská policie', ab: 'VP', sym: 'mp', w: 0, hp: 1, org: 0, men: 200, days: 70, spd: 99, sup: 0.02,
+    soft: 0.2, hard: 0, pierce: 0, def: 2, brk: 0, armor: 0, hardness: 0, eng: 0, rec: 0, mp: 1,
+    need: { pusky: 20, podpora: 6 }, kind: 'pusky', terr: {}, unlock: 'mp',
+    info: 'Divize v okupovaném státu se počítá do posádky dvojnásob: odboj slábne rychleji.',
+  },
+  udrz: {
+    n: 'Opravárenská rota', ab: 'OPR', sym: 'mnt', w: 0, hp: 1, org: 0, men: 220, days: 90, spd: 99, sup: 0.03,
+    soft: 0, hard: 0, pierce: 0, def: 1, brk: 0, armor: 0, hardness: 0, eng: 0, rec: 0, cap: 0.05, rel: 0.25,
+    need: { podpora: 10, auta: 6 }, kind: 'auta', terr: {}, unlock: 'udrz',
+    info: 'Víc ukořistěné výzbroje z bitev a menší opotřebení bez zásobování.',
   },
 };
 

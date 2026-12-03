@@ -4,20 +4,23 @@ import { OCC } from './constants.js';
 import { atWar } from '../army/war.js';
 import { logAdd } from '../log.js';
 import { occLawOf, hasCollab } from './laws.js';
+import { statsOf } from '../army/unit.js';
+import { C as ARMY } from '../army/constants.js';
+import { trainGarrison } from '../army/trains.js';
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const r4 = (v) => Math.round(v * 10000) / 10000;
 
-/** Počet divizí podle státu a vlastníka: Map(stát → Map(vlastník → počet)). */
+/** Síla posádek podle státu a vlastníka (divize, P19: s vojenskou policií víc, obrněné vlaky navíc): Map(stát → Map(vlastník → počet)). */
 function garrisons(state) {
-  const w = getWorld(), m = new Map();
+  const w = getWorld(), m = trainGarrison(state);   // P19: obrněné vlaky posílí posádku
   for (let i = 1; i < state.mil.divs.length; i++) {
     const d = state.mil.divs[i];
     if (!d) continue;
-    const s = w.provState[d.p];
+    const s = w.provState[d.p], mp = statsOf(state.mil, d).mp;   // P19: vojenská policie
     let x = m.get(s);
     if (!x) { x = new Map(); m.set(s, x); }
-    x.set(d.o, (x.get(d.o) || 0) + 1);
+    x.set(d.o, (x.get(d.o) || 0) + 1 + ARMY.MP_G * mp);
   }
   return m;
 }
@@ -47,7 +50,7 @@ export function occDay(state) {
     const exile = !state.dip.cap[o] && atWar(state.mil, o, c) ? OCC.R_EXILE : 0;
     const target = clamp01((OCC.R_BASE * (1 - comp) + exile) * (1 - OCC.R_GARRISON * g) * law.r * (col ? OCC.COL_R : 1));
     const r = r4(e.r + (target - e.r) * OCC.R_RATE);
-    const next = { r, c: r4(comp), g: n };
+    const next = { r, c: r4(comp), g: r4(n) };
     if (old[s] && old[s].r === next.r && old[s].c === next.c && old[s].g === next.g) st[s] = old[s]; else { st[s] = next; changed = true; }
     if (r > OCC.R_DMG_FROM && n) for (let i = 1; i < state.mil.divs.length; i++) {
       const d = state.mil.divs[i];

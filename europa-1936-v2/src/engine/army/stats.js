@@ -34,7 +34,7 @@ export function deriveStats(tpl, lvl = null) {
   const all = line.concat(sup);
   const s = {
     width: 0, hp: 0, org: 0, men: 0, sup: 0, fuel: 0, mech: 0, para: false, soft: 0, hard: 0, pierce: 0, def: 0, brk: 0, armor: 0, hardness: 0, speed: 99,
-    rec: 0, eng: 0, plan: 0, supSave: 0, healing: 0, days: 0, nLine: line.length, nSup: sup.length, need: {}, cls: 'inf', terr: {}, cost: 0,
+    rec: 0, eng: 0, plan: 0, supSave: 0, healing: 0, aa: 0, mp: 0, cap: 0, rel: 0, days: 0, nLine: line.length, nSup: sup.length, need: {}, cls: 'inf', terr: {}, cost: 0,
   };
   let orgW = 0, lineMen = 0, hardW = 0, allMen = 0, pierceMax = 0, pierceW = 0, pierceMen = 0, armorMax = 0, armorW = 0;
   const share = { arm: 0, mot: 0, cav: 0, mtn: 0 };
@@ -44,6 +44,7 @@ export function deriveStats(tpl, lvl = null) {
     s.hp += u.hp; s.men += u.men; s.sup += u.sup; s.fuel += u.fuel || 0;
     s.soft += u.soft * m * dm.atk; s.hard += u.hard * m * dm.atk; s.def += u.def * m * dm.def; s.brk += u.brk * m * dm.atk;
     s.rec += u.rec || 0; s.eng += u.eng || 0; s.plan += u.plan || 0; s.supSave += u.supSave || 0; s.healing += u.healing || 0;
+    s.aa += (u.aa || 0) * m; s.mp += u.mp || 0; s.cap += u.cap || 0; s.rel += u.rel || 0;   // P19: protiletadlová palba, policie, kořist, spolehlivost
     s.days = Math.max(s.days, u.days);
     for (const k in u.need) s.need[k] = (s.need[k] || 0) + u.need[k];
     allMen += u.men; hardW += u.men * u.hardness;

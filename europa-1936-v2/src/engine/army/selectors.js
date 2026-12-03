@@ -12,6 +12,9 @@ import { friendsOf } from '../dip/accessCore.js';
 import { infraOf } from '../industry/infra.js';
 import { genLevel, xpForLevel } from './leaders.js';
 import { adjacency } from './geo.js';
+import { adjKind } from './paths.js';
+import { riverKind } from '../rivers.js';   // P19
+import { darkAt } from '../night.js';   // P19
 
 const idxOf = (o) => (typeof o === 'string' ? getWorld().ownerIdx[o] || 0 : o);
 
@@ -268,5 +271,7 @@ export function battleView(state, id) {
   };
   const tv = (tid) => (TACTICS[tid] ? { id: tid, n: TACTICS[tid].n, info: TACTICS[tid].info } : null);   // M77: taktiky dne
   const fx = tacticEffects(b.ta, b.td);
-  return { id, p: b.p, terrain: w.terrain[b.p], hrs: b.hrs, adv: b.adv, att: side(b.att, b.fa || []), dep: side(b.dep, b.fd || []), tactics: { att: tv(b.ta), dep: tv(b.td), beaten: fx.beaten } };
+  let river = 0;   // P19: útok přes řeku (1 malá, 2 velká) – nejhorší přechod mezi útočícími divizemi
+  for (const k of b.att) { const d = state.mil.divs[k]; if (d && d.p !== b.p) river = Math.max(river, riverKind(d.p, b.p, adjKind(d.p, b.p))); }
+  return { id, p: b.p, terrain: w.terrain[b.p], hrs: b.hrs, adv: b.adv, dark: darkAt(state.tick, b.p), river, att: side(b.att, b.fa || []), dep: side(b.dep, b.fd || []), tactics: { att: tv(b.ta), dep: tv(b.td), beaten: fx.beaten } };
 }

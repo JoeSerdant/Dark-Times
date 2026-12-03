@@ -28,6 +28,8 @@ import { advanceInvasions } from './invasion.js';
 import { aiCommand } from '../cmd/index.js';
 import { aiLend } from '../dip/lend.js';
 import { aiVolunteers } from './volunteers.js';
+import { aiRequests } from './requests.js';   // P19
+import { aiTrains, aiReinforcePriority } from './trains.js';   // P19
 import { aiMines, aiAirMissions, aiRail, aiBuildsF4c, aiRefit } from './hoi.js';
 import { COUNTRIES_WORLD } from '../../data/world/countries.js';
 const QUIET_TAGS = new Set(Object.keys(COUNTRIES_WORLD));
@@ -77,6 +79,8 @@ export function* aiDaySteps(state) {
     state = aiDesign(state, o);   // M97: návrhy variant tanků, lodí a letadel
     state = aiLend(state, o);
     state = aiVolunteers(state, o);   // F4: dobrovolníci, licence a atašé
+    state = aiRequests(state, o);   // P19: pásma, noční nálety, žádosti a podmíněná kapitulace
+    if ((Math.floor(state.tick / 24) + o) % 7 === 5) state = aiReinforcePriority(aiTrains(state, o), o);   // P19: železniční děla, obrněné vlaky a priorita doplňování (týdně)
     state = aiAirMissions(aiMines(state, o), o);   // F4c: miny, úder na lodě, stíhání
     state = aiRail(state, o);   // F4c: dlouhé přesuny vlakem
     if ((Math.floor(state.tick / 24) + o) % 7 === 0) state = aiRefit(aiBuildsF4c(state, o), o);   // S9: přestavby flotil (týdně)   // F4c: základny, pobřežní pevnosti, zásobovací uzly (týdně)

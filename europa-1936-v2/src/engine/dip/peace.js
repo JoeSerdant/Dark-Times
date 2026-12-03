@@ -10,12 +10,9 @@ import { logAdd } from '../log.js';
 import { addDmz, isDmz } from './claims.js';
 import { slotsOf, slotsUsed } from '../industry/core.js';
 import { pushParty, ideologyOf, changeGov } from '../politics/parties.js';
+import { CONF_ACTS } from '../../data/dip/conf_acts.js';
 
-export const CONF_ACTS = {
-  demil: { n: 'Demilitarizace', info: 'Stát se stane demilitarizovaným pásmem: poražený v něm nesmí stavět vojenské stavby.' },
-  dis: { n: 'Demontáž průmyslu', info: 'Polovina civilních a vojenských továren státu přejde do vašich států s volnými sloty.' },
-  rights: { n: 'Těžební práva', info: 'Suroviny státu budete na několik let těžit vy.' },
-};
+export { CONF_ACTS };
 
 const patchDip = (state, p) => ({ ...state, dip: { ...state.dip, ...p, ver: state.dip.ver + 1 } });
 const patchInd = (state, p) => ({ ...state, ind: { ...state.ind, ...p, ver: state.ind.ver + 1 } });

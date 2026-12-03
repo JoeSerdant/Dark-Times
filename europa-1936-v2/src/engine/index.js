@@ -12,7 +12,7 @@ export * from './spy/index.js';
 export { weatherIn, weatherAt, weatherOverState, climateOfProv, WEATHER } from './weather.js';
 export { darkAt, darkShare, darkShareState } from './night.js';   // P19: den a noc
 export { riverKind, isBigRiver, bigRiverSet } from './rivers.js';   // P19: velké řeky
-export { canalsOf, canalClosed } from './nav/canals.js';   // P19: průplavy
+export { canalsOf, canalClosed, canalHolder } from './nav/canals.js';   // P19: průplavy
 export { applyScenario } from './scenario.js';
 export { SCENARIOS, SCENARIO_IDS } from '../data/scenarios.js';
 export { CMD, ABILITIES, ABILITY_IDS, createCmd, abilityOf, abilityMods, abilityBlock, useAbility, cmdDay, aiCommand } from './cmd/index.js';

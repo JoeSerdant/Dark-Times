@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react';
 import { useGameSlow } from '../store.js';
 import { Icon } from '../common/Icon.jsx';
 import { Screen } from '../common/Screen.jsx';
-import { airOf, targetsFor, missionBlock, getWorld, PLANES, PLANE_IDS, AIR, afbOf, planesAt, nukeView, weatherOverState } from '../../engine/index.js';
-import { playerIdx, formAirWing, disbandAirWing, reinforceAirWing, setAirMission, selectLabel, nukeState } from '../actions.js';
+import { airOf, targetsFor, missionBlock, getWorld, PLANES, PLANE_IDS, AIR, afbOf, planesAt, nukeView, weatherOverState, darkShareState } from '../../engine/index.js';
+import { playerIdx, formAirWing, disbandAirWing, reinforceAirWing, setAirMission, selectLabel, nukeState, setAirWingTime } from '../actions.js';
 import { fmtInt } from '../format.js';
 
 const MISSIONS = { air: 'Hlídky', int: 'Stíhání bombardérů', cas: 'Podpora boje', bomb: 'Bombardování', nav: 'Úder na lodě', port: 'Úder na přístav' };   // S9: úder na přístav   // F4c: stíhání a úder na lodě
@@ -16,6 +16,13 @@ const COLOR = { sti: '#7fb5c9', bit: '#d6b55c', tac: '#d9533a', str: '#b86dd1', 
 function Tile({ t, size = 52 }) {
   return <span className="eq-tile" style={{ '--g': COLOR[t], width: size, height: size }} aria-hidden="true"><EquipIcon eq={t} size={Math.round(size * 0.8)} color="var(--paper)" /></span>;   // M104
 }
+
+// P19: doba letů – den i noc (výchozí), jen ve dne, jen v noci
+const DAYNIGHT = [
+  [0, 'Den i noc', 'Létá ve dne i v noci: celá doba letů, v noci slabší účinek.'],
+  [1, 'Den', 'Jen ve dne: plný účinek, ale jen za světla a s plným rizikem od stíhačů a protiletadlové obrany.'],
+  [2, 'Noc', 'Jen v noci: mnohem menší ztráty, ale slabší účinek (noční bombardéry a taktické bombardéry méně).'],
+];
 
 function Wing({ wg, state }) {
   const P = PLANES[wg.t];
@@ -55,6 +62,12 @@ function Wing({ wg, state }) {
             ))}
           </div>
         ) : <span className="muted">Vyberte misi.</span>}
+        {m && wg.to ? (
+          <div className="aw-time" role="group" aria-label="Doba letů">
+            {DAYNIGHT.map(([v, t, hint]) => <button key={v} className={`tg-chip ${(wg.dn || 0) === v ? 'on' : ''}`} aria-pressed={(wg.dn || 0) === v} onClick={() => setAirWingTime(wg.id, v)} title={hint}><b>{t}</b></button>)}
+            <i className="muted" title="Podíl tmy nad cílem dnes">tma {Math.round(darkShareState(state.tick, wg.to) * 100)} %</i>
+          </div>
+        ) : null}
       </div>
       <div className="aw-btns">
         <button className="sbtn" disabled={free < 1} onClick={() => reinforceAirWing(wg.id, Math.min(10, free))} title="Doplnit z rezervy (až 10)"><Icon name="plus" size={14} />10</button>

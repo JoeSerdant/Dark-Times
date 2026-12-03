@@ -1,4 +1,5 @@
 // Texty záznamů deníku dění (M26): čistá funkce záznam → { icon, tone, text, mine, world }. `me` = index země hráče (0 = pozorovatel).
+import { TRAINS } from '../data/army/trains.js';
 import { getWorld } from '../engine/world.js';
 import { TECHS } from '../data/research/techs.js';
 import { SPY_OPS } from '../data/spy/ops.js';
@@ -15,6 +16,7 @@ import { ACE_NAMES } from '../engine/air/constants.js';
 import { EQUIP, TRAITS } from '../data/army/index.js';
 import { BUILDINGS } from '../data/industry/buildings.js';
 import { SHIPS } from '../data/navy/ships.js';
+import { CONF_ACTS } from '../data/dip/conf_acts.js';
 
 const fmtNum0 = (n) => Math.round(n).toLocaleString('cs-CZ');
 const eqName = (k) => (EQUIP[k] || PLANES[k] || SHIPS[k])?.n || k;
@@ -83,6 +85,17 @@ export function logLine(e, me = 0) {
     case 'ace': return { icon: 'air', tone: 'good', world: false, mine: true, text: `Křídlo ${PLANES[e.x]?.n || e.x}: ${ACE_NAMES[e.y] || 'eso'} se vyznamenal ve vzdušném boji.` };
     case 'free': return { icon: 'flag', tone: 'info', world: true, mine: true, text: `${w.owners[e.x].name} se osamostatnila a přestala být loutkou země ${w.owners[e.o].name}.` };
     case 'take': return { icon: 'flag', tone: 'info', world: true, mine: true, text: `${nm(e.o)} převzala ${e.y} ${e.y === 1 ? 'stát' : e.y < 5 ? 'státy' : 'států'} země ${nm(e.x)}.` };
+    case 'dock': return { icon: 'navy', tone: 'info', world: false, mine: e.a === me || e.b === me, text: `${nm(e.a)} dovolila flotilám země ${nm(e.b)} kotvit ve svých přístavech.` };
+    case 'dockend': return { icon: 'navy', tone: e.b === me ? 'bad' : 'info', world: false, mine: e.a === me || e.b === me, text: `${nm(e.a)} odvolala zemi ${nm(e.b)} kotviště.` };
+    case 'ctrl': return { icon: 'flag', tone: 'info', world: false, mine: e.a === me || e.b === me, text: `${nm(e.a)} předala zemi ${nm(e.b)} správu státu ${w.states[e.s]?.n || ''}.` };
+    case 'leader': return { icon: 'flag', tone: 'info', world: true, mine: e.o === me || e.x === me, text: `${nm(e.o)} převzala vedení bloku od země ${nm(e.x)}.` };
+    case 'condsur': return { icon: 'flag', tone: e.o === me ? 'bad' : 'info', world: true, mine: e.o === me, text: `${nm(e.o)} přijala podmíněnou kapitulaci: odstoupila obsazená území a válka pro ni skončila.` };
+    case 'confact': return { icon: 'flag', tone: 'info', world: true, mine: e.o === me || e.x === me, text: `Mírová konference: ${nm(e.o)} – ${CONF_ACTS[e.y]?.n || e.y} (${w.states[e.s]?.n || ''}, ${nm(e.x)}).` };
+    case 'forcegov': return { icon: 'politics', tone: 'info', world: true, mine: e.o === me || e.x === me, text: `${nm(e.o)} dosadila v zemi ${nm(e.x)} vládu své ideologie; země zůstává samostatná.` };
+    case 'reparations': return { icon: 'industry', tone: 'info', world: true, mine: e.o === me || e.x === me, text: `${nm(e.x)} bude zemi ${nm(e.o)} platit válečné reparace.` };
+    case 'trainlost': return { icon: 'army', tone: e.o === me ? 'bad' : e.x === me ? 'good' : 'info', world: false, mine: e.o === me || e.x === me, text: `${nm(e.o)} přišla o vlak (${TRAINS[e.y]?.n.toLowerCase() || 'vlak'}) v provincii ${w.land[e.p]?.n || ''}, kterou obsadila země ${nm(e.x)}.` };
+    case 'loot': return { icon: 'army', tone: e.o === me ? 'good' : 'info', world: false, mine: e.o === me || e.x === me, text: `${nm(e.o)} ukořistila část skladů výzbroje a paliva země ${nm(e.x)}.` };
+    case 'remil': return { icon: 'army', tone: e.o === me ? 'info' : 'bad', world: true, mine: e.o === me, text: `${nm(e.o)} remilitarizovala demilitarizované pásmo (${e.x} ${e.x === 1 ? 'stát' : e.x < 5 ? 'státy' : 'států'}).` };
     case 'tribute': return { icon: 'flag', tone: 'info', world: true, mine: true, text: `${nm(e.x)} musela zaplatit zemi ${nm(e.o)} válečné odškodné.` };
     case 'vol': return { icon: 'army', tone: 'info', world: true, mine: e.a === me || e.b === me, text: e.x === 'exp' ? `${nm(e.a)} předává zemi ${nm(e.b)} expediční sbor: ${divs(e.y)}.` : `${nm(e.a)} posílá zemi ${nm(e.b)} dobrovolníky: ${divs(e.y)}.` };   // F4
     case 'volback': return { icon: 'army', tone: 'info', world: false, mine: e.a === me || e.b === me, text: `${divs(e.y)} země ${nm(e.a)} se ${e.x === 'recall' ? 'na povolání' : e.x === 'cap' ? 'po kapitulaci příjemce' : 'po konci války'} vrací ze služby u země ${nm(e.b)}.` };

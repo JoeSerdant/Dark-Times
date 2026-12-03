@@ -3,6 +3,7 @@ import { TENSION } from '../../data/dip/tension.js';
 import { embargoDay } from './embargo.js';   // P18
 import { claimsDay } from './claims.js';   // P19
 import { peaceDay } from './peace.js';   // P19
+import { dockDay } from './dock.js';   // P19
 import { facGoalsDay } from './facgoals.js';
 import { getWorld } from '../world.js';
 import { hasWar, enemiesOf, atWar } from '../army/war.js';
@@ -107,6 +108,7 @@ export function dipDay(state) {
   state = embargoDay(state);   // P18: sankce s koncem, embarga kapitulovaných zemí
   state = claimsDay(state);   // P19: konec lhůty pásem, nároky na vlastní státy
   state = peaceDay(state);   // P19: konec těžebních práv a reparací
+  state = dockDay(state);   // P19: kotviště s kapitulovanými a nepřáteli zaniká
   // kapitulace
   const player = state.player ? w.ownerIdx[state.player] || 0 : 0;
   for (let o = 1; o < w.owners.length; o++) {

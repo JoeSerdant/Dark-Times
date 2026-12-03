@@ -11,3 +11,5 @@ export { logNeed, logRatios, builtRailEdges, nearTrack, divCount } from './logis
 export { geo, adjacency } from './geo.js';
 export { marchEta, marchPreview } from './march.js';
 export { GEN_HIRE, hireCost, hireBlock, hireGeneral, promoteBlock, promoteGeneral, aiHireGenerals } from './hire.js';   // P12
+export { TRAINS, trainsOf, trainById, railDistances, trainHours, trainBlock, deployTrain, moveTrainBlock, moveTrain, disbandTrain, railGunBonus, trainGarrison, trainsView } from './trains.js';   // P19
+export { TRAIN_IDS } from '../../data/army/trains.js';

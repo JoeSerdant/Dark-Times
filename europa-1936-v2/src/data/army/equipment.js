@@ -13,6 +13,11 @@ export const EQUIP = {
   htanky:  { n: 'Těžké tanky', ab: 'TTK', unlock: 'htank' },
   podpora: { n: 'Podpůrná výzbroj', ab: 'POD', unlock: null },
   vlaky:   { n: 'Lokomotivy a vagony', ab: 'VLK', unlock: null, log: true },   // S6: jen zásobování (žádný prapor je nepotřebuje)
+  // P19: nová výzbroj
+  pldela:  { n: 'Protiletadlová děla', ab: 'PLD', unlock: 'art_pl' },
+  raketomet: { n: 'Raketomety', ab: 'RKM', unlock: 'art_rak' },
+  zdela:   { n: 'Železniční děla', ab: 'ŽDĚ', unlock: 'zdela', unit: true },   // jednotka na trati, ne výzbroj praporu
+  pvlaky:  { n: 'Obrněné vlaky', ab: 'PVL', unlock: 'pvlaky', unit: true },
 };
 
 export const EQUIP_IDS = Object.keys(EQUIP);

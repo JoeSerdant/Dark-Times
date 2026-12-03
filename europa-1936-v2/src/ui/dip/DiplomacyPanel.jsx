@@ -6,7 +6,7 @@ import { diplomacyOf, FAC_GOALS, DIP, AUTONOMY_NAMES, getWorld, EQUIP, EQUIP_IDS
 import { EquipIcon } from '../industry/EquipIcon.jsx';
 import { EQUIP_GROUPS } from '../../data/industry/groups.js';
 import { IDEOLOGIES, COUNTRIES } from '../../data/countries.js';
-import { playerIdx, annexOwnPuppet, tightenPuppet, loosenPuppet, justifyOn, declareWarOn, makePeaceWith, lendTo, guaranteeFor, revokeGuaranteeFor, embargoOn, liftEmbargoOn, requestAccessFrom, grantAccessTo, revokeAccessFrom, offerPactTo, breakPactWith, answerPactFrom, improveWith, demandFrom, foundBloc, inviteBloc, leaveBloc, blocGoal, kickBloc, selectLabel, volunteerIds, volunteersTo, recallVolunteersFrom, attacheTo, licenceFrom } from '../actions.js';
+import { playerIdx, annexOwnPuppet, tightenPuppet, loosenPuppet, justifyOn, declareWarOn, makePeaceWith, lendTo, guaranteeFor, revokeGuaranteeFor, embargoOn, liftEmbargoOn, requestAccessFrom, grantAccessTo, revokeAccessFrom, offerPactTo, breakPactWith, answerPactFrom, improveWith, demandFrom, foundBloc, inviteBloc, leaveBloc, blocGoal, kickBloc, selectLabel, volunteerIds, volunteersTo, recallVolunteersFrom, attacheTo, licenceFrom , requestDockFrom, grantDockTo, revokeDockFrom, requestLendFrom, requestForcesFrom, releaseForcesTo, giveControlTo, askControlFrom, contestBlocLead, offerCondSurrender } from '../actions.js';
 import { fmtNum } from '../format.js';
 import { Screen } from '../common/Screen.jsx';
 
@@ -26,6 +26,7 @@ function badgesOf(c) {
   if (c.embMine) b.push(['war', 'trade', 'Uvalili jste na ni embargo']);   // P18
   if (c.embTheirs) b.push(['war', 'trade', 'Uvalila na vás embargo']);
   if (c.access || c.accGiven) b.push(['ally', 'road', c.access ? 'Smíte projít jejím územím' : 'Smí projít vaším územím']);
+  if (c.dock && !c.ally && !c.mine && !c.overlord) b.push(['ally', 'ship', 'Vaše flotily smějí kotvit v jejích přístavech']);   // P19
   if (c.mine) b.push(['ally', 'chain', 'Vaše loutka']);
   else if (c.overlord) b.push(['cap', 'chain', 'Loutka jiné země']);
   if (c.capitulated) b.push(['cap', 'flag', c.exile ? 'Vláda v exilu' : 'Kapitulovala']);
@@ -125,6 +126,17 @@ function Licences({ c }) {
   );
 }
 
+/** P19: předání správy obsazených států spolubojovníkovi (státy, na které má jádro nebo nárok) a žádost o správu jeho států. */
+function Control({ c }) {
+  const w = getWorld();
+  return (
+    <div className="dip-acts">
+      {c.ctrlGive.map((s) => <Act key={`g${s}`} icon="flag" n={`Předat: ${w.states[s].n}`} cost="zdarma" onClick={() => giveControlTo(c.tag, s)} hint="Země má na stát jádro nebo nárok; převezme jeho správu." />)}
+      {c.ctrlAsk.map((x) => <Act key={`a${x.s}`} icon="flag" n={`Požádat: ${w.states[x.s].n}`} cost={`${DIP.CTRL_PP} PM`} onClick={() => askControlFrom(c.tag, x.s)} block={x.block} hint="Máte na stát jádro nebo nárok; spojenec v bloku vám předá jeho správu." />)}
+    </div>
+  );
+}
+
 /** Detail vybrané země: záhlaví s vlajkou a ukazateli, odznaky a akce po skupinách. */
 function Detail({ c, state, me, onClose }) {
   const w = getWorld();
@@ -181,6 +193,9 @@ function Detail({ c, state, me, onClose }) {
             {!c.access && <Act icon="road" n="Požádat o přístup" cost={`${DIP.ACC_PP} PM`} onClick={() => requestAccessFrom(c.tag)} block={c.accBlock} />}
             {c.accMine ? <Act icon="road" n="Odvolat přístup" onClick={() => revokeAccessFrom(c.tag)} />
               : !c.accGiven && <Act icon="road" n="Dát přístup" cost="zdarma" onClick={() => grantAccessTo(c.tag)} block={c.giveBlock} />}
+            {!c.dock && <Act icon="ship" n="Požádat o kotviště" cost={`${DIP.DOCK_PP} PM`} onClick={() => requestDockFrom(c.tag)} block={c.dockBlock} hint="Vaše flotily se budou smět opravovat a doplňovat letouny v jejích přístavech." />}
+            {c.dockMine ? <Act icon="ship" n="Odvolat kotviště" onClick={() => revokeDockFrom(c.tag)} />
+              : !c.dockGiven && <Act icon="ship" n="Dát kotviště" cost="zdarma" onClick={() => grantDockTo(c.tag)} block={c.dockGiveBlock} hint="Její flotily se budou smět opravovat ve vašich přístavech." />}
           </div>
         </>
       )}
@@ -193,13 +208,22 @@ function Detail({ c, state, me, onClose }) {
             <Act icon="chain" n="Utáhnout kontrolu" cost={`${DIP.AU_TIGHT_PP} PM · −${DIP.AU_TIGHT}`} onClick={() => tightenPuppet(c.tag)} block={c.tightBlock} />
             <Act icon="heart" n="Uvolnit kontrolu" cost={`+${DIP.AU_LOOSE}`} onClick={() => loosenPuppet(c.tag)} block={c.looseBlock} />
             <Act icon="crown" n="Anektovat loutku" tone="danger" onClick={() => annexOwnPuppet(c.tag)} block={c.annexBlock} />
+            {c.forces ? <Act icon="army" n="Vyžádat expediční sbor" cost={`${DIP.REQF_PP} PM · autonomie +${DIP.REQF_AU}`} onClick={() => requestForcesFrom(c.tag)} block={c.forces.block} hint={`Převezmete velení nad částí divizí loutky (nejvýš ${Math.round(DIP.REQF_SHARE * 100)} % její armády).`} /> : null}
+            {c.forces && c.forces.away > 0 ? <Act icon="flag" n={`Vrátit sbor (${c.forces.away})`} onClick={() => releaseForcesTo(c.tag)} hint="Divize se vrátí pod velení loutky." /> : null}
           </div>
         </>
       )}
 
       {!c.war && (c.fighting || c.volAway > 0 || c.attMine) && (<><h4>Vojenská pomoc</h4><Help c={c} state={state} me={me} /></>)}
+      {(c.ctrlGive.length > 0 || c.ctrlAsk.length > 0) && (<><h4>Správa obsazených států</h4><Control c={c} /></>)}
       {!c.war && c.lic.length > 0 && (<><h4>Licence na výzbroj</h4><Licences c={c} /></>)}
       {c.friend && (<><h4>Půjčka a pronájem</h4><Lend c={c} stock={state.mil.stock[me]} /></>)}
+      {c.lendReq && (
+        <div className="dip-acts">
+          <Act icon="box" n="Požádat o výzbroj" cost={c.lendReq.offer ? `${c.lendReq.offer.n}× ${EQUIP[c.lendReq.offer.eq]?.ab || ''} · ${DIP.REQ_LEND_PP} PM` : `${DIP.REQ_LEND_PP} PM`}
+            onClick={() => requestLendFrom(c.tag)} block={c.lendReq.block} hint={c.lendReq.offer ? `Pošle ${c.lendReq.offer.n} ks: ${EQUIP[c.lendReq.offer.eq]?.n}.` : ''} />
+        </div>
+      )}
     </section>
   );
 }
@@ -255,6 +279,8 @@ export function DiplomacyPanel() {
         <span className="muted">Území v rukou nepřátel</span>
         <span className="held-bar"><i style={{ width: `${Math.min(100, d.held.share * 100)}%` }} /><em style={{ left: `${capLimitOf(me).share * 100}%` }} /></span>
         <b>{fmtNum(d.held.share * 100, 0)} %</b>
+        {d.cond ? <button className="sbtn danger" disabled={!!d.cond.block} onClick={offerCondSurrender}
+          title={d.cond.block || 'Odstoupíte státy, které nepřítel obsadil, a válka pro vás skončí; zbytek země zůstane samostatný.'}>Podmíněná kapitulace</button> : null}
       </div>
     )}>
       <div className="prod-body">
@@ -285,6 +311,7 @@ export function DiplomacyPanel() {
                   <div className="q-top"><Icon name="flag" size={18} /><b>{f.nm}</b><button className="sbtn" onClick={leaveBloc} title="Opustit blok">Opustit</button></div>
                   <div className="bloc-flags">{f.mem.map((o) => <span key={o} className={`bloc-mem ${o === f.ldr ? 'ldr' : ''}`} title={`${getWorld().owners[o].name}${o === f.ldr ? ' – vedoucí' : ''}`}><Flag tag={getWorld().owners[o].tag} width={34} />{o === f.ldr ? <Icon name="crown" size={12} /> : null}</span>)}</div>
                   <BlocGoals g={d.goals} ldr={f.ldr === me} />
+                  {d.lead ? <button className="sbtn" disabled={!!d.lead.block} title={d.lead.block || `Převezmete vedení bloku za ${DIP.LEAD_PP} PM; sesazený vedoucí to nese nelibě.`} onClick={contestBlocLead}>Zpochybnit vedení</button> : null}
                 </>
               ) : d.capitulated ? <p className="muted">Země kapitulovala.</p> : (
                 <div className="dip-found">

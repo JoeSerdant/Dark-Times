@@ -3,6 +3,7 @@
 import {
   createGame, getWorld, setPaused, provinceOwner, countryName, geo, ARMY,
   declareWar, makePeace, orderMove, cancelOrder, disband,
+  setReinforcePriority, TRAINS, trainById, trainBlock, deployTrain, moveTrainBlock, moveTrain, disbandTrain,
   createArmy, renameArmy, disbandArmy, assignDivisions, createGroup, renameGroup, disbandGroup, assignArmies, assignCommander, hireGeneral, hireBlock, hireCost, promoteGeneral, promoteBlock,
   setPlan, clearPlan, setPlanMode, suggestFront, takeCommand, marchPreview,
   recruit, cancelRecruit, createTemplate, editTemplate, deleteTemplate, validateTemplate,
@@ -11,11 +12,13 @@ import {
   startFocus, cancelFocus, chooseEvent, FOCUS_BY_ID, setContinuous, contBlock,
   setLaw, hireAdvisor, fireAdvisor, advBlock, lawBlock, lawCtx, LAWS, ADVISORS, supportParty, supportBlock,
   startResearch, cancelResearch, researchOf, isUnlocked, TECHS,
-  orderDrop, dropBlock, AIR, dropNuke, nukeBlock, confClaim, confClaimsDone,
+  orderDrop, dropBlock, AIR, dropNuke, nukeBlock, confClaim, confClaimsDone, confStateAct, confGov, confReparations,
   proposePact, answerPact, breakPact, pactBlock, breakBlock, improveRelations, improveBlock, pactOf, orderRail, railBlock,
   volKind, volBlock, sendVolunteers, recallVolunteers, attBlock, sendAttache, recallAttache, licBlock, buyLicence, PLANES,
   tightenControl, loosenControl, useAbility, abilityBlock, ABILITIES, guarantee, revokeGuarantee, guaranteeBlock, embargo, liftEmbargo, embargoBlock, integrateState, integrateBlock, accessBlock, grantBlock, requestAccess, grantAccess, revokeAccess, demand, demandSpec, demandBlock, DEMAND_BY_ID, lendLease, lendBlock, lendMax, EQUIP, buildFort, hireAgent, startOp, cancelOp, ackEnd, takeDecision, adoptDoctrine, setDesign, hireBureau, bureauBlock, offerBlock, offerOnMarket, withdrawOffer, buyBlock, buyFromMarket, industryOf, raidBlock, orderRaid, cancelRaid, medalBlock, awardMedal, confPuppet, confAnnex, confSkip, confTake, confTribute, annexPuppet, confRelease, runCheat, formWing, disbandWing, reinforceWing, setMission, rebaseWing, missionBlock, build, cancelBuild, moveBuild, addLine, setLineFactories, setLineEquip, setLineConvert, addTrade, setTradeAmount, cancelTrade, stateIndustry, IND, BUILDINGS, buildRoom, fortRoom,
   setOccLaw, setCollab, collabBlock, OCC_LAWS,   // S7
+  dockBlock, requestDock, grantDockBlock, grantDock, revokeDock, lendRequestBlock, requestLend, forcesBlock, requestForces, releaseForces,   // P19
+  askCtrlBlock, askControl, giveCtrlBlock, giveControl, leadBlock, contestLeadership, condBlock, condSurrender, remilBlock, remilitarize, setWingTime,   // P19
 } from '../engine/index.js';
 import { gameStore, uiStore, setUi, NONE } from './store.js';
 import { achievedNow, ACH_BY_ID } from './achievements/list.js';
@@ -401,6 +404,12 @@ function afterManualOrder(before, ids) {
 export function stopSelected() {
   const ids = ownSelected();
   return ids.length ? run(cancelOrder, ids) : false;
+}
+
+/** P19: priorita doplňování vybraných vlastních divizí (0 = běžná, 1 = vysoká, 2 = nízká). */
+export function setSelectedReinforce(rp) {
+  const ids = ownSelected();
+  return ids.length ? run(setReinforcePriority, ids, rp) : false;
 }
 
 export function disbandSelected() {
@@ -1082,6 +1091,10 @@ export const conferenceTribute = (id) => run(confTribute, id);
 /** Vezme si v mírové konferenci stát za body vítěze (M84). */
 export const conferenceClaim = (id, s) => run(confClaim, id, s);
 export const conferenceClaimsDone = (id) => run(confClaimsDone, id);
+/** P19: demilitarizace, demontáž průmyslu nebo těžební práva nad státem poraženého. */
+export const conferenceAct = (id, s, a) => run(confStateAct, id, s, a);
+export const conferenceGov = (id) => run(confGov, id);
+export const conferenceReparations = (id) => run(confReparations, id);
 export const annexOwnPuppet = (tag) => { const me = playerIdx(), t = getWorld().ownerIdx[tag]; return !!me && !!t && run(annexPuppet, me, t); };
 
 // ============================================================ autonomie loutek (M55)
@@ -1188,6 +1201,56 @@ export function grantAccessTo(tag) {
 }
 /** Odvolá zemi `tag` přístup k vašemu území (cizí armády odejdou domů). */
 export const revokeAccessFrom = (tag) => { const me = playerIdx(), t = getWorld().ownerIdx[tag]; return !!me && !!t && run(revokeAccess, me, t); };
+
+// ============================================================ P19: kotviště, žádosti, správa států, vedení bloku, podmíněná kapitulace
+/** Provede diplomatický příkaz hráče vůči zemi `tag`: nejdřív ukáže důvod blokace, po úspěchu volitelnou zprávu. */
+function dipCmd(tag, block, cmd, msg, ...args) {
+  const s = gameStore.getState(), me = playerIdx(s), t = tag ? getWorld().ownerIdx[tag] : 0;
+  if (!me || (tag && !t)) return false;
+  const why = block ? (tag ? block(s, me, t, ...args) : block(s, me, ...args)) : null;
+  if (why) { toast(why); return false; }
+  const okRun = tag ? run(cmd, me, t, ...args) : run(cmd, me, ...args);
+  if (okRun && msg) toast(msg);
+  return okRun;
+}
+/** Požádá zemi `tag` o kotviště v jejích přístavech (opravy a doplnění letounů). */
+export const requestDockFrom = (tag) => dipCmd(tag, dockBlock, requestDock, `${countryName(tag)} otevírá své přístavy vašim flotilám.`);
+/** Dovolí zemi `tag` kotvit ve vašich přístavech. */
+export const grantDockTo = (tag) => dipCmd(tag, grantDockBlock, grantDock);
+/** Odvolá zemi `tag` kotviště. */
+export const revokeDockFrom = (tag) => dipCmd(tag, null, revokeDock);
+/** Požádá přítele `tag` o výzbroj, kterou postrádá. */
+export const requestLendFrom = (tag) => dipCmd(tag, lendRequestBlock, requestLend, `${countryName(tag)} posílá výzbroj.`);
+/** Převezme velení nad částí divizí vlastní loutky `tag`. */
+export const requestForcesFrom = (tag) => dipCmd(tag, forcesBlock, requestForces, `${countryName(tag)} vám předala expediční sbor.`);
+/** Vrátí expediční sbor loutce `tag`. */
+export const releaseForcesTo = (tag) => dipCmd(tag, null, releaseForces);
+/** Předá spolubojovníkovi `tag` správu obsazeného státu `st`. */
+export const giveControlTo = (tag, st) => dipCmd(tag, giveCtrlBlock, giveControl, `Správu státu ${getWorld().states[st]?.n || ''} převzala ${countryName(tag)}.`, st);
+/** Požádá spolubojovníka `tag` o správu státu `st`. */
+export const askControlFrom = (tag, st) => dipCmd(tag, askCtrlBlock, askControl, `Stát ${getWorld().states[st]?.n || ''} teď spravujete vy.`, st);
+/** Zpochybní vedení vlastního bloku. */
+export const contestBlocLead = () => dipCmd(0, leadBlock, contestLeadership, 'Převzali jste vedení bloku.');
+/** Nabídne nepřátelům podmíněnou kapitulaci (odstoupení obsazených států za konec války). */
+export const offerCondSurrender = () => dipCmd(0, condBlock, condSurrender, 'Válka skončila podmíněnou kapitulací: obsazené státy jste odstoupili.');
+/** Remilitarizuje vlastní demilitarizovaná pásma. */
+export const remilitarizeZone = () => dipCmd(0, remilBlock, remilitarize, 'Demilitarizované pásmo je remilitarizováno.');
+/** Nastaví křídlu `id` dobu letů: 0 = den i noc, 1 = jen ve dne, 2 = jen v noci. */
+export const setAirWingTime = (id, dn) => !!myWing(id) && run(setWingTime, id, dn);
+
+// ---- P19: vlaky na železnici (železniční děla, obrněné vlaky) ----
+const myTrain = (id) => { const s = gameStore.getState(), t = trainById(s, id); return t && t.o === playerIdx(s) ? t : null; };
+/** Nasadí vlak druhu `k` (rg | at) ze skladu do provincie `p` (vyjede z hlavního města). */
+export const deployTrainAt = (k, p) => dipCmd(0, trainBlock, deployTrain, `${TRAINS[k] ? TRAINS[k].n : 'Vlak'} vyjíždí z hlavního města.`, k, p);
+/** Pošle vlastní vlak `id` po železnici do provincie `p`. */
+export function moveTrainTo(id, p) {
+  if (!myTrain(id)) return false;
+  const why = moveTrainBlock(gameStore.getState(), id, p);
+  if (why) { toast(why); return false; }
+  return run(moveTrain, id, p);
+}
+/** Stáhne vlastní vlak `id` (výzbroj se vrátí do skladu). */
+export const disbandTrainId = (id) => !!myTrain(id) && run(disbandTrain, id);
 
 // ============================================================ ultimáta (M68)
 /** Vznese historický požadavek `id` vůči zemi `tag`; cíl odpoví hned. */

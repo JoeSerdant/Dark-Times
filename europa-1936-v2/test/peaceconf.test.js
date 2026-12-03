@@ -1,7 +1,7 @@
 // Mírová konference s body (M84, tahová dražba M95): hodnota státu, body vítězů, nároky menších vítězů (AI), nároky hráče jako hlavního i menšího vítěze, dokončení.
 import { describe, it, expect } from 'vitest';
 import {
-  createGame, getWorld, declareWar, capitulate, validateState, DIP, stateValue, confClaims, confClaim, confClaimsDone, confAnnex, confSkip, confFor, bidCost,
+  createGame, getWorld, declareWar, capitulate, validateState, DIP, stateValue, confClaims, confClaim, confClaimsDone, confAnnex, confSkip, confFor, bidCost, claims,
 } from '../src/engine/index.js';
 
 const W = getWorld();
@@ -64,7 +64,7 @@ describe('ceny v dražbě', () => {
     const t = capitulate(s, PLN);
     const c = t.dip.conf[0];
     const own = ger[0];
-    expect(bidCost(t, c, GER, own)).toBe(Math.max(1, Math.ceil(stateValue(t, own) * DIP.CONF_OCC)));
+    expect(bidCost(t, c, GER, own)).toBe(Math.max(1, Math.ceil(stateValue(t, own) * DIP.CONF_OCC * (claims(t, GER, own) ? 1 - DIP.CLAIM_CONF : 1))));   // P19: nárokovaný stát je levnější
     expect(bidCost(t, c, GER, W.provState[W.owners[GER].cap])).toBeNull();   // stát, který poraženému nepatří
     expect(confFor(t, GER)).toBe(c);
   });

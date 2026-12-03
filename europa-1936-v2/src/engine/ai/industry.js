@@ -16,6 +16,8 @@ import { AI } from './constants.js';
 import { fuelOf } from '../fuel/index.js';
 import { BUILDINGS } from '../../data/industry/buildings.js';
 import { personaOf } from './persona.js';
+import { freeMode } from './free.js';
+import { trainsOf, TRAINS } from '../army/trains.js';
 
 const WAR_SPLIT = { pusky: 0.4, dela: 0.2, auta: 0.15, podpora: 0.1, pdela: 0.06, ltanky: 0.05, vozy: 0.04 };
 
@@ -55,6 +57,19 @@ export function demandSplit(state, o, war, res = null) {
     if (def <= 0) continue;
     const add = (def / nd) * (EQUIP_PROD[e] ? EQUIP_PROD[e].cost : 1) * AI.S6_LOG_W;   // silná váha: bez ní by druh nedostal ani jednu továrnu
     w[e] = (w[e] || 0) + add; sum += add;
+  }
+  // P19: vlaky na železnici (jen volná hra): ve válce dvě železniční děla, obrněné vlaky podle počtu okupovaných států
+  if (war && freeMode(state)) {
+    const w0 = getWorld();
+    let occ = 0;
+    for (let s = 1; s < w0.states.length; s++) if (state.stateOwner[s] !== o && state.ctrl[w0.states[s].cap] === o) occ++;
+    const mine = trainsOf(state, o);
+    for (const [e, want] of [['zdela', 2], ['pvlaky', Math.min(6, Math.floor(occ / 3))]]) {
+      const def = want - (stock[e] || 0) - mine.filter((t) => TRAINS[t.k].eq === e).length;
+      if (def <= 0) continue;
+      const add = (def / nd) * EQUIP_PROD[e].cost * AI.S6_LOG_W * 0.5;
+      w[e] = (w[e] || 0) + add; sum += add;
+    }
   }
   const out = {};
   let bs = 0;

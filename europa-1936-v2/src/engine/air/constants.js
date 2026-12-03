@@ -38,6 +38,8 @@ export const AIR = {
   DMG_REPAIR: 0.01,       // oprava poškozených továren za den
   AA_RED: 0.12,           // protiletadlová obrana: o tolik méně poškození za úroveň
   AA_LOSS: 0.006,
+  AA_DIV_LOSS: 0.02,      // P19: denní ztráty bitevních letounů od protiletadlových praporů a rot nepřátelských divizí ve státě (při AA_DIV_REF) …
+  AA_DIV_REF: 60,         // … součet `aa` divizí, při kterém ztráty dosáhnou AA_DIV_LOSS (víc ne)
   PORT_K: 2,              // S9: úder na přístav – poškození flotil stojících v přístavních vodách cíle (násobek úderu na lodě)         // denní ztráty letadel bombardujících a podporujících nad státem s protiletadlovou obranou (za úroveň)
   ROCKET_USE: 0.15,       // rakety (M82): podíl křídla raket spotřebovaný za den mise
   NUKE_DAYS: 150,         // jaderná zbraň: dnů výroby jedné bomby po dokončení technologie
