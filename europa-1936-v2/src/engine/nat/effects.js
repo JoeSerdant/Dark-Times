@@ -17,6 +17,7 @@ import { addSpirit, removeSpirit } from './spirits.js';
 import { setRel } from '../dip/core.js';
 import { BUILDINGS } from '../../data/industry/buildings.js';
 import { remilitarize, addClaims } from '../dip/claims.js';   // P19
+import { withLaw } from '../politics/core.js';   // P19: rychlost mobilizace
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const touch = (state, o, fn) => {
@@ -70,7 +71,7 @@ function applyOne(state, o, e) {
       const s1 = pushParty(state, o, e.i, e.v ?? 30);
       return changeGov(s1, o, e.i);
     }
-    case 'law': return LAWS[e.cat]?.[e.id] ? setPol(state, o, (p) => ({ laws: { ...p.laws, [e.cat]: e.id } })) : state;
+    case 'law': { if (!LAWS[e.cat]?.[e.id]) return state; const arr = state.pol.own.slice(); arr[o] = withLaw(state, o, arr[o], e.cat, e.id); return { ...state, pol: { ...state.pol, own: arr } }; }   // P19: rychlost mobilizace
     case 'adv': return ADVISORS[e.id] ? setPol(state, o, (p) => ({ adv: { ...p.adv, [e.slot]: e.id } })) : state;
     case 'factory': {
       let st = state;

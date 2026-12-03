@@ -4,7 +4,8 @@ import { getWorld } from '../world.js';
 import { EVENT_BY_ID } from '../../data/nat/index.js';
 import { CONT_FOCUSES } from '../../data/nat/continuous.js';
 import { NAT } from './constants.js';
-import { focusStatus, focusTreeOf } from './core.js';
+import { focusStatus, focusTreeOf, focusBypass } from './core.js';
+import { logAdd } from '../log.js';
 import { applyFx } from './effects.js';
 
 const valid = (state, o) => Number.isInteger(o) && o >= 1 && o < getWorld().owners.length && !!state.nat.own[o];
@@ -20,7 +21,15 @@ export function startFocus(state, o, id) {
   const own = state.nat.own[o];
   const f = focusTreeOf(o).find((x) => x.id === id);
   if (!f || focusStatus(own, f) !== 'available') return state;
+  if (focusBypass(state, o, own, f)) return bypassFocus(state, o, f.id);   // P19: přeskočený cíl je hned splněný, bez účinků
   return put(state, o, { ...own, cur: { id, p: 0 }, cont: '' });   // běžný cíl ukončí průběžný (M85)
+}
+
+/** P19: cíl `id` se splní hned a bez účinků (přeskočení, `done[id] = 2`); rozpracovaný stejný cíl se ukončí. Hráči se zapíše do deníku. */
+export function bypassFocus(state, o, id) {
+  const own = state.nat.own[o];
+  const n = put(state, o, { ...own, cur: own.cur && own.cur.id === id ? null : own.cur, done: { ...own.done, [id]: 2 } });
+  return state.player && getWorld().ownerIdx[state.player] === o ? logAdd(n, { k: 'focusby', o, x: id }) : n;
 }
 
 /** Přeruší plněný cíl (postup se ztratí). */

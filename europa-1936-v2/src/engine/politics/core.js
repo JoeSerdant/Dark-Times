@@ -14,7 +14,7 @@ import { focusMods, NO_FOCUS_MODS } from '../nat/core.js';
 import { spiritMods, NO_SPIRIT_MODS } from '../nat/spirits.js';
 import { CONT_FOCUSES } from '../../data/nat/continuous.js';
 
-export const NO_POL = Object.freeze({ stab: 0, ws: 0, cons: 0, build: 0, prod: 0, extract: 0, imp: 0, man: 0, research: 0 });
+export const NO_POL = Object.freeze({ stab: 0, ws: 0, cons: 0, build: 0, prod: 0, extract: 0, imp: 0, man: 0, research: 0, mob: 0 });   // P19: mob = rychlost mobilizace
 const cache = new WeakMap();   // laws → (adv → bonusy)
 
 /** Součet bonusů zákonů a poradců země (mezipaměť podle objektů `laws` a `adv`). */
@@ -103,7 +103,23 @@ export const stabMult = (stab) => 1 + (stab - 0.5) * POL.STAB_OUT;
 /** Celkový násobek výroby a staveb země: bonus výroby × stabilita. */
 export const outMult = (state, o) => { const own = state.pol.own[o]; return own ? (1 + polModsOf(state, o).prod) * stabMult(own.stab) * aiMult(state, o) : 1; };
 /** Násobek měsíčního přírůstku lidské síly: odvod a poradci × podpora války. */
-export const manMult = (state, o) => { const own = state.pol.own[o]; return own ? Math.max(0, 1 + polModsOf(state, o).man) * (POL.WS_MAN_BASE + POL.WS_MAN_SLOPE * own.ws) * aiMult(state, o, 'man') : 1; };   // F3: obtížnost (Elitní +15 % lidské síly AI)
+export const manMult = (state, o) => { const own = state.pol.own[o]; return own ? Math.max(0, 1 + polModsOf(state, o).man - mobPending(state, o)) * (POL.WS_MAN_BASE + POL.WS_MAN_SLOPE * own.ws) * aiMult(state, o, 'man') : 1; };   // F3: obtížnost (Elitní +15 % lidské síly AI)
+/** P19: rychlost mobilizace – za kolik hodin se zvýšení odvodu plně projeví (`POL.MOB_DAYS`; bonus `mob` ji zrychluje). */
+export const mobHours = (state, o) => (POL.MOB_DAYS * 24) / Math.max(0.25, 1 + polModsOf(state, o).mob);
+/** P19: část bonusu lidské síly z odvodu, která se po zvýšení zákona ještě nerozjela (0 = plně mobilizováno). */
+export function mobPending(state, o) {
+  const m = state.pol.own[o] && state.pol.own[o].mob;
+  return m ? m.d * Math.max(0, 1 - (state.tick - m.t) / mobHours(state, o)) : 0;
+}
+/** P19: stav země `own` po změně zákona `cat` na `id`; zvýšení odvodu se rozjíždí postupně (`mob` = { d: bonus, který se rozjíždí, t: hodina změny }). */
+export function withLaw(state, o, own, cat, id) {
+  const laws = { ...own.laws, [cat]: id };
+  if (cat !== 'con' || own.laws.con === id) return { ...own, laws };
+  const d = Math.round((mobPending(state, o) + (LAWS.con[id]?.mod?.man || 0) - (LAWS.con[own.laws.con]?.mod?.man || 0)) * 1e4) / 1e4;
+  const { mob, ...rest } = own;
+  void mob;
+  return d > 0 ? { ...rest, laws, mob: { d, t: state.tick } } : { ...rest, laws };
+}
 /** Podíl spotřebního zboží: základ země (`ind.cons`) + zákony a poradci. */
 export const consOf = (state, o) => Math.min(I.CONS_MAX, Math.max(0, state.ind.cons[o] + polModsOf(state, o).cons));
 

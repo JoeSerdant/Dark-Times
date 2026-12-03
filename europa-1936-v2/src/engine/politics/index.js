@@ -2,7 +2,7 @@
 export * from './commands.js';
 export * from './selectors.js';
 export { POL } from './constants.js';
-export { polMods, polModsOf, polOf, stabMult, outMult, manMult, consOf, lawBlock, lawCtx, ppIncome, warStance, NO_POL, popOf, wearinessOf, threatWs } from './core.js';
+export { polMods, polModsOf, polOf, stabMult, outMult, manMult, consOf, lawBlock, lawCtx, ppIncome, warStance, NO_POL, popOf, wearinessOf, threatWs, mobHours, mobPending, withLaw } from './core.js';   // P19: mobilizace
 export { createPol } from './setup.js';
 export { electionPlan, nextElection, electionsDay } from './elections.js';
 export { ideologyOf, startIdeology, ideoRel, rivalOf, shiftParty, supportBlock, supportParty, pushParty, changeGov, startParties, startGov } from './parties.js';

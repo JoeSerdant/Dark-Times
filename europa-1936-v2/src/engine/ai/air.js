@@ -1,6 +1,7 @@
 // AI: letectvo (M30). Používá stejné příkazy jako hráč: build (letiště), addLine / setLineFactories (letecké linky), formWing, setMission.
 import { getWorld } from '../world.js';
 import { PLANES, PLANE_IDS } from '../../data/air/planes.js';
+import { freeMode } from './free.js';
 import { isUnlocked } from '../research/core.js';
 import { build, addLine, setLineFactories } from '../industry/commands.js';
 import { industryOf } from '../industry/selectors.js';
@@ -44,6 +45,15 @@ function radarState(state, o) {
 }
 
 /** Stát s frontou (provincie hranicí s nepřítelem) nejbližší základně `from` a v doletu `range`; 0 = žádný. */
+/** P19: stát v doletu s nejvíc vlastními divizemi bez zásob (zásobování ze vzduchu), nebo 0. */
+function lowSupplyState(state, o, from, range) {
+  const w = getWorld(), cnt = new Map();
+  for (const d of state.mil.divs) if (d && d.o === o && d.sup < 0.6) { const s = w.provState[d.p]; cnt.set(s, (cnt.get(s) || 0) + 1); }
+  let best = 0, bn = 0;
+  for (const [s, n] of cnt) if (n > bn && stateKm(from, s) <= range) { bn = n; best = s; }
+  return best;
+}
+
 function frontState(state, o, from, range) {
   const w = getWorld(), foes = new Set(enemiesOf(state.mil, o));
   let best = 0, bk = Infinity;
@@ -101,7 +111,7 @@ export function aiAir(state, o) {
   const airFac = sum.lines.filter((l) => l.air).reduce((a, l) => a + l.fac, 0);
   const target = Math.floor(sum.mil * (war ? AI.AIR_SHARE_WAR : AI.AIR_SHARE) + 0.5);
   if (airFac < target && cap > total) {
-    const want = PLANE_IDS.filter((t) => !PLANES[t].carrier && isUnlocked(state, o, PLANES[t].unlock)).sort((a, b) => {
+    const want = PLANE_IDS.filter((t) => !PLANES[t].carrier && (!PLANES[t].free || freeMode(state)) && isUnlocked(state, o, PLANES[t].unlock)).sort((a, b) => {   // P19: nové typy jen ve volné hře
       const k = (t) => (have[t] + 8 * sum.lines.filter((l) => l.eq === t).reduce((x, l) => x + l.fac, 0)) / (t === 'sti' ? 1.4 : t === 'str' ? 0.3 : 1);
       return k(a) - k(b);
     })[0];
@@ -136,7 +146,7 @@ export function aiAir(state, o) {
       if ((wg.m === 'nav' || wg.m === 'int' || wg.m === 'port') && war) continue;   // S9: i úder na přístav   // F4c: úder na lodě a stíhání řídí aiAirMissions
     }
     let next = state;
-    if (wg.t === 'sti') {
+    if (wg.t === 'sti' || wg.t === 'tst') {   // P19: těžký stíhač jako stíhač
       const z = war ? frontState(state, o, wg.s, range) : 0;
       next = setMission(state, wg.id, 'air', z || wg.s);
     } else if (war && (wg.t === 'bit' || wg.t === 'tac')) {
@@ -146,6 +156,14 @@ export function aiAir(state, o) {
     } else if (war && wg.t === 'str' && !dry) {
       const b = bombTarget(state, o, wg.s, range);
       if (b) next = setMission(state, wg.id, 'bomb', b);
+    } else if (war && wg.t === 'trn') {   // P19: zásobování ze vzduchu divizím bez zásob
+      const z = lowSupplyState(state, o, wg.s, range);
+      next = z ? setMission(state, wg.id, 'sup', z) : wg.m ? setMission(state, wg.id, null) : state;
+    } else if (war && wg.t === 'prz') {   // P19: průzkum nad frontou
+      const z = frontState(state, o, wg.s, range);
+      next = z ? setMission(state, wg.id, 'rec', z) : state;
+    } else if (!war && freeMode(state)) {   // P19: ve volné hře letectvo v míru cvičí (zkušenosti letectva)
+      if (wg.m !== 'tr') next = setMission(state, wg.id, 'tr', wg.s);
     } else if (wg.m && !war) next = setMission(state, wg.id, null);
     state = next;
   }

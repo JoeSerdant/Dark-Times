@@ -19,6 +19,7 @@ import {
   setOccLaw, setCollab, collabBlock, OCC_LAWS,   // S7
   dockBlock, requestDock, grantDockBlock, grantDock, revokeDock, lendRequestBlock, requestLend, forcesBlock, requestForces, releaseForces,   // P19
   askCtrlBlock, askControl, giveCtrlBlock, giveControl, leadBlock, contestLeadership, condBlock, condSurrender, remilBlock, remilitarize, setWingTime,   // P19
+  hireAdmiralBlock, hireAdmiral, assignAdmiral, assignAdmiralBlock, dismissAdmiral, admiralById,   // P19: admirálové
 } from '../engine/index.js';
 import { gameStore, uiStore, setUi, NONE } from './store.js';
 import { achievedNow, ACH_BY_ID } from './achievements/list.js';
@@ -1039,6 +1040,25 @@ export function nukeState(s) {
 /** Zadá vlastní flotile misi (M81). */
 export const fleetMission = (id, m) => (ownFleet(gameStore.getState(), id) ? run(setFleetMission, id, m) : false);
 export const refitOwnFleet = (id) => (ownFleet(gameStore.getState(), id) ? run(refitFleet, id) : false);   // S9: přestavba flotily
+/** P19: najme admirála hráčovy země. */
+export function hireOwnAdmiral() {
+  const st = gameStore.getState(), me = playerIdx(st);
+  if (!me) return false;
+  const why = hireAdmiralBlock(st, me);
+  if (why) { toast(why); return false; }
+  return run(hireAdmiral, me);
+}
+const ownAdmiral = (st, id) => { const a = admiralById(st, id); return !!a && a.o === playerIdx(st); };
+/** P19: přidělí vlastního admirála vlastní flotile (`fid` 0 = odvolá ho z flotily). */
+export function assignOwnAdmiral(id, fid) {
+  const st = gameStore.getState();
+  if (!ownAdmiral(st, id) || (fid && !ownFleet(st, fid))) return false;
+  const why = assignAdmiralBlock(st, id, fid);
+  if (why) { toast(why); return false; }
+  return run(assignAdmiral, id, fid);
+}
+/** P19: propustí vlastního admirála. */
+export const dismissOwnAdmiral = (id) => (ownAdmiral(gameStore.getState(), id) ? run(dismissAdmiral, id) : false);
 export const stopSelectedFleet = () => { const id = uiStore.getState().fleetSel; return ownFleet(gameStore.getState(), id) ? run(stopFleet, id) : false; };
 export function disbandSelectedFleet() {
   const id = uiStore.getState().fleetSel;

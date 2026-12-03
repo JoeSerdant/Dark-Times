@@ -9,7 +9,7 @@ import { canEnter } from '../army/paths.js';
 import { EQUIP_IDS } from '../../data/army/index.js';
 import { COUNTRIES } from '../../data/countries.js';
 import { DIP } from './constants.js';
-import { hasCapitulated, relOf, setRel, sameFaction, factionOf, vpHeld } from './core.js';
+import { hasCapitulated, relOf, setRel, sameFaction, factionOf, vpHeld, pairKey } from './core.js';
 import { lendFriend, lendMax, lendLease } from './lend.js';
 import { volKind, volAway, sendVolunteers, recallVolunteers } from './volunteers.js';
 import { isCore } from './cores.js';
@@ -202,6 +202,10 @@ export function condBlock(state, o) {
   if (isMajor(o) && foes.some((e) => isMajor(e))) return 'Velmoci spolu bojují až do kapitulace.';
   const p = surrenderProgress(state, o);
   if (p < DIP.COND_MIN) return `Nabídnout lze až od ${Math.round(DIP.COND_MIN * 100)} % cesty ke kapitulaci (teď ${Math.round(p * 100)} %).`;
+  for (const e of foes) {   // útočník (válka s cílem) chce rychlé tažení dokončit – podmínky přijme až po čase jako bílý mír (M66)
+    const since = state.dip.since[pairKey(o, e)];
+    if (state.dip.goal[`${e}>${o}`] && since != null && (state.tick - since) / 24 < DIP.WAR_LOCK_DAYS) return `Útočník chce válku dokončit a podmínky zatím odmítá (prvních ${DIP.WAR_LOCK_DAYS} dní války).`;
+  }
   return null;
 }
 

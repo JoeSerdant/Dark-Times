@@ -6,9 +6,9 @@ export const NOTIFY_GROUPS = {
   war: { n: 'Války a mír', info: 'Vyhlášení války, mír, kapitulace, mírové konference, ultimáta, volby, změny vlád a občanské války.', kinds: ['elect', 'war', 'goal', 'peace', 'cap', 'cede', 'civil', 'gov', 'ult', 'ultq', 'release', 'exile', 'restore', 'puppet', 'annex', 'take', 'tribute', 'confact', 'forcegov', 'reparations', 'remil', 'condsur', 'free', 'rebel', 'collab', 'kick'] },
   dip: { n: 'Diplomacie', info: 'Bloky, záruky, embarga, začlenění území, pakty o neútočení, vojenský přístup, půjčky, dobrovolníci, atašé, licence a zámořská pomoc.', kinds: ['emb', 'embend', 'integ', 'faction', 'join', 'facgoal', 'mkt', 'gar', 'garend', 'nap', 'napq', 'napend', 'access', 'accend', 'lend', 'aid', 'spy', 'vol', 'volback', 'att', 'lic', 'dock', 'dockend', 'ctrl', 'leader'] },
   research: { n: 'Výzkum a doktríny', info: 'Dokončené technologie a přijaté doktríny.', kinds: ['tech', 'doctrine'] },
-  focus: { n: 'Národní cíle a události', info: 'Splněné národní cíle, rozhodnutí v událostech a výsledky misí.', kinds: ['focus', 'event', 'mission'] },
+  focus: { n: 'Národní cíle a události', info: 'Splněné národní cíle, rozhodnutí v událostech a výsledky misí.', kinds: ['focus', 'focusby', 'event', 'mission'] },
   build: { n: 'Stavby', info: 'Dokončené budovy a pevnosti.', kinds: ['built'] },
-  military: { n: 'Vojenské operace', info: 'Vylodění, výsadky, potopené lodě, konvoje, bombardování, letecká esa, nové vlastnosti velitelů a jaderné zbraně.', kinds: ['landing', 'lands', 'inv', 'drop', 'sunk', 'convoy', 'bombed', 'ace', 'gtrait', 'nuke', 'nukeready', 'refit', 'raid', 'loot', 'trainlost'] },
+  military: { n: 'Vojenské operace', info: 'Vylodění, výsadky, potopené lodě, konvoje, bombardování, letecká esa, nové vlastnosti velitelů a jaderné zbraně.', kinds: ['navcrit', 'admup', 'landing', 'lands', 'inv', 'drop', 'sunk', 'convoy', 'bombed', 'ace', 'gtrait', 'nuke', 'nukeready', 'refit', 'raid', 'loot', 'trainlost'] },
   other: { n: 'Ostatní', info: 'Ostatní zprávy.', kinds: [] },
 };
 export const NOTIFY_IDS = Object.keys(NOTIFY_GROUPS);

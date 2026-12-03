@@ -6,7 +6,7 @@ import { aiIndustry } from './industry.js';
 import { aiArmy, scanArmies } from './army.js';
 import { hasWar } from '../army/war.js';
 import { aiDiplomacy } from './diplomacy.js';
-import { aiNavy } from './navy.js';
+import { aiNavy, aiAdmirals } from './navy.js';
 import { aiAir } from './air.js';
 import { aiDoctrine } from './doc.js';
 import { aiDesign } from './design.js';
@@ -73,7 +73,7 @@ export function* aiDaySteps(state) {
     state = aiIndustry(state, o);
     yield;   // F2: přestávky i uvnitř jedné země (velmoci počítají desítky ms)
     state = aiArmy(state, o, scan);
-    state = aiNavy(state, o);
+    state = aiAdmirals(aiNavy(state, o), o);   // P19: admirálové (jen volná hra)
     state = aiAir(state, o);
     state = aiDoctrine(state, o);
     state = aiDesign(state, o);   // M97: návrhy variant tanků, lodí a letadel

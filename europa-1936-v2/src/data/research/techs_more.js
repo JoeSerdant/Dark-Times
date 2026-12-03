@@ -56,8 +56,12 @@ export const MORE_TECHS = {
   air_kys: t('letectvo', 'Kyslíkové přístroje', 1938, 80, ['air_rad'], { mod: { air: 0.03 } }, 'Boj ve velkých výškách.'),
   pal2: t('letectvo', 'Palubní letouny II', 1938, 90, [], { lv: { pal: 2 } }, 'Jednoplošníky pro letadlové lodě.', false),
   air_pan: t('letectvo', 'Pancéřování pilota', 1939, 80, ['air_kys'], { mod: { air: 0.03 } }, 'Ocelová opěrka a neprůstřelné sklo.'),
-  air_trans: t('letectvo', 'Dopravní letouny', 1939, 80, ['vysadek'], { mod: { air: 0.02 } }, 'Letadla pro výsadky a zásobování.'),
-  air_nadr: t('letectvo', 'Přídavné nádrže', 1940, 90, ['sti2'], { mod: { air: 0.03 } }, 'Stíhači doprovodí bombardéry až k cíli.'),
+  air_trans: t('letectvo', 'Dopravní letouny', 1939, 80, ['vysadek'], { mod: { air: 0.02 } }, 'Letadla pro výsadky a zásobování. Odemyká dopravní letoun (zásobování ze vzduchu).'),
+  air_prz: { ...t('letectvo', 'Průzkumné letouny', 1936, 60, [], {}, 'Odemyká průzkumný letoun: lepší průzkum vlastních divizí v bitvách.'), free: 1 },
+  air_nhl: { ...t('letectvo', 'Námořní hlídkové letouny', 1937, 70, [], {}, 'Odemyká námořní hlídkový letoun: hledá lodě u pobřeží pro údery na lodě.'), free: 1 },
+  air_nbo: { ...t('letectvo', 'Námořní bombardéry', 1938, 90, ['tac2'], {}, 'Odemyká námořní bombardér: torpédové útoky na flotily z pevninských letišť.'), free: 1 },
+  air_kam: { ...t('letectvo', 'Sebeobětní útoky', 1944, 90, ['bit3'], {}, 'Mise sebeobětního útoku na lodě: drtivé zásahy, ale letouny se nevracejí.'), free: 1 },
+  air_nadr: t('letectvo', 'Přídavné nádrže', 1940, 90, ['sti2'], { mod: { air: 0.03 } }, 'Stíhači doprovodí bombardéry až k cíli. Odemyká těžký stíhač s dlouhým doletem.'),
   pal3: t('letectvo', 'Palubní letouny III', 1941, 110, ['pal2'], { lv: { pal: 3 } }, 'Rychlé palubní stíhačky a torpédové bombardéry.', false),
   air_noc: t('letectvo', 'Noční stíhání', 1941, 100, ['air_pan'], { mod: { air: 0.04 } }, 'Stíhači najdou bombardéry i ve tmě.'),
   air_turbo: t('letectvo', 'Turbokompresory', 1942, 110, ['air_noc'], { mod: { air: 0.04 } }, 'Motory, kterým v řídkém vzduchu nedochází dech.'),
@@ -69,6 +73,8 @@ export const MORE_TECHS = {
   ss2: t('namor', 'Ponorky II', 1936, 80, [], { lv: { ss: 2 } }, 'Ponorky s větším dosahem pro oceán.', false),
   ca2: t('namor', 'Křižníky II', 1937, 100, [], { lv: { ca: 2 } }, 'Smluvní křižníky s děly ráže 203 mm.', false),
   bb2: t('namor', 'Bitevní lodě II', 1937, 130, [], { lv: { bb: 2 } }, 'Rychlé bitevní lodě nové generace.', false),
+  nav_bc: { ...t('namor', 'Bitevní křižníky', 1936, 100, [], {}, 'Odemyká bitevní křižník: rychlou loď s děly bitevní lodi a slabším pancířem.'), free: 1 },   // P19
+  nav_shbb: { ...t('namor', 'Superbitevní lodě', 1940, 160, ['bb2'], {}, 'Odemyká superbitevní loď: největší děla a pancíř, jaké kdy pluly.'), free: 1 },   // P19
   nav_torp: t('namor', 'Magnetické zapalovače torpéd', 1938, 80, ['dd2'], { mod: { nav: 0.04 } }, 'Torpédo vybuchne pod kýlem.'),
   nav_sonar: t('namor', 'Sonar', 1938, 90, ['dd2'], { mod: { nav: 0.03 } }, 'Zvukové vyhledávání ponorek.'),
   cv2: t('namor', 'Letadlové lodě II', 1938, 140, ['ca2'], { lv: { cv: 2 } }, 'Účelové letadlové lodě s velkým hangárem.', false),

@@ -8,10 +8,10 @@ import { airOf, targetsFor, missionBlock, getWorld, PLANES, PLANE_IDS, AIR, afbO
 import { playerIdx, formAirWing, disbandAirWing, reinforceAirWing, setAirMission, selectLabel, nukeState, setAirWingTime } from '../actions.js';
 import { fmtInt } from '../format.js';
 
-const MISSIONS = { air: 'Hlídky', int: 'Stíhání bombardérů', cas: 'Podpora boje', bomb: 'Bombardování', nav: 'Úder na lodě', port: 'Úder na přístav' };   // S9: úder na přístav   // F4c: stíhání a úder na lodě
-const MISSION_ICON = { '': 'stop', air: 'shield', int: 'plane', cas: 'swords', bomb: 'target', nav: 'ship', port: 'navy' };   // UI: mise jako ikony
+const MISSIONS = { air: 'Hlídky', int: 'Stíhání bombardérů', cas: 'Podpora boje', bomb: 'Bombardování', nav: 'Úder na lodě', port: 'Úder na přístav', log: 'Úder na zásobování', npat: 'Námořní hlídky', kam: 'Sebeobětní útok', sup: 'Zásobování ze vzduchu', rec: 'Letecký průzkum', tr: 'Výcvik' };   // P19: další mise   // S9: úder na přístav   // F4c: stíhání a úder na lodě
+const MISSION_ICON = { '': 'stop', air: 'shield', int: 'plane', cas: 'swords', bomb: 'target', nav: 'ship', port: 'navy', log: 'chain', npat: 'eye', kam: 'attack', sup: 'box', rec: 'focus', tr: 'xp' };   // UI: mise jako ikony
 const stateName = (s) => getWorld().states[s].n;
-const COLOR = { sti: '#7fb5c9', bit: '#d6b55c', tac: '#d9533a', str: '#b86dd1', pal: '#5fa38a' };
+const COLOR = { sti: '#7fb5c9', bit: '#d6b55c', tac: '#d9533a', str: '#b86dd1', pal: '#5fa38a', tst: '#5f8fc4', nbo: '#4f9db0', trn: '#a8956a', prz: '#8fae6a', nhl: '#6fa7c9', rak: '#c96f5f' };   // P19: nové typy
 
 function Tile({ t, size = 52 }) {
   return <span className="eq-tile" style={{ '--g': COLOR[t], width: size, height: size }} aria-hidden="true"><EquipIcon eq={t} size={Math.round(size * 0.8)} color="var(--paper)" /></span>;   // M104
@@ -32,7 +32,13 @@ function Wing({ wg, state }) {
   const choose = (mission) => {
     if (!mission) { setAirMission(wg.id, null, 0); return; }
     const list = targetsFor(state, wg.id, mission);
-    const pick = mission === 'air' ? (list.find((x) => x.s === wg.s) || list[0]) : list.find((x) => state.stateOwner[x.s] !== state.stateOwner[wg.s]) || list[0];
+    let pick;
+    if (mission === 'air' || mission === 'tr') pick = list.find((x) => x.s === wg.s) || list[0];
+    else if (mission === 'sup' || mission === 'rec') {   // P19: zásobování a průzkum tam, kde jsou vlastní divize (nejdřív bez zásob)
+      const w = getWorld(), low = new Set(), any = new Set();
+      for (const d of state.mil.divs) if (d && d.o === wg.o) { const st = w.provState[d.p]; any.add(st); if (d.sup < 0.6) low.add(st); }
+      pick = list.find((x) => low.has(x.s)) || list.find((x) => any.has(x.s)) || list[0];
+    } else pick = list.find((x) => state.stateOwner[x.s] !== state.stateOwner[wg.s]) || list[0];
     if (pick) setAirMission(wg.id, mission, pick.s);
   };
   const free = Math.min(state.air.pool[wg.o][wg.t] || 0, Math.max(0, afbOf(state.ind, wg.s) * AIR.PER_LEVEL - planesAt(state, wg.o).get(wg.s)));
@@ -47,7 +53,7 @@ function Wing({ wg, state }) {
       <div className="aw-n" title="Počet letadel"><b>{fmtInt(wg.n)}</b><i>letadel</i></div>
       <div className="aw-mission">
         <div className="aw-mis" role="group" aria-label="Mise">
-          {['', ...roles].map((r) => (
+          {['', ...roles, ...(P.rocket || P.carrier ? [] : ['tr'])].map((r) => (   // P19: výcvik umí každé křídlo
             <button key={r || 'none'} className={`mis-btn ${m === r ? 'on' : ''}`} aria-pressed={m === r} aria-label={r ? MISSIONS[r] : 'Klid na základně'} title={r ? MISSIONS[r] : 'Klid na základně'} onClick={() => choose(r)}>
               <Icon name={MISSION_ICON[r]} size={16} />
             </button>

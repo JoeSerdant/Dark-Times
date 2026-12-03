@@ -5,6 +5,7 @@ import {
   startResearch, startFocus, build, slotsOf, slotsUsed, applyFx, GAME_VERSION, validateState,
 } from '../src/engine/index.js';
 import { logLine, logImportant } from '../src/ui/logText.js';
+import { createRequire } from 'module';
 
 const W = getWorld();
 const idx = (t) => W.ownerIdx[t];
@@ -90,6 +91,16 @@ describe('zápisy ze systémů', () => {
 });
 
 describe('texty záznamů', () => {
+  it('P19: každý druh záznamu, který engine zapisuje, má vlastní text v `logText`', () => {
+    const { readdirSync, readFileSync, statSync } = createRequire(import.meta.url)('fs');
+    const root = new URL('../src/engine/', import.meta.url).pathname, found = new Set();
+    const walk = (d) => { for (const f of readdirSync(d)) { const p = d + f; if (statSync(p).isDirectory()) walk(p + '/'); else if (f.endsWith('.js')) for (const m of readFileSync(p, 'utf8').matchAll(/\{ k: '([a-z0-9]+)'/g)) found.add(m[1]); } };
+    walk(root);
+    for (const k of ['area', 'front']) found.delete(k);   // druhy plánů armád, ne záznamy deníku
+    expect(found.size).toBeGreaterThan(50);
+    const cases = new Set([...readFileSync(new URL('../src/ui/logText.js', import.meta.url).pathname, 'utf8').matchAll(/case '([a-z0-9]+)'/g)].map((m) => m[1]));
+    expect([...found].filter((k) => !cases.has(k))).toEqual([]);
+  });
   it('každý druh záznamu má česky text, ikonu a příznaky', () => {
     const all = [
       { k: 'war', a: GER, b: POL }, { k: 'peace', a: GER, b: POL }, { k: 'cap', o: CZE }, { k: 'faction', o: ITA, x: 'Osa' }, { k: 'join', o: GER, x: 'Osa' },

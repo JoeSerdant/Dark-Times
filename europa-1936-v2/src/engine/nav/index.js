@@ -9,3 +9,5 @@ export { transportsOf, tradeRoute, tradeStatus, tradeFactor, convoysOf, routeRis
 export { createNav } from './setup.js';
 export { SHIPS, SHIP_IDS, SHIP_PROD, NAVY_NATIONAL } from '../../data/navy/index.js';
 export { shipLvSnap, refitNeed, refitBlock, refitFleet, refitDok, refitDaysOf, refitBaseAt } from './refit.js';   // S9
+export { admiralsOf, admiralById, admiralOfFleet, admiralCost, hireAdmiralBlock, hireAdmiral, assignAdmiralBlock, assignAdmiral, dismissAdmiral, admiralsView, admiralSkills } from './admirals.js';   // P19
+export { HIST_ADMIRALS } from '../../data/navy/admirals.js';

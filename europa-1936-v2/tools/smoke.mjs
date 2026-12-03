@@ -318,13 +318,19 @@ try {
     const members = () => s.mil.divs.map((d, id) => (d && d.army === army ? [id, d.p] : null)).filter(Boolean);
     const before = members();
     const t0 = s.tick;
-    for (let i = 0; i < 24 * 6; i++) s = engine.advanceHour(s);
+    // bitvy se počítají za celých šest dní (dřív jen v poslední hodině – podle náhody okamžiku), boj divizí armády zvlášť
+    let battles = 0, fought = 0;
+    for (let i = 0; i < 24 * 6; i++) {
+      s = engine.advanceHour(s);
+      battles = Math.max(battles, s.mil.battles.length);
+      if (s.mil.divs.some((d) => d && d.army === army && d.b)) fought++;
+    }
     gameStore.setState(s);
     const after = members();
-    return { hours: s.tick - t0, moved: before.filter(([id, p]) => { const a = after.find((x) => x[0] === id); return a && a[1] !== p; }).length, battles: s.mil.battles.length, total: before.length };
+    return { hours: s.tick - t0, moved: before.filter(([id, p]) => { const a = after.find((x) => x[0] === id); return a && a[1] !== p; }).length, battles, fought, total: before.length };
   });
   await page.waitForTimeout(600);
-  check('šest herních dnů s plánem fronty: armáda postupuje nebo bojuje', sim.hours === 144 && sim.moved + sim.battles > 0, `${sim.moved} z ${sim.total} divizí se přesunulo, bitev ${sim.battles}`);
+  check('šest herních dnů s plánem fronty: armáda postupuje nebo bojuje', sim.hours === 144 && sim.moved + sim.fought + sim.battles > 0, `${sim.moved} z ${sim.total} divizí se přesunulo, divize armády v boji ${sim.fought} h, nejvíc bitev naráz ${sim.battles}`);
   await shot('after-6-days');
   await clearEvents();
 
@@ -902,7 +908,9 @@ try {
   await page.waitForTimeout(200);
   check('„Získat“ převede stát hráči za body', (await E(() => { const s = window.__e1936.gameStore.getState(), W2 = window.__e1936.engine.getWorld(); return s.stateOwner.filter((o) => o === W2.ownerIdx.GER).length; })) === own0 + 1);
   for (let k = 0; k < 10 && (await page.getByRole('button', { name: /^Pas/ }).count()); k++) { await page.getByRole('button', { name: /^Pas/ }).click(); await page.waitForTimeout(150); }
-  check('po pasu rozhoduje hráč o zbytku země', (await page.locator('.conference .conf-opts .btn').count()) === 3);
+  // P19: k loutce, anexi a „Nechat být“ přibylo vynucení vlády (jiná ideologie) a válečné reparace
+  const confOpts = await page.locator('.conference .conf-opts .btn b').allInnerTexts();
+  check('po pasu rozhoduje hráč o zbytku země', confOpts.length === 5 && ['Loutkový stát', 'Anektovat', 'Vynutit vládu', 'Válečné reparace', 'Nechat být'].every((t) => confOpts.includes(t)), confOpts.join(', '));
   await page.getByRole('button', { name: /Loutkový stát/ }).click();
   await page.waitForTimeout(300);
   check('volba „Loutkový stát“ udělá z Polska loutku hráče', (await E(() => { const s = window.__e1936.gameStore.getState(), W2 = window.__e1936.engine.getWorld(); return s.dip.sub[W2.ownerIdx.POL] === W2.ownerIdx.GER && s.dip.conf.length === 0; })) && (await page.locator('.conference').count()) === 0);

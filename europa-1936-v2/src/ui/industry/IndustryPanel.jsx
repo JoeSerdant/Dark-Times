@@ -167,12 +167,12 @@ function FacPool({ sum }) {
   );
 }
 
-function NewLinePicker({ sum, eqs, planes }) {
+function NewLinePicker({ sum, eqs, planes, ships }) {
   return (
     <section className="prod-new" aria-label="Nová linka">
       <div className="sec-head"><h3>Nová linka</h3><span className="muted">volné: {sum.milFree} továren{sum.dockFree > 0 ? `, ${sum.dockFree} loděnic` : ''}</span></div>
       {EQUIP_GROUPS.map((g) => {
-        const items = g.items.filter((e) => (g.naval ? SHIPS[e] : g.air ? planes.includes(e) : eqs.includes(e)));
+        const items = g.items.filter((e) => (g.naval ? ships.includes(e) : g.air ? planes.includes(e) : eqs.includes(e)));   // P19: lodě s technologií
         if (!items.length) return null;
         const free = g.naval ? sum.dockFree : sum.milFree;
         return (
@@ -197,6 +197,7 @@ function ProdTab({ state, me, sum }) {
   const stock = state.mil.stock[me] || {};
   const eqs = producibleEquip(state, me);
   const planes = PLANE_IDS.filter((p) => isUnlocked(state, me, PLANES[p].unlock));
+  const ships = Object.keys(SHIPS).filter((k) => isUnlocked(state, me, SHIPS[k].unlock));   // P19
   const view = { ...sum, stock, pool: { ...(state.nav && state.nav.pool ? state.nav.pool[me] || {} : {}), ...(state.air.pool[me] || {}) } };
   return (
     <div className="prod-cols">
@@ -208,7 +209,7 @@ function ProdTab({ state, me, sum }) {
         {sum.milFree > 0 && <p className="muted ind-note">{sum.milFree} {sum.milFree === 1 ? 'volná továrna čeká' : 'volné továrny čekají'} na přiřazení k lince.</p>}
       </div>
       <aside className="prod-right">
-        <NewLinePicker sum={sum} eqs={eqs} planes={planes} />
+        <NewLinePicker sum={sum} eqs={eqs} planes={planes} ships={ships} />
         <section className="stock ind-stock prod-stock" aria-label="Sklad">
           <div className="sec-head"><h3>Sklad výzbroje</h3></div>
           <div className="stk-grid">

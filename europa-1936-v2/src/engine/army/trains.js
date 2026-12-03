@@ -6,6 +6,8 @@ import { getWorld } from '../world.js';
 import { C } from './constants.js';
 import { TRAINS } from '../../data/army/trains.js';
 import { geo } from './geo.js';
+import { Heap } from './heap.js';
+import { builtRailEdges } from './logistics.js';
 import { atWar } from './war.js';
 import { sameFaction } from '../dip/core.js';
 import { logAdd } from '../log.js';
@@ -14,7 +16,7 @@ export { TRAINS };
 
 const listOf = (state) => state.mil.trains || [];
 const patchTrains = (state, trains) => ({ ...state, mil: { ...state.mil, trains, ver: state.mil.ver + 1 } });
-const hasRailAt = (w, p) => w.rails.start[p] < w.rails.start[p + 1];
+const hasRailAt = (w, p, state) => w.rails.start[p] < w.rails.start[p + 1] || !!(state && state.ind && state.ind.rail && state.ind.rail[p]);
 const capProv = (state, o) => { const c = getWorld().owners[o].cap; return c && state.ctrl[c] === o ? c : 0; };
 
 /** Vlaky země `o`. */
@@ -23,29 +25,32 @@ export const trainsOf = (state, o) => listOf(state).filter((t) => t.o === o);
 export const trainById = (state, id) => listOf(state).find((t) => t.id === id) || null;
 
 /**
- * Vzdálenosti (km) po železnici z provincie `from` jen přes provincie pod kontrolou země `o` (Dijkstra s binární haldou).
+ * Vzdálenosti (km) po železnici z provincie `from` jen přes provincie pod kontrolou země `o` (Dijkstra).
  * Vrací Map provincie → km; s `goal` skončí, jakmile ho dosáhne.
  */
 export function railDistances(state, o, from, goal = 0) {
   const w = getWorld(), g = geo(w), dist = new Map([[from, 0]]);
   if (state.ctrl[from] !== o) return dist;
-  const heap = [[0, from]];
-  const push = (x) => { heap.push(x); let i = heap.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (heap[j][0] <= heap[i][0]) break; [heap[i], heap[j]] = [heap[j], heap[i]]; i = j; } };
-  const pop = () => {
-    const top = heap[0], last = heap.pop();
-    if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[i], heap[m]] = [heap[m], heap[i]]; i = m; } }
-    return top;
+  const extra = new Map();   // postavené tratě (S6) jako další spoje
+  for (const [a, b] of builtRailEdges(w, state.ind && state.ind.rail)) {
+    if (!extra.has(a)) extra.set(a, []);
+    if (!extra.has(b)) extra.set(b, []);
+    extra.get(a).push(b); extra.get(b).push(a);
+  }
+  const heap = new Heap();
+  heap.push(0, from);
+  const relax = (p, q, d) => {
+    if (state.ctrl[q] !== o) return;
+    const nd = d + g.distKm(p, q);
+    if (nd < (dist.has(q) ? dist.get(q) : Infinity)) { dist.set(q, nd); heap.push(nd, q); }
   };
-  while (heap.length) {
-    const [d, p] = pop();
+  while (heap.size) {
+    const [d, p] = heap.pop();
     if (d > dist.get(p)) continue;
     if (p === goal) break;
-    for (let k = w.rails.start[p]; k < w.rails.start[p + 1]; k++) {
-      const q = w.rails.to[k];
-      if (state.ctrl[q] !== o) continue;
-      const nd = d + g.distKm(p, q);
-      if (nd < (dist.has(q) ? dist.get(q) : Infinity)) { dist.set(q, nd); push([nd, q]); }
-    }
+    for (let k = w.rails.start[p]; k < w.rails.start[p + 1]; k++) relax(p, w.rails.to[k], d);
+    const ex = extra.get(p);
+    if (ex) for (const q of ex) relax(p, q, d);
   }
   return dist;
 }
@@ -61,7 +66,7 @@ const placeBlock = (state, o, p) => {
   const w = getWorld();
   if (!(p >= 1 && p <= w.L)) return 'Neznámá provincie.';
   if (state.ctrl[p] !== o) return 'Vlak smí jen do provincie, kterou kontrolujete.';
-  if (!hasRailAt(w, p)) return 'V provincii nevede železnice.';
+  if (!hasRailAt(w, p, state)) return 'V provincii nevede železnice.';
   return null;
 };
 

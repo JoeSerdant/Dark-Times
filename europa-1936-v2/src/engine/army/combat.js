@@ -136,6 +136,8 @@ function capture(ctx, captor, P, h, k) {
 }
 
 const reconOf = (ctx, ids) => ids.reduce((s, id) => s + statsOf(ctx.mil, ctx.divs[id]).rec, 0);
+/** P19: body průzkumu z průzkumných letounů země první divize strany nad státem bitvy. */
+const airRecon = (ctx, ids, p) => { const r = ctx.state.air && ctx.state.air.rec; if (!r || !ids.length) return 0; const d = ctx.divs[ids[0]]; return r[`${d.o}:${getWorld().provState[p]}`] || 0; };
 
 /** Obnoví seznamy útočníků a obránců bitvy. */
 function refreshSides(ctx, b) {
@@ -224,7 +226,7 @@ function fightOne(ctx, bid) {
   const dirs = Math.max(1, origins.size);
   const W = TERRAIN_RULES[t].width * (1 + C.DIR_WIDTH * (dirs - 1));
   const fa = pickFront(ctx, att, W), fd = pickFront(ctx, dep, W);
-  const recA = reconOf(ctx, att), recD = reconOf(ctx, dep);
+  const recA = reconOf(ctx, att) + airRecon(ctx, att, b0.p), recD = reconOf(ctx, dep) + airRecon(ctx, dep, b0.p);   // P19: průzkum ze vzduchu
   // M77: taktiky stran (nová volba každých TACTIC_HOURS hodin bitvy)
   let ta = b0.ta, td = b0.td;
   if (!ta || !td || b0.hrs % C.TACTIC_HOURS === 0) {

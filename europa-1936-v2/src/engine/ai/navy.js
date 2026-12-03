@@ -1,6 +1,9 @@
 // AI: námořnictvo (M27). Používá stejné příkazy jako hráč: build (loděnice), addLine / setLineFactories (lodní linky), formFleet.
 import { getWorld } from '../world.js';
-import { NAVY_NATIONAL, SHIP_IDS } from '../../data/navy/index.js';
+import { NAVY_NATIONAL, SHIP_IDS, SHIPS } from '../../data/navy/index.js';
+import { isUnlocked } from '../research/core.js';
+import { freeMode } from './free.js';
+
 import { build } from '../industry/commands.js';
 import { addLine, setLineFactories } from '../industry/commands.js';
 import { industryOf } from '../industry/selectors.js';
@@ -13,6 +16,11 @@ import { NAV } from '../nav/constants.js';
 import { powerOf, deckOf } from '../nav/core.js';
 import { reservedFleets } from './invasion.js';
 import { AI } from './constants.js';
+import { admiralsOf, admiralOfFleet, admiralCost, hireAdmiralBlock, hireAdmiral, assignAdmiral } from '../nav/admirals.js';
+import { GEN_HIRE } from '../army/hire.js';
+
+/** P19: cílový počet nových tříd ve volné hře jako podíl jiné třídy: lehké křižníky podle křižníků, bitevní křižníky a superbitevní lodě podle bitevních. */
+const NEW_SHIP_SHARE = { cl: ['ca', 0.6], bc: ['bb', 0.5], shbb: ['bb', 0.25] };
 
 /** Stát s přístavem a volným slotem pro loděnici (úroveň přístavu, pak počet volných slotů); 0 = žádný. */
 function dockState(state, o) {
@@ -41,7 +49,7 @@ export function aiNavy(state, o) {
   }
   // lodní linky: volné loděnice na loď s největším deficitem proti cílovému složení
   sum = industryOf(state, o);
-  const years = state.tick / 8766;
+  const years = state.tick / 8766, free19 = freeMode(state);
   let free = Math.min(6, sum.dockFree);
   while (free > 0) {
     const have = {};
@@ -49,7 +57,9 @@ export function aiNavy(state, o) {
     for (const l of sum.lines) if (l.naval) have[l.eq] += l.fac * 3;
     let pick = '', pk = -Infinity;
     for (const k of SHIP_IDS) {
-      const target = (def.ships[k] || 0) * (1 + 0.15 * years) + (k === 'tr' ? 2 + convoysOf(state, o).need : 0);
+      if ((SHIPS[k].free && !free19) || !isUnlocked(state, o, SHIPS[k].unlock)) continue;   // P19: nové třídy jen ve volné hře a po technologii
+      const base = def.ships[k] || (free19 ? NEW_SHIP_SHARE[k] && (def.ships[NEW_SHIP_SHARE[k][0]] || 0) * NEW_SHIP_SHARE[k][1] : 0) || 0;
+      const target = base * (1 + 0.15 * years) + (k === 'tr' ? 2 + convoysOf(state, o).need : 0);
       const d = (target - have[k]) / Math.max(1, target);
       if (d > pk) { pk = d; pick = k; }
     }
@@ -116,4 +126,26 @@ function aiRaids(state, o) {
     state = setFleetMission(state, i, t.m);   // M81: nájezdy na cizí konvoje, doprovod vlastních
   }
   return state;
+}
+
+/** P19: ve volné hře AI jednou týdně přidělí volné admirály nejsilnějším flotilám bez velení a najme dalšího, když flotila zůstane
+ *  bez admirála a země má dost politické moci (stejné příkazy jako hráč). V historické hře admirály nepoužívá (dějiny se nemění). */
+export function aiAdmirals(state, o) {
+  if (!freeMode(state) || (Math.floor(state.tick / 24) + o) % 7 !== 4) return state;
+  const fl = [];
+  state.nav.fleets.forEach((f, i) => { if (f && f.o === o && !f.ships.tr && !admiralOfFleet(state, i)) fl.push(i); });
+  if (!fl.length) return state;
+  fl.sort((a, b) => powerOf(state.nav.fleets[b].ships).hp - powerOf(state.nav.fleets[a].ships).hp || a - b);
+  const free = admiralsOf(state, o).filter((a) => !a.f).sort((a, b) => b.sk - a.sk || a.id - b.id);
+  let n = state;
+  for (const i of fl) {
+    const a = free.shift();
+    if (a) { n = assignAdmiral(n, a.id, i); continue; }
+    if (!hireAdmiralBlock(n, o) && n.pol.own[o].pp >= admiralCost(n, o) + GEN_HIRE.AI_RESERVE) {
+      const h = hireAdmiral(n, o);
+      if (h !== n) n = assignAdmiral(h, h.nav.adm[h.nav.adm.length - 1].id, i);
+    }
+    break;   // nejvýš jedno najmutí týdně
+  }
+  return n;
 }

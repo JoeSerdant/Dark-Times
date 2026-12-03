@@ -72,6 +72,8 @@ export function missionBlock(state, id, m, to) {
   if (!wg) return 'Křídlo neexistuje.';
   if (!m) return null;
   if (!roleOk(wg.t, m)) return 'Tento typ letadel tuto misi nelétá.';
+  if (m === 'tr') return to === wg.s ? null : 'Výcvik probíhá nad vlastním letištěm.';   // P19
+  if (m === 'kam' && !isUnlocked(state, wg.o, 'air_kam')) return 'Sebeobětní útoky vyžadují technologii Sebeobětní útoky.';   // P19
   if (!isInt(to) || to < 1 || to >= w.states.length) return 'Zvolte cílový stát.';
   const km = stateKm(wg.s, to);
   if (km > PLANES[wg.t].range) return `Mimo dolet (${Math.round(km)} z ${PLANES[wg.t].range} km).`;
@@ -79,7 +81,11 @@ export function missionBlock(state, id, m, to) {
     const e = state.stateOwner[to];
     if (!e || !atWar(state.mil, wg.o, e)) return 'Bombardovat lze jen stát země, se kterou jste ve válce.';
   }
-  if (m === 'nav' && !seasOfState(to).length) return 'Úder na lodě míří na moře u pobřeží – zvolte pobřežní stát.';   // F4c
+  if ((m === 'nav' || m === 'npat' || m === 'kam') && !seasOfState(to).length) return 'Úder na lodě míří na moře u pobřeží – zvolte pobřežní stát.';   // F4c; P19: hlídky a sebeobětní útok
+  if (m === 'log') {   // P19: úder na zásobování nepřítele
+    const e = state.stateOwner[to], c = state.ctrl[w.states[to].cap];
+    if (!(e && atWar(state.mil, wg.o, e)) && !(c && atWar(state.mil, wg.o, c))) return 'Úder na zásobování jen nad státem nepřítele.';
+  }
   if (m === 'port') {   // S9: úder na přístav nepřítele
     const e = state.stateOwner[to];
     if (!e || !atWar(state.mil, wg.o, e)) return 'Úder na přístav jen na stát země, se kterou jste ve válce.';

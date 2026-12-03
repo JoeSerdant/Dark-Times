@@ -23,6 +23,8 @@ import { weatherOverState } from '../weather.js';
 import { darkShareState } from '../night.js';
 
 const key = (o, s) => `${o}:${s}`;
+const STRIKE19 = new Set(['log', 'kam', 'sup', 'rec', 'npat']);   // P19: další mise, na které útočí nepřátelské stíhání
+const navField = (t) => (PLANES[t].nav ? 'nav' : 'cas');   // P19: námořní letouny útočí na lodě svou námořní silou
 
 export function airDay(state) {
   const air = state.air, w = getWorld();
@@ -65,7 +67,7 @@ export function airDay(state) {
   for (const wg of wings) if (wg && wg.m === 'int') intc.set(key(wg.o, wg.to), (intc.get(key(wg.o, wg.to)) || 0) + power(wg, 'atk') * AIR.INT_MULT);
   const foesInt = (o, s) => { let e = 0; for (const [k, v] of intc) { const [p, z] = k.split(':').map(Number); if (z === s && p !== o && atWar(state.mil, o, p)) e += v; } return e; };
   const strikers = new Set();   // `${o}:${s}` – země s údernými misemi nad státem (stíhání má co stíhat)
-  for (const wg of wings) if (wg && (wg.m === 'cas' || wg.m === 'bomb' || wg.m === 'nav' || wg.m === 'port')) strikers.add(key(wg.o, wg.to));
+  for (const wg of wings) if (wg && (wg.m === 'cas' || wg.m === 'bomb' || wg.m === 'nav' || wg.m === 'port' || STRIKE19.has(wg.m))) strikers.add(key(wg.o, wg.to));
   const enemyStrikes = (o, s) => { for (const k of strikers) { const [p, z] = k.split(':').map(Number); if (z === s && p !== o && atWar(state.mil, o, p)) return true; } return false; };
   // P19: protiletadlová palba divizí – součet `aa` podle státu a vlastníka (jen když létají bitevní letouny)
   let divAA = null;
@@ -84,6 +86,10 @@ export function airDay(state) {
     for (const [k, v] of divAA) { const [p, z] = k.split(':').map(Number); if (z === s && p !== o && atWar(state.mil, o, p)) e += v; }
     return e;
   };
+  // P19: námořní hlídky – síla hlídkových letounů nad pobřežním státem (zesílí vlastní údery na lodě u něj)
+  const spot = new Map();
+  for (const wg of wings) if (wg && wg.m === 'npat') spot.set(key(wg.o, wg.to), (spot.get(key(wg.o, wg.to)) || 0) + power(wg, 'nav'));
+  const spotK = (o, s) => 1 + AIR.SPOT_MAX * Math.min(1, (spot.get(key(o, s)) || 0) / AIR.SPOT_REF);
   // F4c: úder na lodě – nepřátelské flotily v mořích u cílového státu
   const fleetsNear = (o, s) => (state.nav ? state.nav.fleets.map((f, i) => (f && atWar(state.mil, o, f.o) && seasOfState(s).includes(f.p) ? i : 0)).filter(Boolean) : []);
   const navStrikes = [];
@@ -98,7 +104,7 @@ export function airDay(state) {
   const cover = (o, s, e) => ((patrol.get(key(o, s)) || 0) + AIR.COVER_K) / ((patrol.get(key(o, s)) || 0) + e + AIR.COVER_K);
 
   // 3) mise: ztráty, podpora pozemních bojů, bombardování
-  const sup = {};
+  const sup = {}, ls = {}, drop = {}, rec = {};   // P19: úder na zásobování, zásobování ze vzduchu, průzkum
   const aces = [];
   const bombs = new Map();       // `${e}` → { power, from, s }
   for (let id = 1; id < wings.length; id++) {
@@ -119,16 +125,26 @@ export function airDay(state) {
       }
     } else if (wg.m === 'int') {
       if (enemyStrikes(wg.o, wg.to)) frac += AIR.LOSS_INT * 0.5;   // F4c: stíhači utrží ztráty jen v boji s údernými letadly
+    } else if (wg.m === 'tr') {
+      frac += AIR.TRAIN_ACC;   // P19: výcvik nad vlastním letištěm – nehody (zkušenosti letectva rostou v doktrínách jako při misi)
     } else {
       const rocket = !!PLANES[wg.t].rocket;   // M82: raketu nikdo nezastaví, ale letí jen jednou
       const cov = rocket ? 1 : cover(wg.o, wg.to, e + foesInt(wg.o, wg.to) * tm.exp);   // F4c: nepřátelské stíhání oslabí krytí úderných misí
       frac = rocket ? AIR.ROCKET_USE : frac + AIR.LOSS_INT * (1 - cov);
       const tgt = state.stateOwner[wg.to];   // S8: protiletadlová obrana nepřátelského státu sestřeluje bombardéry a bitevní letouny
-      if (!rocket && (wg.m === 'bomb' || wg.m === 'cas' || wg.m === 'port') && tgt && tgt !== wg.o && atWar(state.mil, wg.o, tgt)) frac += AIR.AA_LOSS * aaOf(state.ind, wg.to) * tm.exp;
+      if (!rocket && (wg.m === 'bomb' || wg.m === 'cas' || wg.m === 'port' || wg.m === 'log') && tgt && tgt !== wg.o && atWar(state.mil, wg.o, tgt)) frac += AIR.AA_LOSS * aaOf(state.ind, wg.to) * tm.exp;
       if (wg.m === 'nav') {
         const near = fleetsNear(wg.o, wg.to);
-        if (near.length) { frac += AIR.LOSS_NAV; navStrikes.push({ ids: near, p: power(wg, 'cas') * cov }); }
+        if (near.length) { frac += AIR.LOSS_NAV; navStrikes.push({ ids: near, p: power(wg, navField(wg.t)) * cov * spotK(wg.o, wg.to) }); }   // P19: námořní letouny a hlídky
       }
+      if (wg.m === 'kam') {   // P19: sebeobětní útok – mnohem silnější úder, ale část křídla se nevrátí
+        const near = fleetsNear(wg.o, wg.to);
+        if (near.length) { frac += AIR.KAM_USE; navStrikes.push({ ids: near, p: power(wg, navField(wg.t)) * cov * spotK(wg.o, wg.to) * AIR.KAM_MULT }); }
+      }
+      if (wg.m === 'npat' && fleetsNear(wg.o, wg.to).length) frac += AIR.LOSS_NAV * 0.3;   // P19: hlídky nad nepřátelskými loďmi
+      if (wg.m === 'log') ls[key(wg.o, wg.to)] = (ls[key(wg.o, wg.to)] || 0) + power(wg, 'cas') * cov;   // P19: úder na zásobování
+      if (wg.m === 'sup') drop[key(wg.o, wg.to)] = (drop[key(wg.o, wg.to)] || 0) + power(wg, 'sup') * cov;   // P19: zásobování ze vzduchu
+      if (wg.m === 'rec') rec[key(wg.o, wg.to)] = (rec[key(wg.o, wg.to)] || 0) + power(wg, 'rec') * cov;   // P19: průzkum
       if (wg.m === 'port') {   // S9: úder na přístav – flotily, které stojí v přístavních vodách cíle (bez cesty), dostanou víc
         const ports = portSeas(wg.to), near = state.nav ? state.nav.fleets.map((f, i) => (f && !f.path.length && ports.has(f.p) && atWar(state.mil, wg.o, f.o) ? i : 0)).filter(Boolean) : [];
         if (near.length) { frac += AIR.LOSS_NAV; navStrikes.push({ ids: near, p: power(wg, PLANES[wg.t].cas > PLANES[wg.t].bomb ? 'cas' : 'bomb') * cov * AIR.PORT_K }); }
@@ -148,6 +164,7 @@ export function airDay(state) {
         }
       }
     }
+    if (!PLANES[wg.t].rocket) frac += AIR.WX_ACC * Math.max(0, 1 - wxAir(wg)) * tm.fly;   // P19: nehody za špatného počasí
     const raw = wg.n * frac + wg.c;
     const lost = Math.min(wg.n, Math.floor(raw));
     wings[id] = lost || raw !== wg.c || newA !== (wg.a || 0) ? { ...wg, n: wg.n - lost, c: raw - lost, a: newA } : wg;
@@ -176,6 +193,9 @@ export function airDay(state) {
   }
   const supOut = {};
   for (const k in sup) supOut[k] = Math.min(AIR.CAS_MAX, sup[k] * AIR.CAS_COEF);
+  const capMap = (m, coef, max) => { const o = {}; for (const k in m) { const v = Math.round(Math.min(max, m[k] * coef) * 1000) / 1000; if (v > 0) o[k] = v; } return o; };
+  const lsOut = capMap(ls, AIR.LS_COEF, AIR.LS_MAX), dropOut = capMap(drop, AIR.DROP_COEF, AIR.DROP_MAX), recOut = capMap(rec, AIR.REC_COEF, AIR.REC_MAX);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b || {});
 
   // 4) bombardování: podpora války, stabilita a sklady cíle; S8: poškození továren bombardovaného státu (`ind.dmg`, menší s protiletadlovou obranou)
   let pol = state.pol, mil = state.mil, next = state, dmg = state.ind.dmg || {}, dmgOwn = false;
@@ -204,6 +224,10 @@ export function airDay(state) {
   const changedSup = JSON.stringify(supOut) !== JSON.stringify(air.sup);
   const az = zonePowers(w, patrol, intc);   // S8: vzdušné zóny (stejný objekt, když se nic nezměnilo)
   const out = { ...air, wings, pool, sup: changedSup ? supOut : air.sup, az: JSON.stringify(az) === JSON.stringify(air.az) ? air.az : az, ver: air.ver + 1 };
+  for (const [f, v] of [['ls', lsOut], ['drop', dropOut], ['rec', recOut]]) {   // P19: jen neprázdné (starší stavy je nemají)
+    if (same(v, air[f])) continue;
+    if (Object.keys(v).length) out[f] = v; else delete out[f];
+  }
   const made = nukeProduction(state);   // M82: výroba atomových bomb
   if (made) out.nuke = made.nuke;
   const player = state.player ? w.ownerIdx[state.player] : 0;

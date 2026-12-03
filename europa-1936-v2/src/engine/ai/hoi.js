@@ -11,6 +11,7 @@ import { coastStatesOf, enemyMines, homeSeas, powerOf } from '../nav/core.js';
 import { setMission } from '../air/commands.js';
 import { stateKm, seasOfState } from '../air/core.js';
 import { orderRail, railBlock } from '../army/commands.js';
+import { isUnlocked } from '../research/core.js';
 import { build, buildFort, hasRail, provLevel } from '../industry/commands.js';
 import { buildRoom, fortRoom } from '../industry/selectors.js';
 import { reservedFleets } from './invasion.js';
@@ -93,7 +94,12 @@ export function aiAirMissions(state, o) {
   for (const wg of state.air.wings) {
     if (!wg || wg.o !== o) continue;
     const range = PLANES[wg.t].range;
-    if (wg.m === 'nav' && !navStrikeTarget(state, o, wg.s, range)) { state = setMission(state, wg.id, null); continue; }   // cíl odplul – křídlo se vrátí k běžným misím
+    if ((wg.m === 'nav' || wg.m === 'npat' || wg.m === 'kam') && !navStrikeTarget(state, o, wg.s, range)) { state = setMission(state, wg.id, null); continue; }   // cíl odplul – křídlo se vrátí k běžným misím (P19: i hlídky a sebeobětní útok)
+    if (wg.t === 'nhl' || wg.t === 'nbo') {   // P19: námořní letouny (jen volná hra je vyrábí): hlídky a údery na lodě vždy, když je cíl
+      const ns = navStrikeTarget(state, o, wg.s, range), m = wg.t === 'nhl' ? 'npat' : isUnlocked(state, o, 'air_kam') && wg.id % 3 === 0 ? 'kam' : 'nav';
+      if (ns && seasOfState(ns).length && (wg.m !== m || wg.to !== ns)) state = setMission(state, wg.id, m, ns);
+      continue;
+    }
     if (wg.m === 'int' && !interceptTarget(state, o, wg.s, range)) { state = setMission(state, wg.id, null); continue; }
     if (wg.m === 'port' && !portStrikeTarget(state, o, wg.s, range)) { state = setMission(state, wg.id, null); continue; }   // S9: flotila odplula
     if (!state.ai.hist && wg.t === 'str' && wg.m !== 'port' && wg.id % AI.S9_PORT_EVERY === 0) {   // jen volná historie: s historickou AI by ochromení flotil změnilo průběh války   // S9: každé tolikáté křídlo strategických bombardérů udeří na přístav s flotilou

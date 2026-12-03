@@ -8,7 +8,7 @@ import { EQUIP } from '../army/equipment.js';
 import { IDEOLOGIES } from '../countries.js';
 import { SPIRITS } from './spirits.js';
 
-const MOD = { stab: 'stabilita', ws: 'podpora války', cons: 'spotřební zboží', build: 'stavby', prod: 'výroba', extract: 'těžba', imp: 'cena dovozu', man: 'lidská síla', research: 'výzkum' };
+const MOD = { stab: 'stabilita', ws: 'podpora války', cons: 'spotřební zboží', build: 'stavby', prod: 'výroba', extract: 'těžba', imp: 'cena dovozu', man: 'lidská síla', research: 'výzkum', mob: 'rychlost mobilizace' };
 const sign = (v) => (v > 0 ? '+' : '−');
 const pct = (v) => `${sign(v)}${Math.round(Math.abs(v) * 1000) / 10} %`;
 

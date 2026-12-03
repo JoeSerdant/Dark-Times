@@ -131,7 +131,7 @@ const GER_B = [
   ] },
   { prio: 2, list: [
     ['ger_spy', 'Vojenská rozvědka', 35, ['ger_conscr'], [pp(40), xp('land', 15)], { ai: 12 }],
-    ['ger_rhine', 'Návrat do Porýní', 35, [], [ws(0.06), stab(0.04), { t: 'remil' }], { ai: 6, info: 'Vojáci znovu na západní hranici (konec demilitarizovaného pásma).' }],
+    ['ger_rhine', 'Návrat do Porýní', 35, [], [ws(0.06), stab(0.04), { t: 'remil' }], { ai: 6, by: { noDmz: 1 }, info: 'Vojáci znovu na západní hranici (konec demilitarizovaného pásma). Když už pásmo zmizelo, cíl se přeskočí.' }],
     ['ger_prop', 'Ministerstvo propagandy', 35, ['ger_rhine'], [spirit('f_propaganda')]],
     ['ger_axis', 'Osa Berlín–Řím', 35, ['ger_prop'], [rel('ITA', 50), pp(30)]],
     ['ger_danube', 'Podunajská spolupráce', 35, ['ger_axis'], [rel('HUN', 40), rel('ROM', 30), rel('BUL', 30)]],

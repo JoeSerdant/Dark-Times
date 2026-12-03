@@ -207,7 +207,7 @@ function StateTrains({ p }) {
   const w = getWorld(), me = playerIdx(state);
   if (!me) return null;
   const list = trainsView(state, me), stock = state.mil.stock[me] || {};
-  const here = state.ctrl[p] === me && w.rails.start[p] < w.rails.start[p + 1];
+  const here = state.ctrl[p] === me && (w.rails.start[p] < w.rails.start[p + 1] || !!(state.ind.rail && state.ind.rail[p]));
   if (!list.length && !(here && TRAIN_IDS.some((k) => (stock[TRAINS[k].eq] || 0) >= 1))) return null;
   return (
     <section className="state-occ">

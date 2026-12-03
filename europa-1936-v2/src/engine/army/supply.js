@@ -12,6 +12,8 @@ import { statsOf, modsOf } from './unit.js';
 import { friendsOf } from '../dip/accessCore.js';
 import { seaPorts } from '../nav/core.js';
 import { builtRailEdges } from './logistics.js';
+import { atWar } from './war.js';
+import { AIR } from '../air/constants.js';
 
 const cache = new Map();   // země → { sig, reach }
 const railSigs = new WeakMap();
@@ -146,9 +148,26 @@ function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null
 }
 
 /** Denní krok: spočítá zásobování a upraví `sup` a `sg` divizí. */
+/** P19: úder na zásobování podle státu: Map stát → [[útočník, podíl]]. */
+function lsIndex(ls) {
+  const m = new Map();
+  for (const k in ls) { const [o, s] = k.split(':').map(Number); if (!m.has(s)) m.set(s, []); m.get(s).push([o, ls[k]]); }
+  return m;
+}
+
+/** P19: kapacita zásob provincie divize `d` se zásobováním ze vzduchu (přičte se) a s nepřátelským úderem na zásobování (ubere podíl). */
+function airSupply(cap, drop, lsBy, mil, d) {
+  const s = getWorld().provState[d.p];
+  if (drop) cap += drop[`${d.o}:${s}`] || 0;
+  const l = lsBy && lsBy.get(s);
+  if (l) { let v = 0; for (const [x, k] of l) if (atWar(mil, x, d.o)) v += k; if (v > 0) cap *= 1 - Math.min(AIR.LS_MAX, v); }
+  return cap;
+}
+
 export function dailySupply(ctx) {
   const mil = ctx.mil;
   const need = new Map(), reachOf = new Map();
+  const air = ctx.state.air, drop = air && air.drop, lsBy = air && air.ls ? lsIndex(air.ls) : null;   // P19: zásobování ze vzduchu, úder na zásobování
   const key = (o, p) => o * 4096 + p;
   for (let id = 1; id < ctx.divs.length; id++) {
     const d = ctx.divs[id];
@@ -163,7 +182,8 @@ export function dailySupply(ctx) {
     if (!d) continue;
     let reach = reachOf.get(d.o);
     if (!reach) { reach = supplyFlow(ctx.ctrl, d.o, undefined, ctx.state.dip ? friendsOf(ctx.state.dip, d.o) : null, seaPorts(ctx.state, d.o)); reachOf.set(d.o, reach); }
-    const cap = reach[d.p] * C.SUP_CAPACITY;
+    let cap = reach[d.p] * C.SUP_CAPACITY;
+    if (drop || lsBy) cap = airSupply(cap, drop, lsBy, mil, d);
     const n = need.get(key(d.o, d.p)) || 0;
     const ratio = n <= 0 ? 1 : Math.min(1, cap / n);
     const sg = ratio >= 0.999 ? Math.min(C.SUP_GRACE, d.sg + 24 * C.SUP_GRACE_REFILL) : Math.max(0, d.sg - 24);

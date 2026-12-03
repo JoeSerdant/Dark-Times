@@ -52,6 +52,18 @@ export const NAV = {
   PREP_DAYS: 20,        // dní přípravy vylodění na 100 % (divize stojí v přístavu)
   PREP_MIN: 0.5,        // nejmenší příprava, se kterou divize vyplují na nepřátelské pobřeží
   PREP_ORG: 0.5,        // ztráta organizace při vylodění bez přípravy (× chybějící příprava)      // pobřežní pevnost: vyloďující se divize ztratí tento podíl organizace za úroveň
+  // P19: kritické zásahy a admirálové
+  CRIT_K: 1.5,          // denní šance flotily v bitvě na kritický zásah = tolikrát její denní ztráta (nejvýš CRIT_MAX)
+  CRIT_MAX: 0.3,
+  CRIT_DMG: 0.08,       // poškození flotily navíc při kritickém zásahu
+  CRIT_SINK: 0.15,      // šance, že kritický zásah potopí nejtěžší loď flotily (výbuch muničního skladu)
+  ADM_FIRE: 0.04,       // palba flotily za každou úroveň admirála
+  ADM_DEF: 0.02,        // o tolik méně ztrát utrpí flotila za každou úroveň admirála
+  ADM_PP: 20,           // politická moc za najmutí admirála …
+  ADM_STEP: 10,         // … a za každého admirála, kterého země už má, navíc
+  ADM_MAX_SK: 5,        // nejvyšší úroveň admirála
+  ADM_XP_BATTLE: 0.12,  // zkušenosti admirála za den bitvy (další úroveň potřebuje tolik, kolik je současná úroveň)
+  ADM_XP_MIS: 0.01,     // zkušenosti za den flotily na misi
 };
 
 /** Mise flotil (M81): '' = bez mise (drží oblast). */

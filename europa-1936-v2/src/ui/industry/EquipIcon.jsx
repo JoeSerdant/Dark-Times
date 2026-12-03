@@ -45,10 +45,18 @@ const SHAPES = {
   bit: PLANE(19, [-9, 9]),
   tac: PLANE(17, [-8, 8], false),
   str: PLANE(23, [-15, -8, 8, 15]),
+  tst: <g>{PLANE(18, [-7, 7])}<path d="M17 8 V17 M31 8 V17" stroke="currentColor" strokeWidth="1.2" /></g>,   // P19: těžký stíhač (dvoumotorový)
+  nbo: <g>{PLANE(19, [-8, 8], false)}<rect x="22.5" y="17" width="3" height="10" rx="1.4" opacity="0.75" /></g>,   // P19: námořní bombardér s torpédem
+  trn: <g>{PLANE(22, [-10, 10], false)}<path d="M21 6 H27 V24 H21 Z" opacity="0.65" /></g>,   // P19: dopravní letoun
+  prz: <g>{PLANE(14, [])}<circle cx="24" cy="19" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.4" /></g>,   // P19: průzkumný letoun s kamerou
+  nhl: <g>{PLANE(23, [-9, 9])}<path d="M14 27 H22 M26 27 H34" stroke="currentColor" strokeWidth="2" /></g>,   // P19: hydroplán (plováky)
   rak: <g><path d="M24 1 L28 9 V24 L24 22 L20 24 V9 Z" /><path d="M20 18 L15 27 L20 25 Z M28 18 L33 27 L28 25 Z" /><path d="M22 25 L24 30 L26 25 Z" opacity="0.7" /></g>,
   dd: SHIP(19, <g><path d="M14 20 V16 H24 V20 Z M26 20 V17 H31 V20 Z" /><rect x="18" y="12" width="2.5" height="4" /><path d="M31 18 L38 16" stroke="currentColor" strokeWidth="2" /></g>),
   ca: SHIP(21, <g><path d="M12 20 V15 H30 V20 Z" /><path d="M18 15 V10 H24 V15 Z" /><rect x="26" y="11" width="2.5" height="4" /><path d="M30 17 L39 15 M12 17 L5 15" stroke="currentColor" strokeWidth="2" /></g>),
   bb: SHIP(23, <g><path d="M10 20 V14 H34 V20 Z" /><path d="M17 14 V7 H25 V14 Z" /><rect x="27" y="9" width="3" height="5" /><path d="M34 16 L44 14 M34 18 L44 16 M10 16 L2 14 M10 18 L2 16" stroke="currentColor" strokeWidth="1.8" /></g>),
+  cl: SHIP(20, <g><path d="M13 20 V16 H28 V20 Z" /><rect x="19" y="12" width="2.5" height="4" /><path d="M28 18 L36 16 M13 18 L7 16" stroke="currentColor" strokeWidth="1.6" /></g>),   // P19: lehký křižník
+  bc: SHIP(23, <g><path d="M9 20 V15 H33 V20 Z" /><path d="M17 15 V9 H24 V15 Z" /><rect x="26" y="10" width="2.5" height="5" /><path d="M33 17 L44 15 M9 17 L2 15" stroke="currentColor" strokeWidth="1.8" /></g>),   // P19: bitevní křižník (štíhlejší než bitevní loď)
+  shbb: SHIP(24, <g><path d="M8 20 V13 H36 V20 Z" /><path d="M16 13 V5 H26 V13 Z" /><rect x="28" y="7" width="3.5" height="6" /><path d="M36 15 L46 13 M36 17.5 L46 15.5 M8 15 L1 13 M8 17.5 L1 15.5" stroke="currentColor" strokeWidth="2.2" /></g>),   // P19: superbitevní loď
   ss: <g><path d="M3 19 Q24 12 45 19 Q24 24 3 19 Z" /><path d="M20 15 V10 H27 L28 15 Z" /><rect x="23" y="5" width="1.6" height="5" /></g>,
   cv: SHIP(23, <g><path d="M1 17 H47 V20 H1 Z" /><path d="M31 17 V11 H36 V17 Z" /><path d="M8 15 L13 15 L10.5 14 Z M18 15 L23 15 L20.5 14 Z" /></g>),
   tr: SHIP(20, <g><path d="M8 20 V13 H28 V20 Z" /><path d="M30 20 V15 H38 V20 Z" /><rect x="32" y="10" width="3" height="5" /><path d="M14 13 V8 M22 13 V8" stroke="currentColor" strokeWidth="1.6" /></g>),

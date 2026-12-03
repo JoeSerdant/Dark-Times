@@ -10,7 +10,7 @@ import { fmtNum } from '../format.js';
 import { Screen } from '../common/Screen.jsx';
 
 const pct = (v) => `${Math.round(v * 100)} %`;
-const MODS = { stab: 'stabilita', ws: 'podpora války', cons: 'spotřební zboží', build: 'stavby', prod: 'výroba', extract: 'těžba', imp: 'cena dovozu', man: 'lidská síla', research: 'výzkum' };
+const MODS = { stab: 'stabilita', ws: 'podpora války', cons: 'spotřební zboží', build: 'stavby', prod: 'výroba', extract: 'těžba', imp: 'cena dovozu', man: 'lidská síla', research: 'výzkum', mob: 'rychlost mobilizace' };
 const MODS_ARMY = { atk: 'útok divizí', def: 'obrana divizí', planCap: 'strop plánování', planGain: 'rychlost plánování', supUse: 'spotřeba zásob', speed: 'rychlost divizí', orgRegen: 'obnova organizace', atkArm: 'útok obrněných', atkInf: 'útok pěchoty', defInf: 'obrana pěchoty', hillAtk: 'útok v kopcích', hillDef: 'obrana v kopcích' };
 const MODS_DOC = { ...MODS_ARMY, fire: 'palba flotil', raid: 'nájezdy na konvoje', escort: 'krytí konvojů', patrol: 'síla hlídek', cas: 'podpora bojů ze vzduchu', bomb: 'bombardování' };   // F4: náčelníci štábů
 const modText = (mod, army, doc) => [...Object.entries(mod || {}).map(([k, v]) => [MODS[k], v]), ...Object.entries(army || {}).map(([k, v]) => [MODS_ARMY[k], v]), ...Object.entries(doc || {}).map(([k, v]) => [MODS_DOC[k] || k, v])].map(([n, v]) => `${n} ${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)} %`).join(', ');
@@ -76,6 +76,11 @@ function Law({ cat, open, onOpen }) {
         <span className="pol-slot-ic"><Icon name={LAW_ICON[cat.cat] || 'gavel'} size={26} /></span>
         <span className="pol-slot-txt"><i>{cat.n}</i><b>{cur.n}</b><em>{Object.keys(cur.mod).length ? modText(cur.mod) : 'bez příplatků'}</em></span>
       </button>
+      {cat.mob ? (   /* P19: rychlost mobilizace – vyšší odvod se v přílivu branců projevuje postupně */
+        <div className="fl-deck pol-mob" title={`Mobilizace: vyšší odvod se v přílivu branců projeví plně za ${cat.mob.days} d. Válečná ekonomika a totální mobilizace ji zrychlují.`}>
+          <Icon name="recruit" size={13} /><span className="deck-bar"><i style={{ width: `${Math.round(cat.mob.done * 100)}%`, background: '#c9a94f' }} /></span><b>{Math.round(cat.mob.done * 100)} %</b>
+        </div>
+      ) : null}
       {open ? <Picker options={cat.options} onPick={(id) => changeLaw(cat.cat, id)} mods={(o) => (Object.keys(o.mod).length ? modText(o.mod) : '')} cost={(o) => (o.pp ? `${o.pp} PM` : 'zdarma')} activeText="platí" /> : null}
     </section>
   );

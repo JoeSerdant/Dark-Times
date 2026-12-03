@@ -125,7 +125,8 @@ describe('vedení bloku', () => {
 });
 
 describe('podmíněná kapitulace', () => {
-  const base = declareWar(s0, 'GER', 'POL');
+  const fresh = declareWar(s0, 'GER', 'POL');
+  const base = { ...fresh, tick: fresh.tick + 24 * 7 * Math.ceil(DIP.WAR_LOCK_DAYS / 7) };   // po zámku války (celé týdny – týdenní řada AI zůstane)
   const cx = (st) => W.land[W.states[st].cap].c[0];
   const pol = statesOf(base, POL).sort((a, b) => cx(a) - cx(b));
   const capS = W.provState[W.owners[POL].cap];
@@ -135,10 +136,16 @@ describe('podmíněná kapitulace', () => {
     for (const st of pol) { if (st === capS) continue; if (surrenderProgress(s, POL) >= p) break; s = occupy(s, GER, [st]); }
     return s;
   };
-  it('jde až od poloviny cesty ke kapitulaci', () => {
+  it('jde až od poloviny cesty ke kapitulaci a útočník ji v prvních měsících války odmítá', () => {
     expect(condBlock(s0, POL)).toMatch(/válce/);
     expect(condBlock(base, POL)).toMatch(/Nabídnout lze až/);
     expect(condBlock(base, GER)).toBeTruthy();
+    let s = fresh;
+    for (const st of pol) { if (st === capS) continue; if (surrenderProgress(s, POL) >= DIP.COND_MIN) break; s = occupy(s, GER, [st]); }
+    expect(condBlock(s, POL)).toBeNull();   // válka bez cíle (jen vyhlášená): zámek neplatí
+    const goal = { ...s, dip: { ...s.dip, goal: { ...s.dip.goal, [`${GER}>${POL}`]: 'conquest' }, since: { ...s.dip.since, [`${Math.min(GER, POL)}-${Math.max(GER, POL)}`]: s.tick } } };
+    expect(condBlock(goal, POL)).toMatch(/Útočník chce válku dokončit/);
+    expect(condBlock({ ...goal, tick: goal.tick + DIP.WAR_LOCK_DAYS * 24 }, POL)).toBeNull();
   });
   it('země odstoupí obsazené státy, válka pro ni skončí a zbytek zůstane samostatný', () => {
     const s = upTo(DIP.COND_MIN);

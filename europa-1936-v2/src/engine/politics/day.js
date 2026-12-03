@@ -4,7 +4,7 @@ import { LAWS, LAW_CATS, ADVISORS, ADV_SLOT_IDS, ADVISOR_IDS } from '../../data/
 import { hasWar } from '../army/war.js';
 import { tallyOwners } from '../industry/core.js';
 import { POL } from './constants.js';
-import { polModsOf, lawBlock, lawCtx, ppIncome, warStance, wearinessOf, threatWs } from './core.js';
+import { polModsOf, lawBlock, lawCtx, ppIncome, warStance, wearinessOf, threatWs, withLaw, mobHours } from './core.js';
 import { polBase } from './setup.js';
 import { partiesDay, ideologyOf, startIdeology } from './parties.js';
 import { POL_IDEO } from '../../data/politics/national.js';
@@ -65,7 +65,7 @@ function aiMove(state, o, own) {
     for (const cat of ['eco', 'con']) {
       const order = LAW_CATS[cat].order, at = order.indexOf(own.laws[cat]);
       for (let i = order.length - 1; i > at; i--) {
-        if (LAWS[cat][order[i]].ai !== false && !lawBlock(own, cat, order[i], ctx)) return { ...own, pp: own.pp - LAWS[cat][order[i]].pp, laws: { ...own.laws, [cat]: order[i] } };
+        if (LAWS[cat][order[i]].ai !== false && !lawBlock(own, cat, order[i], ctx)) return withLaw(state, o, { ...own, pp: own.pp - LAWS[cat][order[i]].pp }, cat, order[i]);   // P19: rychlost mobilizace
       }
     }
   }
@@ -86,7 +86,7 @@ function aiMove(state, o, own) {
   if (ctx.war) { want.push(['lab', fc ? 'forced' : 'over']); if (ctx.ideo === 'democracy') want.push(['prs', 'cens']); }
   for (const [cat, id] of want) {
     if (own.laws[cat] === id || lawBlock(own, cat, id, ctx)) continue;   // P11: hned, jak AI na zákon našetří
-    return { ...own, pp: own.pp - LAWS[cat][id].pp, laws: { ...own.laws, [cat]: id } };
+    return withLaw(state, o, { ...own, pp: own.pp - LAWS[cat][id].pp }, cat, id);
   }
   return null;
 }
@@ -101,6 +101,7 @@ export function politicsDay(state) {
     if (!cur) continue;
     let next = cur;
     if (o !== player) { const mv = aiMove(state, o, cur); if (mv) { next = mv; structural = true; } }
+    if (next.mob && state.tick - next.mob.t >= mobHours(state, o)) { const { mob, ...rest } = next; void mob; next = rest; }   // P19: mobilizace dokončena
     const t = targetsOf(state, o, next, tally[o].occ);
     const stab = step(next.stab, t.stab, POL.DRIFT), ws = step(next.ws, t.ws, POL.DRIFT);
     const pp = Math.min(POL.PP_MAX, next.pp + ppIncome(next.stab));   // P12: příjem podle stability
