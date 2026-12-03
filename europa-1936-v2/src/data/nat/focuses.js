@@ -11,8 +11,12 @@ import { moreRows4 } from './focuses_more4.js';
 import { BIG_TREES, GROW, DEFAULT_BIG, grow } from './focuses_big.js';
 import { XL_GROW, XL_SMALL } from './focuses_xl.js';
 import { ALT_GROW, MOD_GROW } from './focuses_alt.js';
+import { EURO_GROW } from './focuses_euro.js';
+import { uniqueNames } from './focuses_names.js';
 const civ = (n = 1) => ({ t: 'factory', k: 'civ', n });
 const mil = (n = 1) => ({ t: 'factory', k: 'mil', n });
+/** P20: obecné větve (stejné pro všechny země) – rozložení stromu je řadí až za vlastní cíle země (`gen`). */
+const gen = (rows) => rows.map(([id, n, days, req, fx, extra = {}]) => [id, n, days, req, fx, { ...extra, gen: 1 }]);
 
 const DEFAULT = [
   F('def_ind', 'Průmyslová expanze', 1, 0, 35, [], [civ()], { ai: 1, info: 'Nová civilní továrna.' }),
@@ -102,12 +106,14 @@ for (const tag in GROW) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], GROW[tag]);
 for (const tag in XL_GROW) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], XL_GROW[tag]);   // M98: druhé rozšíření zajímavých zemí
 for (const tag in XL_SMALL) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], XL_SMALL[tag]);   // M98: rozšíření malých zemí
 for (const tag in ALT_GROW) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], ALT_GROW[tag]);   // M100: politické cesty
-for (const tag in MOD_GROW) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], MOD_GROW[tag]);   // M100: modernizace
-for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], pathRows(tag));   // W5: doktrína, průmysl, zahraniční politika, podpůrné služby
-FOCUS_TREES.DEFAULT = grow(DEFAULT_BIG, pathRows('DEF'));
-for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], moreRows(tag === 'DEFAULT' ? 'DEF' : tag));   // P2: šest dalších větví pro všechny
-for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], [...moreRows3(tag === 'DEFAULT' ? 'DEF' : tag), ...altDeepRows(FOCUS_TREES[tag])]);   // P3: pět větví a prohloubení alternativních cest
-for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], moreRows4(tag === 'DEFAULT' ? 'DEF' : tag));   // P4: osm velkých větví pro všechny nevelmoci
+for (const tag in MOD_GROW) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], gen(MOD_GROW[tag]));   // M100: modernizace
+for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], gen(pathRows(tag)));   // W5: doktrína, průmysl, zahraniční politika, podpůrné služby
+FOCUS_TREES.DEFAULT = grow(DEFAULT_BIG, gen(pathRows('DEF')));
+for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], gen(moreRows(tag === 'DEFAULT' ? 'DEF' : tag)));   // P2: šest dalších větví pro všechny
+for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], gen([...moreRows3(tag === 'DEFAULT' ? 'DEF' : tag), ...altDeepRows(FOCUS_TREES[tag])]));   // P3: pět větví a prohloubení alternativních cest
+for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], gen(moreRows4(tag === 'DEFAULT' ? 'DEF' : tag)));   // P4: osm velkých větví pro všechny nevelmoci
+for (const tag in EURO_GROW) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], EURO_GROW[tag]);   // P20: nové vlastní větve evropských zemí (volby, navázané na dosavadní stromy)
+for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = uniqueNames(FOCUS_TREES[tag]);   // P20: žádný název se ve stromu neopakuje
 
 /** Vyhledání cíle podle id (unikátní napříč stromy). */
 export const FOCUS_BY_ID = {};

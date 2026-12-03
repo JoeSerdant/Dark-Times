@@ -6,7 +6,7 @@ import { focusTree, natOf, fxLinesOf, modLines, FOCUS_BY_ID, CONT_FOCUSES, CONT_
 import { playerIdx, pickFocus, abortFocus, pickContinuous } from '../actions.js';
 import { fmtDays } from '../format.js';
 import { Screen } from '../common/Screen.jsx';
-import { focusLayout, exclusivePairs, focusCat, focusMatches, FOCUS_CATS, FOCUS_CAT_ICON } from './focusLayout.js';
+import { focusLayout, exclusiveMarks, focusCat, focusMatches, FOCUS_CATS, FOCUS_CAT_ICON } from './focusLayout.js';
 
 const PATH = { hist: 'Historická cesta', alt: 'Alternativní cesta' };   // M100
 const STATUS = { done: 'Hotovo', active: 'Plní se', available: 'K dispozici', locked: 'Zamčeno', excluded: 'Vyloučeno' };
@@ -17,7 +17,7 @@ const CW = 136, RH = 124, NODE_W = 124, ICON = 52, NODE_H = 110;   // NODE_H = i
 const cx = (p) => p.col * CW + CW / 2;
 const top = (p) => p.row * RH + 6;
 
-function FocusNode({ f, p, dim, cat, onHover }) {
+function FocusNode({ f, p, dim, cat, xb, onHover }) {
   const avail = f.status === 'available';
   const prog = f.status === 'active' ? Math.min(1, f.p / f.days) : f.status === 'done' ? 1 : 0;
   const r = ICON / 2 - 3, len = 2 * Math.PI * r;
@@ -30,6 +30,7 @@ function FocusNode({ f, p, dim, cat, onHover }) {
         </svg>
         <Icon name={FOCUS_CAT_ICON[cat] || 'flag'} size={24} />
         {f.path ? <i className={`fn-path ${f.path}`} title={PATH[f.path]}>{f.path === 'alt' ? 'A' : 'H'}</i> : null}
+        {xb ? <i className="fn-excl" title="Vylučuje se s jiným cílem (viz informace o cíli)">!</i> : null}
       </span>
       <span className="fn-name">{f.n}</span>
       <span className="fn-days" title={f.skipped ? 'Cíl byl přeskočen: podmínka přeskočení platila, účinky nedal.' : f.canSkip ? 'Podmínka přeskočení platí: cíl se splní hned, ale bez účinků.' : undefined}>{f.status === 'active' ? `${fmtDays(f.left)}` : f.skipped ? '⤼' : f.status === 'done' ? '✓' : f.canSkip ? '⤼ 0 d' : fmtDays(f.days)}</span>
@@ -89,12 +90,14 @@ function FocusInfo({ f, cat }) {
 
 function FocusTree({ tree, lay, z, q, cat, cats, onHover }) {
   const w = lay.cols * CW, h = lay.rows * RH + 10;
-  const pairs = useMemo(() => exclusivePairs(tree, lay.pos), [tree, lay]);
+  const { pairs, badge } = useMemo(() => exclusiveMarks(tree, lay.pos), [tree, lay]);
+  const fs = Math.min(40, Math.max(13, 10 / z));   // P20: nadpisy oddílů zůstanou čitelné i na celém stromu
   return (
     <div className="focus-zoom" style={{ width: w * z + 12, height: h * z + 16 }}>
       <div className={`focus-tree ${z < 0.6 ? 'far' : ''}`} style={{ width: w, height: h, transform: `scale(${z})` }}>
+        {lay.secs.map((x) => <div key={`${x.sec}@${x.row}:${x.col}`} className={`ft-sec ${x.sec}`} style={{ left: x.col * CW + 10, top: x.row * RH + 4, fontSize: fs }}>{x.n}</div>)}
         <FocusLinks tree={tree} pos={lay.pos} main={lay.main} pairs={pairs} w={w} h={h} />
-        {tree.map((f) => <FocusNode key={f.id} f={f} p={lay.pos.get(f.id)} cat={cats.get(f.id)} dim={(cat && cats.get(f.id) !== cat) || !focusMatches(f, q)} onHover={onHover} />)}
+        {tree.map((f) => <FocusNode key={f.id} f={f} p={lay.pos.get(f.id)} cat={cats.get(f.id)} xb={badge.has(f.id)} dim={(cat && cats.get(f.id) !== cat) || !focusMatches(f, q)} onHover={onHover} />)}
       </div>
     </div>
   );

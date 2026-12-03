@@ -8,6 +8,7 @@ export const DECISION_CATS = { eco: 'Hospodářství', mil: 'Armáda', war: 'Vá
 import { FORMABLES } from './formables.js';
 import { REGION_DECISIONS } from './regions.js';
 import { MISSIONS } from './missions.js';
+import { EURO_DECISIONS } from './decisions_euro.js';
 
 export const DECISIONS = [
   // ---- hospodářství ----
@@ -104,6 +105,7 @@ export const DECISIONS = [
 ];
 // P3: vyhlášení formovatelných národů (bez `ai` – AI by měnila historii)
 DECISIONS.push(...REGION_DECISIONS, ...MISSIONS);   // P5: regionální a národní rozhodnutí nevelmocí
+DECISIONS.push(...EURO_DECISIONS);   // P20: další rozhodnutí (jen pro hráče)
 for (const [id, F] of Object.entries(FORMABLES)) DECISIONS.push({ id: `form_${id}`, cat: 'nat', n: `Vyhlásit: ${F.n}`, info: `Sjednocení zemí ${F.members.join(', ')} pod jednou vlajkou. Vyžaduje hlavní města všech členů.`, cost: 50, cd: 99999, when: { tag: F.members, ownsCaps: F.members }, fx: [{ t: 'form', id }, { t: 'stab', v: 0.05 }, { t: 'pp', v: 50 }] });
 export const DECISION_BY_ID = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 

@@ -1,0 +1,91 @@
+// P20: náhradní názvy cílů. Obecné větve, které dostávají všechny země, se občas jmenují stejně jako vlastní cíl země
+// nebo jiná obecná větev ve stejném stromu. Druhý a další výskyt názvu v jednom stromu dostane první volný název z této tabulky,
+// aby se ve stromu žádný název neopakoval (id cíle se nemění, uložené hry platí). Vlastní názvy.
+export const ALT_NAMES = {
+  'Letecká škola': ['Výcvik pilotů', 'Letecké učiliště'],
+  Rafinerie: ['Zpracování ropy', 'Krakovací závody'],
+  'Ozbrojená neutralita': ['Střežená neutralita', 'Neutralita se zbraní v ruce', 'Bdělá neutralita'],
+  'Svobodné volby': ['Obnova parlamentu', 'Volební reforma'],
+  'Zbrojní dílny': ['Zbrojní manufaktury', 'Rozšíření zbrojních dílen'],
+  'Národní jednota': ['Občanská svornost', 'Společná věc'],
+  'Generální štáb': ['Reforma generálního štábu', 'Štábní akademie'],
+  'Státní zakázky': ['Vládní objednávky', 'Veřejné zakázky'],
+  'Vláda silné ruky': ['Pevná vláda', 'Autoritativní správa'],
+  'Zbrojní program': ['Zbrojní plán', 'Přezbrojení armády'],
+  'Protiletadlová obrana': ['Protiletadlové baterie', 'Ochrana nebe'],
+  'Pobřežní obrana': ['Pobřežní baterie', 'Ochrana pobřeží'],
+  'Pohraniční opevnění': ['Opevněná hranice', 'Hraniční pevnůstky'],
+  'Polní nemocnice': ['Lazaretní síť', 'Zdravotní služba armády'],
+  Radiotechnika: ['Rádiový výzkum', 'Rádiové spojení'],
+  'Námořní letectvo': ['Námořní letci', 'Letadla nad mořem'],
+  'Střední tanky': ['Nové střední tanky', 'Střední pancéřové vozy'],
+  'Technické univerzity': ['Vysoké školy technické', 'Technické vzdělání'],
+  'Letecký sbor': ['Letecké pluky', 'Letecká brigáda'],
+  'Přesné strojírenství': ['Jemná mechanika', 'Přesná výroba'],
+  'Ropné koncese': ['Těžební koncese', 'Ropná ložiska'],
+  'Pozemková reforma': ['Rozdělení půdy', 'Druhá pozemková reforma'],
+  'Ženijní vojsko': ['Ženijní prapory', 'Ženisté a mosty'],
+  'Vědecká rada': ['Rada pro výzkum', 'Vědecký sněm'],
+  'Zpravodajská služba': ['Zpravodajská síť', 'Tajná služba'],
+  'Protitanková obrana': ['Protitankové zátarasy', 'Protitankové kanóny'],
+  'Odvetné zbraně': ['Tajné zbraně', 'Zbraně odplaty'],
+  'Spojovací vojsko': ['Spojovací prapory', 'Polní spojení'],
+  'Ponorková válka': ['Ponorkové flotily', 'Ponorková ofenziva'],
+  'Národní revoluce': ['Národní převrat', 'Revoluce národa'],
+  'Lidová armáda': ['Armáda lidu', 'Masová armáda'],
+  'Dělnická republika': ['Dělnický stát', 'Vláda dělníků'],
+  'Imperiální federace': ['Federace dominií', 'Spolek říše'],
+  'Řetěz radarů': ['Radarová síť', 'Pobřežní radary'],
+  'Centimetrový radar': ['Mikrovlnný radar', 'Krátkovlnný radar'],
+  'Arzenál demokracie': ['Zbrojnice svobody', 'Dodávky demokraciím'],
+  'Alpské divize': ['Horské divize', 'Alpští myslivci'],
+  'Vojenské železnice': ['Polní železnice', 'Železniční vojsko'],
+  Raketomety: ['Raketové baterie', 'Salvové raketomety'],
+  'Hluboká operace': ['Operace do hloubky', 'Hloubková ofenziva'],
+  'Těžký průmysl': ['Těžké strojírenství', 'Železárny a ocelárny'],
+  'Dálkové letectvo': ['Letectvo dlouhého doletu', 'Strategické letectvo'],
+  'Letecký průmysl': ['Letecké závody', 'Výroba letounů'],
+  'Tankové dílny': ['Tankové závody', 'Opravny tanků'],
+  Laboratoře: ['Výzkumné laboratoře', 'Pokusné dílny'],
+  'Mobilizační plán': ['Mobilizační rozvrh', 'Branná pohotovost'],
+  'Politika nezávislosti': ['Samostatná politika', 'Vlastní cesta'],
+  'Nový stát': ['Nové zřízení', 'Obnovený stát'],
+  'Korporativní stát': ['Stavovský stát', 'Korporace a stavy'],
+  'Sociální smír': ['Sociální dohoda', 'Mír v továrnách'],
+  Hliníkárny: ['Hliníkové závody', 'Výroba hliníku'],
+  'Lidový domov': ['Domov lidu', 'Sociální stát'],
+  'Technické ústavy': ['Technické instituty', 'Výzkumné ústavy'],
+  'Ochranné sbory': ['Ochranné oddíly', 'Stráže pořádku'],
+  'Obchodní loďstvo': ['Obchodní flotila', 'Kupecké lodě'],
+  'Horská obrana': ['Horské pevnosti', 'Obrana hor'],
+  'Aktivní neutralita': ['Prostřednická neutralita', 'Neutrální diplomacie'],
+  'Železniční síť': ['Nové železnice', 'Železniční tratě'],
+  'Transíránská železnice': ['Dokončení transíránské trati', 'Železnice napříč zemí'],
+  'Kávová republika': ['Kávové hospodářství', 'Kávoví baroni'],
+  Domobrana: ['Zemská obrana', 'Občanská stráž'],
+  'Věrnost koruně': ['Oddanost koruně', 'Služba koruně'],
+  'Nový úděl': ['Druhý nový úděl', 'Pokračování nového údělu'],
+  'Zásobovací služba': ['Zásobovací kolony', 'Týlové zásobování'],
+  'Obrana hranic': ['Hraniční stráž', 'Ochrana hranic'],
+  Univerzita: ['Národní univerzita', 'Vysoké učení'],
+  'Moderní pěchota': ['Nová pěchota', 'Pěchota nové doby'],
+  Dělostřelectvo: ['Dělostřelecké pluky', 'Polní dělostřelectvo'],
+  'Letecké síly': ['Vojenské letectvo', 'Letecké pluky armády'],
+  'Vědecké ústavy': ['Vědecká pracoviště', 'Akademické ústavy'],
+  Zálohy: ['Armádní zálohy', 'Záložní sbory'],
+  'Národní obrana': ['Obrana vlasti', 'Celonárodní obrana'],
+  'Zbrojní zakázky': ['Zbrojní objednávky', 'Zakázky pro armádu'],
+};
+
+/** Druhý a další výskyt názvu ve stromu přejmenuje podle `ALT_NAMES` (nové objekty, data se nemění). */
+export function uniqueNames(tree) {
+  const used = new Set(tree.map((f) => f.n));
+  const seen = new Set();
+  return tree.map((f) => {
+    if (!seen.has(f.n)) { seen.add(f.n); return f; }
+    const alt = (ALT_NAMES[f.n] || []).find((n) => !used.has(n));
+    if (!alt) return f;
+    used.add(alt); seen.add(alt);
+    return { ...f, n: alt };
+  });
+}

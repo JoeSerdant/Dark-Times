@@ -3,6 +3,7 @@
 //  tone  'good' | 'bad' | 'mixed' – barva na kartě státu
 //  army  vojenské bonusy ducha (M88; klíče z `MOD_KEYS` v engine/army/leaders.js: atk, def, speed, orgRegen, planGain, …) – čte je `modsOf` divizí
 import { MINOR_SPIRITS, MINOR_START } from './spirits_minor.js';
+import { EURO_SPIRITS } from './spirits_euro.js';
 
 export const SPIRITS = {
   zbrojni_horecka: { n: 'Zbrojní horečka', info: 'Stát lije peníze do zbrojovek na úkor spotřeby.', tone: 'mixed', mod: { prod: 0.05, cons: 0.03 } },
@@ -121,6 +122,7 @@ export const SPIRITS = {
   kontinuita_vlady: { n: 'Kontinuita vlády', info: 'Země zůstala u osvědčeného kurzu a nic ji nerozptyluje.', tone: 'good', mod: { stab: 0.03, build: 0.02 } },
 };
 Object.assign(SPIRITS, MINOR_SPIRITS);   // P6: duchové nevelmocí
+Object.assign(SPIRITS, EURO_SPIRITS);   // P20: duchové z evropských cílů a rozhodnutí
 export const SPIRIT_IDS = Object.keys(SPIRITS);
 
 /** Počáteční duchové zemí (trvalí, dokud je účinek `unspirit` neodstraní). */
