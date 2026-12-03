@@ -1,4 +1,5 @@
 // Společné pomůcky průmyslu (M19): sloty států, souhrn továren a těžby po zemích, využití továren, toky surovin. Čisté funkce nad `state.ind`.
+const REP_SHARE = 0.15;   // P19: podíl civilních továren poraženého, který jde vítězi jako reparace (stejné číslo jako DIP.REP_SHARE)
 import { occResShare } from '../occ/laws.js';
 import { getWorld } from '../world.js';
 import { I } from './constants.js';
@@ -34,7 +35,8 @@ export function tallyOwners(state) {
   const hit = tallyCache.get(ind.st);
   const occSt = state.occ ? state.occ.st : null, occLaw = state.occ ? state.occ.law : null, occCol = state.occ ? state.occ.col : null;
   const dmg = ind.dmg || null;   // S8: továrny poškozené bombardováním
-  if (hit && hit.ctrl === ctrl && hit.so === so && hit.occ === occSt && hit.law === occLaw && hit.col === occCol && hit.dmg === dmg) return hit.tally;
+  const rr = ind.rr || null, rep = ind.rep || null;   // P19: těžební práva a reparace z mírové konference
+  if (hit && hit.ctrl === ctrl && hit.so === so && hit.occ === occSt && hit.law === occLaw && hit.col === occCol && hit.dmg === dmg && hit.rr === rr && hit.rep === rep) return hit.tally;
   const w = getWorld();
   const tally = Array.from({ length: w.owners.length }, () => ({ civ: 0, mil: 0, dok: 0, synt: 0, silo: 0, res: {}, occ: 0 }));
   for (let s = 1; s < w.states.length; s++) {
@@ -44,7 +46,8 @@ export function tallyOwners(state) {
     if (c === o || !c) {
       const d = dmg && dmg[s] ? 1 - dmg[s] : 1, cut = (v) => (d < 1 ? Math.round((v || 0) * d) : v || 0);
       tally[o].civ += cut(e.civ); tally[o].mil += cut(e.mil); tally[o].dok += cut(e.dok); tally[o].synt += cut(e.synt); tally[o].silo += e.silo || 0;   // P10
-      for (const r in e.res) tally[o].res[r] = (tally[o].res[r] || 0) + e.res[r];
+      const ro = rr && rr[s] && rr[s].o !== o ? rr[s].o : o;   // P19: suroviny státu s těžebními právy těží držitel práv
+      for (const r in e.res) tally[ro].res[r] = (tally[ro].res[r] || 0) + e.res[r];
     } else {
       tally[o].occ++;
       const comp = state.occ && state.occ.st[s] ? state.occ.st[s].c : 0;
@@ -52,7 +55,8 @@ export function tallyOwners(state) {
       for (const r in e.res) tally[c].res[r] = (tally[c].res[r] || 0) + e.res[r] * f;
     }
   }
-  tallyCache.set(ind.st, { ctrl, so, occ: occSt, law: occLaw, col: occCol, dmg, tally });
+  if (rep) for (const r of rep) { const k = Math.floor(tally[r.a].civ * REP_SHARE); if (k > 0) { tally[r.a].civ -= k; tally[r.b].civ += k; } }   // P19: reparace
+  tallyCache.set(ind.st, { ctrl, so, occ: occSt, law: occLaw, col: occCol, dmg, rr, rep, tally });
   return tally;
 }
 

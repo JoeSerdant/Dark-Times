@@ -1,4 +1,5 @@
 // Kapitulace (M23): okupované státy jdou na mírovou konferenci (M95; okupant je získá levněji), válečné stavy země skončí, jednotky v anektovaných provinciích odejdou domů nebo zaniknou.
+import { lootOnFall } from './peace.js';   // P19
 import { getWorld } from '../world.js';
 import { atWar, enemiesOf, hasWar } from '../army/war.js';
 import { withCtx, settleAfterPeace, makePeace, declareWar } from '../army/commands.js';
@@ -91,6 +92,7 @@ export function capitulate(state, loser, opts = {}) {
   let top = 0;   // M74: země, která dobyla nejvíc provincií poraženého, dostane dočasného ducha „Vítězná nálada“
   for (const c in by) if (!top || by[c] > by[top]) top = +c;
   let done = top ? addSpirit(next, top, 'vitezna_nalada', DIP.VICTORY_DAYS) : next;
+  if (top && !opts.peace) done = lootOnFall(done, loser, top);   // P19: kořist ze skladů poraženého
   if (host && !playable) done = exileColonies(done, loser, host);   // W2: neobsazené kolonie převezme hostitel (divize v nich odejdou s exilem)
   if (host) done = playable ? markExile(done, loser, host) : goIntoExile(done, loser, host, allies, done.ctrl);   // F2 B3: hráčovi jednotky a lodě zůstanou
   done = dropExiles(done, loser, host);   // exily u poražené země odcházejí s ní k jejímu hostiteli (F2), bez hostitele zanikají

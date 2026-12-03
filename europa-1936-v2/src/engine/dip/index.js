@@ -21,11 +21,12 @@ export { embargoes, embargoed, embargoedBy, embargoBlock, embargo, liftEmbargo, 
 export { EXTRA_CORES, START_EMBARGOES, HIST_EMBARGOES } from '../../data/dip/cores.js';
 export { startClaims, claimantsOf, claims, claimsOn, claimsOf, addClaims, isDmz, dmzBans, dmzOf, addDmz, remilBlock, remilitarize, claimsDay, scenarioDmz } from './claims.js';   // P19
 export { CLAIMS_START, DMZ_START, DMZ_BAN } from '../../data/dip/claims.js';
+export { CONF_ACTS, rightsOf, actCost, confActs, confGov, confReparations, lootOnFall, peaceDay } from './peace.js';   // P19
 export { WARGOALS, WARGOAL_IDS } from '../../data/dip/wargoals.js';
 export { pactOf, pactBlock, pactAccepts, proposePact, answerPact, breakBlock, breakPact, voidPacts, pactDay, improveBlock, improveRelations, pactOffers } from './pact.js';
 export { HIST_PACTS } from '../../data/dip/pacts.js';
 export { aidBlock, deliverAid, overseasDay } from './overseas.js';
-export { stateValue, confClaims, confClaim, confClaimsDone, confFor, bidCost, confRun } from './subjects.js';
+export { stateValue, confClaims, confClaim, confClaimsDone, confFor, bidCost, confStateAct, confRun } from './subjects.js';
 export { exileHost, exileCandidate, goIntoExile, restorable, restoreCountry, exileDay, dropExiles } from './exile.js';
 export { OVERSEAS, OVERSEAS_AID } from '../../data/dip/overseas.js';
 export { coBelligerent, volKind, volAway, volCap, volDest, volBlock, sendVolunteers, recallVolunteers, volDay } from './volunteers.js';

@@ -1,6 +1,7 @@
 // Loutkové státy a mírová konference (M33). Kapitulace (capitulate.js) rozdělí okupované státy; o zbytek poraženého rozhodne hlavní vítěz:
 // ponechá ho jako loutkový stát (`dip.sub[loser] = vítěz`), nebo ho anektuje. Hráč rozhoduje v mírové konferenci (`dip.conf`), AI automaticky.
-import { claims, addDmz } from './claims.js';   // P19
+import { claims } from './claims.js';   // P19
+import { aiAct, doAct, confAct } from './peace.js';   // P19
 import { getWorld } from '../world.js';
 import { DIP } from './constants.js';
 import { atWar, enemiesOf } from '../army/war.js';
@@ -224,8 +225,10 @@ export function confRun(state, id) {
     if (!c) return endBidding(state, id);
     if (c === player) return rec.turn === c && pass.length === rec.pass.length ? state : setRec(state, id, { turn: c, pass });
     const s = aiBid(state, rec, c);
+    const act = s ? null : aiAct(state, rec, c);   // P19: menší vítěz utratí zbylé body za demontáž nebo těžební práva
     if (s) state = doBid(state, id, c, s);
-    const np = s ? pass : [...pass, c];
+    else if (act) state = doAct(state, id, c, act.s, act.a);
+    const np = s || act ? pass : [...pass, c];
     state = setRec(state, id, { pass: np, turn: nextTurn(confOf(state, id), c, np) });
   }
   return endBidding(state, id);
@@ -396,4 +399,9 @@ export function subjectsDay(state) {
   }
   void w;
   return state;
+}
+
+/** P19: akce hráče nad státem poraženého během dražby (demilitarizace, demontáž, těžební práva); potom hrají AI. */
+export function confStateAct(state, id, s, a) {
+  return confAct(state, id, s, a, (n, cid, me) => confRun(setRec(n, cid, { turn: nextTurn(confOf(n, cid), me, confOf(n, cid).pass) }), cid));
 }

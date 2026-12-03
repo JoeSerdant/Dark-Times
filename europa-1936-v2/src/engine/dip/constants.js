@@ -36,7 +36,15 @@ export const DIP = {
   CLAIM_CONF: 0.3,        // P19: o tolik levnější nárokovaný stát na mírové konferenci
   REMIL_PP: 50,           // P19: cena remilitarizace demilitarizovaného pásma rozhodnutím
   REMIL_REL: 20,          // P19: ztráta vztahu sousedů pásma k zemi, která ho remilitarizuje
-  DMZ_YEARS: 10,          // P19: na kolik let mírová konference pásmo vytvoří             // P18: embargo – cena v politické moci
+  DMZ_YEARS: 10,          // P19: na kolik let mírová konference pásmo vytvoří
+  CONF_DEMIL: 0.3,        // P19: cena demilitarizace státu na konferenci (podíl hodnoty státu)
+  CONF_DIS: 0.5,          // P19: cena demontáže průmyslu státu
+  CONF_RIGHTS: 0.35,      // P19: cena těžebních práv ke státu
+  DIS_SHARE: 0.5,         // P19: podíl továren státu, který demontáž odveze
+  RIGHTS_YEARS: 8,        // P19: trvání těžebních práv
+  REP_SHARE: 0.15,        // P19: podíl civilních továren, který poražený odvádí jako reparace
+  REP_YEARS: 6,           // P19: trvání reparací
+  LOOT: 0.25,             // P19: podíl skladu výzbroje a paliva poraženého, který při kapitulaci získá hlavní dobyvatel             // P18: embargo – cena v politické moci
   EMB_REL: 25,            // P18: embargo zhorší vztah obou zemí
   GAR_STAB: 0.35,         // pod touto stabilitou se zaručitel do války nepřipojí a záruka zaniká
   LEND_MAX: 0.25,         // půjčka a pronájem: nejvíc podíl skladu najednou
