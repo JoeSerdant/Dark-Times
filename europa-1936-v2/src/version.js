@@ -1,2 +1,2 @@
 // Označení verze hry zobrazené v hlavním menu (při dokončení milníku se zvedne).
-export const VERSION_LABEL = 'Verze 0.381 · Dark Times – víc národních cílů, rozhodnutí a voleb, přehlednější strom cílů';
+export const VERSION_LABEL = 'Verze 0.382 · Dark Times – hlubší stromy cílů: každá volba vede dlouhou cestou dolů, nové volby všech zemí';

@@ -104,7 +104,7 @@ function FocusTree({ tree, lay, z, q, cat, cats, onHover }) {
 }
 
 // M103: přiblížení stromu (kolečko myši ke kurzoru, tažení posouvá, tlačítka); úroveň se pamatuje po dobu hry
-const Z_MIN = 0.15, Z_MAX = 1.4;   // UI1: celý strom se vejde na obrazovku
+const Z_MIN = 0.1, Z_MAX = 1.4;   // UI1: celý strom se vejde na obrazovku (P21: i velké stromy na malé obrazovce)
 let lastZoom = 1;
 const clampZ = (z) => Math.max(Z_MIN, Math.min(Z_MAX, Math.round(z * 100) / 100));
 
