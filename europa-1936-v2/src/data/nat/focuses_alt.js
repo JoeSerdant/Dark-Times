@@ -21,7 +21,7 @@ const bld = (k, n = 1) => ({ t: 'bld', k, n });
 const party = (i, v) => ({ t: 'party', i, v });
 const gov = (i, v = 30) => ({ t: 'gov', i, v });
 const law = (cat, id) => ({ t: 'law', cat, id });
-const NAMES = {
+export const NAMES = {   // P21: sdílí i focuses_world2.js
   GER: 'Německo', ITA: 'Itálie', SOV: 'SSSR', ENG: 'Británie', FRA: 'Francie', POL: 'Polsko', CZE: 'Československo', HUN: 'Maďarsko', ROM: 'Rumunsko',
   YUG: 'Jugoslávie', BUL: 'Bulharsko', GRE: 'Řecko', TUR: 'Turecko', SPR: 'Španělsko', POR: 'Portugalsko', SWE: 'Švédsko', FIN: 'Finsko', NOR: 'Norsko',
   DEN: 'Dánsko', HOL: 'Nizozemsko', BEL: 'Belgie', SWI: 'Švýcarsko', AUS: 'Rakousko', EST: 'Estonsko', LAT: 'Lotyšsko', LIT: 'Litva', ALB: 'Albánie', EGY: 'Egypt',
@@ -198,7 +198,7 @@ const IDEO = {
     ally: [null, null], eco: () => [civ(), pp(30)] },
 };
 const IDEO_NAME = { democracy: 'demokracie', communism: 'komunismus', fascism: 'fašismus', neutrality: 'autoritářský režim' };
-const NEAR = {   // sousedé pro „silnou ruku“ (neutrální cesta)
+export const NEAR = {   // sousedé pro „silnou ruku“ (neutrální cesta)
   POL: ['ROM', 'HUN'], CZE: ['POL', 'AUS'], SPR: ['POR', 'ITA'], HUN: ['AUS', 'POL'], ROM: ['POL', 'YUG'], YUG: ['GRE', 'ROM'], TUR: ['GRE', 'PER'], SWE: ['NOR', 'FIN'],
   FIN: ['SWE', 'EST'], GRE: ['TUR', 'YUG'], HOL: ['BEL', 'ENG'], BEL: ['HOL', 'FRA'], POR: ['SPR', 'ENG'], SWI: ['AUS', 'ITA'], NOR: ['SWE', 'DEN'], BUL: ['TUR', 'YUG'],
   IRE: ['ENG', 'ICE'], LUX: ['BEL', 'HOL'], AUS: ['HUN', 'SWI'], DEN: ['SWE', 'NOR'], EST: ['FIN', 'LAT'], LAT: ['EST', 'LIT'], LIT: ['LAT', 'POL'], ALB: ['GRE', 'YUG'],
