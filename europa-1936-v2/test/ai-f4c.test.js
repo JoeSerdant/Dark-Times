@@ -6,13 +6,13 @@ import { AI } from '../src/engine/ai/constants.js';
 import { coastStatesOf, homeSeas } from '../src/engine/nav/core.js';
 
 const W = getWorld();
-const GER = W.ownerIdx.GER, ENG = W.ownerIdx.ENG, POL = W.ownerIdx.POL;
+const GER = W.ownerIdx.GER, ENG = W.ownerIdx.ENG, FOE = W.ownerIdx.DNZ;   // P22: zátoku u Královce sdílí Německo se Svobodným městem Gdaňsk (polská Gdyně leží u jiného moře)
 
 describe('AI F4c: miny', () => {
   it('za války nečinná flotila klade miny v domovském moři u nepřátelského pobřeží; nepřátelské miny doma odminuje', () => {
-    let s = declareWar(createGame({ player: null, aiLevel: 2 }), 'GER', 'POL');
+    let s = declareWar(createGame({ player: null, aiLevel: 2 }), 'GER', 'DNZ');
     const homes = [...homeSeas(s, GER)];
-    const sea = homes.find((l) => coastStatesOf(l).some((st) => s.stateOwner[st] === POL));
+    const sea = homes.find((l) => coastStatesOf(l).some((st) => s.stateOwner[st] === FOE));
     expect(sea).toBeTruthy();
     // dvě nečinné flotily s torpédoborci
     const fleets = s.nav.fleets.slice();
@@ -25,7 +25,7 @@ describe('AI F4c: miny', () => {
     expect(layer).toBeGreaterThan(0);
     expect(t.nav.fleets[layer].to === sea || t.nav.fleets[layer].p === sea).toBe(true);
     // nepřátelské miny doma → odminování
-    const u = { ...s, nav: { ...s.nav, mn: { [homes[0]]: { [POL]: 50 } } } };
+    const u = { ...s, nav: { ...s.nav, mn: { [homes[0]]: { [FOE]: 50 } } } };
     expect(enemyMines(u, GER, homes[0])).toBe(50);
     const v = aiMines(u, GER);
     expect(v.nav.fleets.some((f) => f && f.o === GER && f.m === 'sweep')).toBe(true);

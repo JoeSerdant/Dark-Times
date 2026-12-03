@@ -63,6 +63,23 @@ export const COUNTRIES_WORLD = {
   PHI: { leader: 'Manuel Quezon', government: 'Společenství', ideology: 'democracy', tier: 3, diff: 4, blurb: 'Souostroví na cestě k nezávislosti pod americkou ochranou.', flag: [['r', '#0038a8', 0, 0, 30, 10], ['r', '#ce1126', 0, 10, 30, 10], ['p', '#f2f2f2', '0,0 14,10 0,20'], ['sun', '#fcd116', 4.6, 10, 2.8, 8, 1.4], ['s', '#fcd116', 1.4, 2.3, 0.85], ['s', '#fcd116', 1.4, 17.7, 0.85], ['s', '#fcd116', 11.4, 10, 0.85]]},
   AST: { leader: 'Joseph Lyons', government: 'Britské dominium', ideology: 'democracy', tier: 2, diff: 3, blurb: 'Rozlehlý kontinent s malým obyvatelstvem, daleko od Evropy, blízko Japonska.', flag: [['r', '#012169', 0, 0, 30, 20], ['u', 0, 0, 15, 10], ['sn', '#f2f2f2', 7.5, 15, 3, 7], ['sn', '#f2f2f2', 22.5, 16.8, 1.35, 7], ['sn', '#f2f2f2', 22.5, 3.6, 1.35, 7], ['sn', '#f2f2f2', 18.4, 8.6, 1.35, 7], ['sn', '#f2f2f2', 26.4, 7.4, 1.35, 7], ['s', '#f2f2f2', 24.4, 10.6, 0.75]]},
   NZL: { leader: 'Michael Savage', government: 'Britské dominium', ideology: 'democracy', tier: 3, diff: 4, blurb: 'Ostrovní dominium na konci světa, věrné mateřské zemi.', flag: [['r', '#012169', 0, 0, 30, 20], ['u', 0, 0, 15, 10], ['so', '#c8102e', '#f2f2f2', 22.5, 16.4, 1.7, 0.45], ['so', '#c8102e', '#f2f2f2', 22.5, 4.2, 1.5, 0.45], ['so', '#c8102e', '#f2f2f2', 19.1, 9.2, 1.4, 0.45], ['so', '#c8102e', '#f2f2f2', 26, 7.8, 1.6, 0.45]]},
+  // P22: další země roku 1936 (vlajky bez státních znaků)
+  BHU: { leader: 'Džigme Wangčhug', government: 'Království', ideology: 'neutrality', tier: 3, diff: 5, blurb: 'Uzavřené himálajské království pod britskou ochranou, kam cizinci téměř nesmějí.',
+    flag: [['p', '#f2c200', '0,0 30,0 0,20'], ['p', '#e0601a', '30,0 30,20 0,20']] },
+  DNZ: { leader: 'Arthur Greiser', government: 'Svobodné město', ideology: 'fascism', tier: 3, diff: 5, blurb: 'Přístavní město pod dohledem Společnosti národů. Senát ovládají nacisté a Berlín chce město zpět.',
+    flag: [['r', '#c8102e', 0, 0, 30, 20], ['r', '#f2c200', 0, 0, 4, 20]] },
+  GXC: { leader: 'Li Cung-žen', government: 'Provinční klika', ideology: 'neutrality', tier: 3, diff: 4, blurb: 'Jižní provincie generálů Li Cung-žena a Paj Čchung-si: vlastní armáda, vlastní reformy a nedůvěra k Nankingu.',
+    flag: [['r', '#2a6a3a', 0, 0, 30, 20], ['s', '#f2f2f2', 7, 6, 3]] },
+  YUN: { leader: 'Lung Jün', government: 'Provinční vláda', ideology: 'neutrality', tier: 3, diff: 4, blurb: 'Hornatá provincie na hranici s Indočínou a Barmou, bohatá na cín a opium, napůl nezávislá.',
+    flag: [['r', '#b03050', 0, 0, 30, 20], ['r', '#f2c200', 0, 8, 30, 4]] },
+  SHX: { leader: 'Jen Si-šan', government: 'Provinční vláda', ideology: 'neutrality', tier: 3, diff: 4, blurb: 'Vzorná provincie „starého maršála“ s vlastními zbrojovkami v Tchaj-jüanu, na cestě Japonců z Mandžuska.',
+    flag: [['r', '#8a5a2a', 0, 0, 30, 20], ['s', '#f2c200', 15, 10, 3.5]] },
+  XSM: { leader: 'Ma Pu-fang', government: 'Vojenská klika', ideology: 'neutrality', tier: 3, diff: 5, blurb: 'Severozápad ovládaný rodem Ma: tvrdá jízda, poušť a hory mezi Tibetem a Mongolskem.',
+    flag: [['r', '#1f5a3a', 0, 0, 30, 20], ['c', '#f2f2f2', 13, 10, 4.5], ['c', '#1f5a3a', 14.8, 10, 3.8]] },
+  MEN: { leader: 'Demčigdonrov', government: 'Loutková vojenská vláda', ideology: 'fascism', tier: 3, diff: 5, blurb: 'Mongolská knížata ve Vnitřním Mongolsku pod ochranou japonské armády.',
+    flag: [['r', '#f2c200', 0, 0, 30, 20], ['r', '#2050a0', 0, 5, 30, 3], ['r', '#c8102e', 0, 8.5, 30, 3], ['r', '#2050a0', 0, 12, 30, 3]] },
+  MAL: { leader: 'Shenton Thomas', government: 'Britský protektorát', ideology: 'democracy', tier: 3, diff: 4, blurb: 'Malajské státy pod britskou správou: kaučuk, cín a pevnost Singapur na cestě do Pacifiku.',
+    flag: [['r', '#f2f2f2', 0, 0, 30, 5], ['r', '#c8102e', 0, 5, 30, 5], ['r', '#f2c200', 0, 10, 30, 5], ['r', '#111111', 0, 15, 30, 5]] },
 };
 
 /** Počáteční průmysl (civ/mil továrny, těžba surovin za den). */
@@ -84,6 +101,9 @@ export const IND_WORLD = {
   SIA: { civ: 2, mil: 0, res: { guma: 1.5, wolfram: 0.3 } }, AFG: { civ: 0, mil: 0, res: {} },
   RAJ: { civ: 12, mil: 4, res: { ocel: 5, hlinik: 1, chrom: 2 } }, NEP: { civ: 0, mil: 0, res: {} }, YEM: { civ: 0, mil: 0, res: {} },
   PHI: { civ: 1, mil: 0, res: { chrom: 1.5 } }, AST: { civ: 7, mil: 2, res: { ocel: 5, hlinik: 1 } }, NZL: { civ: 2, mil: 0, res: {} },
+  // P22
+  BHU: { civ: 0, mil: 0, res: {} }, DNZ: { civ: 1, mil: 0, res: {} }, GXC: { civ: 1, mil: 1, res: { wolfram: 1 } }, YUN: { civ: 1, mil: 0, res: { wolfram: 1 } },
+  SHX: { civ: 2, mil: 1, res: { ocel: 3 } }, XSM: { civ: 0, mil: 0, res: {} }, MEN: { civ: 0, mil: 0, res: {} }, MAL: { civ: 1, mil: 0, res: { guma: 4 } },
 };
 
 /** Počáteční armády (viz army/national.js). */
@@ -106,7 +126,7 @@ export const ARMY_WORLD = {
   JAP: { cult: 'ja', divs: { pesi: 32, hory: 2, kav: 4, tank: 1, motor: 1 }, xp: 0.35, res: 0.5, man: 0.012, pool: 5,
     place: [{ states: ['Keidžó', 'Heidžó', 'Severní Korea'], divs: { pesi: 4 } }, { states: ['Taihoku'], divs: { brig: 1 } }] },   // Korejská armáda
   MAN: { cult: 'zh', divs: { pesi: 8, kav: 4 }, xp: 0.1, res: 0.2, man: 0.004, pool: 1 },
-  CHI: { cult: 'zh', divs: { pesi: 70, brig: 20, kav: 6 }, xp: 0.1, res: 0.1, man: 0.003, pool: 6 },
+  CHI: { cult: 'zh', divs: { pesi: 55, brig: 17, kav: 4 }, xp: 0.1, res: 0.1, man: 0.003, pool: 6 },   // P22: část armády teď patří generálům (Kuang-si, Jün-nan, Šan-si, rod Ma)
   PRC: { cult: 'zh', divs: { brig: 6 }, xp: 0.25, res: 0.1, man: 0.02, pool: 1 }, SIK: { cult: 'zh', divs: { pesi: 3, kav: 3 }, xp: 0.1, res: 0.1, man: 0.008, pool: 1 },
   TIB: { cult: 'mn', divs: { brig: 2 }, xp: 0.05, res: 0.1, man: 0.008, pool: 0 }, MON: { cult: 'mn', divs: { kav: 5 }, xp: 0.15, res: 0.2, man: 0.015, pool: 1 },
   TAN: { cult: 'mn', divs: { brig: 1 }, xp: 0.1, res: 0.1, man: 0.01, pool: 0 },
@@ -114,6 +134,11 @@ export const ARMY_WORLD = {
   RAJ: { cult: 'hi', divs: { pesi: 16, kav: 4, hory: 2 }, xp: 0.2, res: 0.3, man: 0.0015, pool: 3 }, NEP: { cult: 'hi', divs: { pesi: 2, hory: 1 }, xp: 0.25, res: 0.2, man: 0.006, pool: 0 },
   YEM: { cult: 'ar', divs: { brig: 2 }, xp: 0.1, res: 0.1, man: 0.008, pool: 0 }, PHI: { cult: 'es', divs: { pesi: 3 }, xp: 0.1, res: 0.2, man: 0.004, pool: 1 },
   AST: { cult: 'en', divs: { pesi: 4, kav: 1 }, xp: 0.15, res: 0.4, man: 0.008, pool: 1 }, NZL: { cult: 'en', divs: { pesi: 1 }, xp: 0.15, res: 0.4, man: 0.008, pool: 0 },
+  // P22
+  BHU: { cult: 'hi', divs: {}, xp: 0.1, res: 0.1, man: 0.004, pool: 0 }, DNZ: { cult: 'de', divs: {}, xp: 0.1, res: 0.2, man: 0.01, pool: 0 },
+  GXC: { cult: 'zh', divs: { pesi: 6 }, xp: 0.2, res: 0.2, man: 0.008, pool: 1 }, YUN: { cult: 'zh', divs: { pesi: 5 }, xp: 0.1, res: 0.2, man: 0.006, pool: 1 },
+  SHX: { cult: 'zh', divs: { pesi: 6 }, xp: 0.1, res: 0.2, man: 0.006, pool: 1 }, XSM: { cult: 'zh', divs: { pesi: 2, kav: 3 }, xp: 0.15, res: 0.2, man: 0.008, pool: 1 },
+  MEN: { cult: 'mn', divs: { kav: 3 }, xp: 0.05, res: 0.1, man: 0.006, pool: 0 }, MAL: { cult: 'en', divs: { pesi: 2 }, xp: 0.1, res: 0.3, man: 0.002, pool: 0 },
 };
 
 /** Počáteční loďstvo (viz navy/ships.js). */
@@ -131,7 +156,7 @@ export const NAVY_WORLD = {
 
 /** Počáteční loutky: [loutka, pán, autonomie 0–100, pevná = autonomie neroste (historický stav)]. */
 export const START_SUBJECTS = [
-  ['MAN', 'JAP', 15, 1], ['MON', 'SOV', 35, 1], ['TAN', 'SOV', 30, 1], ['PHI', 'USA', 55, 1], ['RAJ', 'ENG', 45, 1],
+  ['MAN', 'JAP', 15, 1], ['MEN', 'JAP', 20, 1], ['MAL', 'ENG', 40, 1], ['MON', 'SOV', 35, 1], ['TAN', 'SOV', 30, 1], ['PHI', 'USA', 55, 1], ['RAJ', 'ENG', 45, 1],
 ];
 
 /** Počáteční bloky mimo Evropu. */
@@ -147,6 +172,9 @@ export const PAIR_REL_WORLD = [
   ['CAN', 'ENG', 50], ['AST', 'ENG', 50], ['NZL', 'ENG', 50], ['SAF', 'ENG', 30], ['RAJ', 'ENG', 40], ['AST', 'NZL', 40], ['AST', 'JAP', -20],
   ['ETH', 'ITA', -60], ['ETH', 'ENG', 15], ['ETH', 'FRA', 10], ['ARG', 'BRA', -10], ['ARG', 'ENG', 20], ['BRA', 'USA', 20], ['CHL', 'PRU', -10], ['PRU', 'ECU', -30],
   ['BOL', 'PAR', -50], ['SIA', 'FRA', -20], ['SIA', 'JAP', 10], ['AFG', 'ENG', -10], ['AFG', 'SOV', -10], ['YEM', 'ENG', -20], ['YEM', 'SAU', -20], ['MEX', 'ENG', -10],
+  // P22
+  ['GXC', 'CHI', -10], ['YUN', 'CHI', 5], ['SHX', 'CHI', 10], ['XSM', 'CHI', 5], ['GXC', 'JAP', -30], ['YUN', 'JAP', -20], ['SHX', 'JAP', -30], ['XSM', 'JAP', -30],
+  ['MEN', 'CHI', -50], ['MEN', 'SOV', -30], ['XSM', 'SIK', -30], ['XSM', 'TIB', -30], ['BHU', 'ENG', 20], ['BHU', 'RAJ', 20], ['DNZ', 'GER', 50], ['DNZ', 'POL', -30],
 ];
 
 /** Další kultury jmen velitelů (vymyšlené osoby). */

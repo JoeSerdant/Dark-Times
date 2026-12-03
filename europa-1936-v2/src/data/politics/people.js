@@ -192,5 +192,9 @@ Object.assign(LEADER_TRAITS, {
   AFG: { n: 'Mladý král', mod: { stab: 0.02 } }, NEP: { n: 'Dědičný premiér', mod: { man: 0.03 } },
   YEM: { n: 'Imám hor', mod: { stab: 0.03, research: -0.02 } }, PHI: { n: 'Otec samostatnosti', mod: { ws: 0.03 } },
   NZL: { n: 'Sociální stát', mod: { cons: -0.02, stab: 0.02 } },
+  BHU: { n: 'Dědičný král', mod: { stab: 0.03 } }, DNZ: { n: 'Gauleiterův muž', mod: { ws: 0.03, stab: -0.02 } },
+  GXC: { n: 'Generál reforem', mod: { man: 0.03 } }, YUN: { n: 'Král Jün-nanu', mod: { stab: 0.02 } },
+  SHX: { n: 'Vzorný guvernér', mod: { build: 0.02 } }, XSM: { n: 'Pán Čching-chaje', mod: { man: 0.03 } },
+  MEN: { n: 'Kníže bez moci', mod: { stab: -0.02 } }, MAL: { n: 'Guvernér kolonie', mod: { extract: 0.02 } },
 });
 

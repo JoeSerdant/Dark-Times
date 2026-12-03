@@ -16,6 +16,7 @@ const law = (cat, id) => ({ t: 'law', cat, id });
 const xp = (b, n = 20) => ({ t: 'xp', b, n });
 const spirit = (id) => ({ t: 'spirit', id });
 const bld = (k, n = 1) => ({ t: 'bld', k, n });
+import { NEW_SPEC } from './focuses_nations_new.js';
 const NAMES = {
   USA: 'Spojené státy', ENG: 'Británie', FRA: 'Francie', GER: 'Německo', ITA: 'Itálie', SOV: 'SSSR', JAP: 'Japonsko', CHI: 'Čína', POR: 'Portugalsko',
   SPR: 'Španělsko', HOL: 'Nizozemsko', TUR: 'Turecko', PER: 'Írán', SAU: 'Saúdská Arábie', EGY: 'Egypt',
@@ -279,4 +280,5 @@ export const NATION_SPEC = {
     ['navy', 'Novozélandská eskadra', 35, ['rail'], [boost('ca2', 0.3), xp('sea', 10)]],
     ['ally', 'Bratrství s Austrálií', 35, ['unity'], [rel('AST', 40), rel('ENG', 20)]],
   ] },
+  ...NEW_SPEC,   // P22: nové země
 };

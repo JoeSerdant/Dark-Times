@@ -22,6 +22,8 @@ const NAMES = {
 
   // W1
   USA: 'Spojené státy', CAN: 'Kanada', MEX: 'Mexiko', GUA: 'Guatemala', HON: 'Honduras', ELS: 'Salvador', NIC: 'Nikaragua', COS: 'Kostarika', PAN: 'Panama', CUB: 'Kuba', HAI: 'Haiti', DOM: 'Dominikánská republika', COL: 'Kolumbie', VEN: 'Venezuela', ECU: 'Ekvádor', PRU: 'Peru', BOL: 'Bolívie', CHL: 'Chile', ARG: 'Argentina', URG: 'Uruguay', PAR: 'Paraguay', BRA: 'Brazílie', ETH: 'Etiopie', LBR: 'Libérie', SAF: 'Jihoafrická unie', JAP: 'Japonsko', MAN: 'Mandžukuo', CHI: 'Čína', PRC: 'Čínští komunisté', SIK: 'Sin-ťiang', TIB: 'Tibet', MON: 'Mongolsko', TAN: 'Tuva', SIA: 'Siam', AFG: 'Afghánistán', RAJ: 'Indie', NEP: 'Nepál', YEM: 'Jemen', PHI: 'Filipíny', AST: 'Austrálie', NZL: 'Nový Zéland',
+  // P22
+  BHU: 'Bhútán', DNZ: 'Gdaňsk', GXC: 'Kuang-si', YUN: 'Jün-nan', SHX: 'Šan-si', XSM: 'Si-pej San Ma', MEN: 'Meng-ťiang', MAL: 'Malajsko',
 };
 const rel = (tag, v) => ({ t: 'rel', tag, nm: NAMES[tag] || tag, v });
 
@@ -390,6 +392,15 @@ export const XL_SMALL = {
   YEM: small('yem', { ind: 'Národní průmysl', dip: ['Zahraniční vztahy', 'SAU', 'ENG'] }),
   PHI: small('phi', { ind: 'Národní průmysl', dip: ['Zahraniční vztahy', 'USA', 'JAP'] }),
   AST: small('ast', { ind: 'Hutě v Newcastlu', dip: ['Pacifická obrana', 'NZL', 'ENG'] }),
+  // P22: nové země
+  BHU: small('bhu', { ind: 'Klášterní dílny', dip: ['Zahraniční vztahy', 'RAJ', 'TIB'] }),
+  DNZ: small('dnz', { ind: 'Přístavní průmysl', dip: ['Zahraniční vztahy', 'POL', 'GER'] }),
+  GXC: small('gxc', { ind: 'Provinční průmysl', dip: ['Zahraniční vztahy', 'CHI', 'YUN'] }),
+  YUN: small('yun', { ind: 'Provinční průmysl', dip: ['Zahraniční vztahy', 'CHI', 'FRA'] }),
+  SHX: small('shx', { ind: 'Provinční průmysl', dip: ['Zahraniční vztahy', 'CHI', 'PRC'] }),
+  XSM: small('xsm', { ind: 'Provinční průmysl', dip: ['Zahraniční vztahy', 'CHI', 'SIK'] }),
+  MEN: small('men', { ind: 'Národní průmysl', dip: ['Zahraniční vztahy', 'JAP', 'MAN'] }),
+  MAL: small('mal', { ind: 'Koloniální průmysl', dip: ['Zahraniční vztahy', 'ENG', 'AST'] }),
   NZL: small('nzl', { ind: 'Národní průmysl', dip: ['Zahraniční vztahy', 'AST', 'ENG'] }),
 };
 

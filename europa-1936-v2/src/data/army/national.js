@@ -13,7 +13,8 @@ export const NATIONAL = {
   FRA: { cult: 'fr', divs: { pesi: 37, brig: 2, motor: 3, tank: 1, hory: 4, kav: 4 }, xp: 0.25, res: 0.5, man: 0.014, pool: 6,
     place: [{ states: ['Tonkin', 'Kočinčína', 'Annam'], divs: { pesi: 1, brig: 2 } }] },
   ENG: { cult: 'en', divs: { pesi: 11, motor: 1, tank: 1, kav: 1 }, xp: 0.35, res: 0.8, man: 0.012, pool: 3,
-    place: [{ states: ['Singapur a Johor', 'Kuala Lumpur'], divs: { pesi: 2 } }, { states: ['Hongkong'], divs: { brig: 1 } }, { states: ['Rangún', 'Mandalaj'], divs: { brig: 1 } }, { states: ['Keňa'], divs: { brig: 1 } }] },
+    place: [{ states: ['Hongkong'], divs: { brig: 1 } }, { states: ['Rangún', 'Mandalaj'], divs: { pesi: 2, brig: 1 } },   // P22: malajská posádka je teď armáda Malajska, britské divize stojí v Barmě
+       { states: ['Keňa'], divs: { brig: 1 } }] },
   IRE: { cult: 'ga', divs: { pesi: 2 }, xp: 0.12, res: 0.3, man: 0.012, pool: 1 },
   HOL: { cult: 'nl', divs: { pesi: 6, kav: 1 }, xp: 0.12, res: 0.4, man: 0.014, pool: 1,
     place: [{ states: ['Batávie', 'Střední Jáva', 'Východní Jáva'], divs: { pesi: 2, brig: 1 } }, { states: ['Medan', 'Palembang'], divs: { brig: 1 } }] },

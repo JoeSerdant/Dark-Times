@@ -98,8 +98,8 @@ function americas(t) {
 }
 
 // ---------------------------------------------------------------- Asie
-const ASIA = ['MAN', 'PRC', 'SIK', 'TIB', 'MON', 'TAN', 'SIA', 'AFG', 'NEP', 'PHI'];
-const PATRON = { MAN: 'JAP', PRC: 'SOV', SIK: 'SOV', TIB: 'ENG', MON: 'SOV', TAN: 'SOV', SIA: 'JAP', AFG: 'GER', NEP: 'ENG', PHI: 'USA' };
+const ASIA = ['MAN', 'PRC', 'SIK', 'TIB', 'MON', 'TAN', 'SIA', 'AFG', 'NEP', 'PHI', 'BHU', 'GXC', 'YUN', 'SHX', 'XSM', 'MEN', 'MAL'];
+const PATRON = { MAN: 'JAP', PRC: 'SOV', SIK: 'SOV', TIB: 'ENG', MON: 'SOV', TAN: 'SOV', SIA: 'JAP', AFG: 'GER', NEP: 'ENG', PHI: 'USA', BHU: 'ENG', GXC: 'ENG', YUN: 'FRA', SHX: 'USA', XSM: 'SOV', MEN: 'JAP', MAL: 'ENG' };
 function asia(t) {
   const p = t.toLowerCase(), P = PATRON[t];
   return [
@@ -232,9 +232,9 @@ function dominion(t) {
 }
 
 // ---------------------------------------------------------------- Evropa (nevelmoci) a výchozí strom
-const EUROPE = ['POL', 'CZE', 'SPR', 'IRE', 'HOL', 'BEL', 'LUX', 'SWI', 'AUS', 'POR', 'DEN', 'NOR', 'SWE', 'FIN', 'EST', 'LAT', 'LIT', 'HUN', 'ROM', 'YUG', 'BUL', 'GRE', 'ALB', 'ICE', 'TUR'];
+const EUROPE = ['POL', 'CZE', 'SPR', 'IRE', 'HOL', 'BEL', 'LUX', 'SWI', 'AUS', 'POR', 'DEN', 'NOR', 'SWE', 'FIN', 'EST', 'LAT', 'LIT', 'HUN', 'ROM', 'YUG', 'BUL', 'GRE', 'ALB', 'ICE', 'TUR', 'DNZ'];
 /** Velmoci, o jejichž záruky se země uchází. */
-const GUAR = { HUN: ['ITA', 'GER'], BUL: ['GER', 'ITA'], AUS: ['ITA', 'ENG'], ALB: ['ITA', 'ENG'], POL: ['FRA', 'ENG'], ROM: ['FRA', 'ENG'], YUG: ['FRA', 'ENG'], CZE: ['FRA', 'SOV'], SPR: ['FRA', 'ENG'] };
+const GUAR = { HUN: ['ITA', 'GER'], BUL: ['GER', 'ITA'], AUS: ['ITA', 'ENG'], ALB: ['ITA', 'ENG'], POL: ['FRA', 'ENG'], ROM: ['FRA', 'ENG'], YUG: ['FRA', 'ENG'], CZE: ['FRA', 'SOV'], SPR: ['FRA', 'ENG'], DNZ: ['GER', 'ENG'] };
 function europe(t) {
   const p = t === 'DEFAULT' ? 'def' : t.toLowerCase();
   const [g1, g2] = GUAR[t] || ['ENG', 'FRA'], [n1, n2] = NEAR[t] || ['ENG', 'FRA'];
