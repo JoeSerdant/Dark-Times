@@ -4,7 +4,8 @@
 import { getWorld } from '../world.js';
 import { C } from './constants.js';
 import { geo, adjacency } from './geo.js';
-import { TERRAIN_RULES, RIVER } from '../../data/army/terrain.js';
+import { TERRAIN_RULES, RIVER, RIVER_BIG } from '../../data/army/terrain.js';
+import { riverKind } from '../rivers.js';
 import { Heap } from './heap.js';
 import { editDiv } from './ctx.js';
 import { statsOf, modsOf } from './unit.js';
@@ -60,7 +61,8 @@ export function supplyFlow(ctrl, o, infra = geo().infra, friends = null, ports =
 export function flowDrop(w, g, infra, p, q, kind) {
   const t = TERRAIN_RULES[w.terrain[q]];
   const dist = Math.max(0.5, Math.min(1.6, g.distKm(p, q) / C.PROV_KM));
-  return (t.flow * (1 - C.SUP_INFRA_RELIEF * infra[q] / 5) + (kind === 1 ? RIVER.flow : 0)) * dist;
+  const rk = riverKind(p, q, kind);   // P19: velká řeka brzdí zásobování víc
+  return (t.flow * (1 - C.SUP_INFRA_RELIEF * infra[q] / 5) + (rk === 2 ? RIVER_BIG.flow : rk === 1 ? RIVER.flow : 0)) * dist;
 }
 
 function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null, railBuilt = null) {

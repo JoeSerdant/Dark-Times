@@ -11,6 +11,7 @@ export const TENSION_EV = {
   garend: { n: 'Porušené záruky', v: 0.015 },
   ult: { n: 'Splněná ultimáta', v: 0.02, y: 1 },
   nuke: { n: 'Jaderné útoky', v: 0.06 },
+  remil: { n: 'Remilitarizace pásem', v: 0.015 },   // P19
 };
 
 export const TENSION = {

@@ -24,6 +24,9 @@ export const AIR = {
   ACE_BONUS: 0.05,        // bonus síly hlídek křídla za každý stupeň es
   ACE_MAX: 3,             // nejvyšší stupeň es
   FORM_MAX: 400,
+  // P19: den a noc – křídlo létá ve dne, v noci, nebo obojí (výchozí)
+  NIGHT_PEN: 0.4,         // ztráta účinnosti mise v plné tmě (násobí ji schopnost letounu `nt`)
+  NIGHT_EXPOSE: 0.45,     // v noci najde křídlo nepřátelské stíhání, hlídky a protiletadlová palba jen v tomto podílu
   // S8: vzdušné zóny (převaha nad strategickým regionem) a strategické bombardování
   AZ_INT: 0.5,            // stíhání se do převahy v regionu počítá polovinou síly
   AZ_MIN: 40,             // nepřítel potřebuje aspoň tolik síly v regionu, aby převaha něco znamenala

@@ -31,7 +31,12 @@ export const DIP = {
   NONCORE_MAN: 0.25,      // P18: podíl lidské síly z vlastního nejádrového území (dobyté, postoupené)
   INT_PP: 25,             // P18: začlenění státu – základní cena v politické moci
   INT_PP_M: 10,           // P18: … a příplatek za milion obyvatel
-  EMB_PP: 10,             // P18: embargo – cena v politické moci
+  EMB_PP: 10,
+  CLAIM_JUST: 0.3,        // P19: o tolik kratší ospravedlnění války proti vlastníkovi nárokovaného státu
+  CLAIM_CONF: 0.3,        // P19: o tolik levnější nárokovaný stát na mírové konferenci
+  REMIL_PP: 50,           // P19: cena remilitarizace demilitarizovaného pásma rozhodnutím
+  REMIL_REL: 20,          // P19: ztráta vztahu sousedů pásma k zemi, která ho remilitarizuje
+  DMZ_YEARS: 10,          // P19: na kolik let mírová konference pásmo vytvoří             // P18: embargo – cena v politické moci
   EMB_REL: 25,            // P18: embargo zhorší vztah obou zemí
   GAR_STAB: 0.35,         // pod touto stabilitou se zaručitel do války nepřipojí a záruka zaniká
   LEND_MAX: 0.25,         // půjčka a pronájem: nejvíc podíl skladu najednou

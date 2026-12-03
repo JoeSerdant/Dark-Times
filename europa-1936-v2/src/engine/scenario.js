@@ -1,5 +1,6 @@
 // Scénáře (M39): `applyScenario(state, id)` upraví základní stav 1936 podle dat (data/scenarios.js): přesuny států, zaniklé země, růst průmyslu a vojska,
 // technologie, bloky a války a čas. Čistá funkce bez náhody; scénář 1936 vrací stav beze změny.
+import { scenarioDmz } from './dip/claims.js';   // P19
 import { getWorld } from './world.js';
 import { SCENARIOS } from '../data/scenarios.js';
 import { COUNTRIES } from '../data/countries.js';
@@ -211,5 +212,5 @@ export function applyScenario(state, id) {
   const nap = (sc.pacts || []).map(([a, b]) => ({ a: w.ownerIdx[a], b: w.ownerIdx[b], t: sc.tick })).filter((x) => x.a && x.b);   // M75: pakty o neútočení platné na začátku
   s = { ...s, dip: { ...s.dip, nap, ver: s.dip.ver + 1 } };
   // 4) čas
-  return dropEnded({ ...s, tick: sc.tick });
+  return scenarioDmz(dropEnded({ ...s, tick: sc.tick }));   // P19: Porýní je ve scénáři 1939 už remilitarizované
 }

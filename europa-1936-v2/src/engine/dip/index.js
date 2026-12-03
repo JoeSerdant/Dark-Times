@@ -19,6 +19,8 @@ export { guarantees, guarantorsOf, guaranteedBy, guaranteeBlock, guarantee, revo
 export { isCore, coreManFactor, integrateCost, integrateBlock, integrateState, addCores } from './cores.js';   // P18
 export { embargoes, embargoed, embargoedBy, embargoBlock, embargo, liftEmbargo, embargoDay } from './embargo.js';   // P18
 export { EXTRA_CORES, START_EMBARGOES, HIST_EMBARGOES } from '../../data/dip/cores.js';
+export { startClaims, claimantsOf, claims, claimsOn, claimsOf, addClaims, isDmz, dmzBans, dmzOf, addDmz, remilBlock, remilitarize, claimsDay, scenarioDmz } from './claims.js';   // P19
+export { CLAIMS_START, DMZ_START, DMZ_BAN } from '../../data/dip/claims.js';
 export { WARGOALS, WARGOAL_IDS } from '../../data/dip/wargoals.js';
 export { pactOf, pactBlock, pactAccepts, proposePact, answerPact, breakBlock, breakPact, voidPacts, pactDay, improveBlock, improveRelations, pactOffers } from './pact.js';
 export { HIST_PACTS } from '../../data/dip/pacts.js';

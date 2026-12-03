@@ -19,6 +19,7 @@ import { planesOf, coastStatesOf, powerOf } from '../nav/core.js';
 const fleetPowerHp = (f) => powerOf(f.ships).hp;
 import { NAV } from '../nav/constants.js';
 import { weatherOverState } from '../weather.js';
+import { darkShareState } from '../night.js';
 
 const key = (o, s) => `${o}:${s}`;
 
@@ -44,7 +45,19 @@ export function airDay(state) {
   const dmul = { atk: 'patrol', cas: 'cas', bomb: 'bomb' };
   const wxMul = new Map();   // P16: počasí nad cílovým státem tlumí letectvo (déšť, bouře, sněžení, vánice); rakety létají za každého počasí
   const wxAir = (wg) => { if (PLANES[wg.t].rocket) return 1; let v = wxMul.get(wg.to); if (v == null) { v = weatherOverState(state.tick, wg.to).air; wxMul.set(wg.to, v); } return v; };
-  const power = (wg, field) => wxAir(wg) * wg.n * PLANES[wg.t][field] * levelMult(state, wg.o, wg.t) * (1 + AIR.ACE_BONUS * (wg.a || 0)) * fuelAirMult(state, wg.o) * (1 + (dmul[field] ? docMods(state, wg.o)[dmul[field]] : 0)) * (1 + techModsOf(state, wg.o).air) * (DFIELD[field] ? designMultOf(state, wg.o, wg.t)[DFIELD[field]] : 1);   // M96: letecké technologie; M97: návrh varianty
+  // P19: den a noc nad cílem – `dn` 0 = ve dne i v noci, 1 = jen ve dne, 2 = jen v noci; `pow` násobí sílu mise, `exp` vystavení
+  // nepřátelským hlídkám, stíhání a protiletadlové palbě, `fly` podíl dne ve vzduchu (opotřebení)
+  const dkMap = new Map(), T1 = { pow: 1, exp: 1, fly: 1 };
+  const timeOf = (wg) => {
+    if (PLANES[wg.t].rocket || !wg.to) return T1;
+    let d = dkMap.get(wg.to);
+    if (d == null) { d = darkShareState(state.tick, wg.to); dkMap.set(wg.to, d); }
+    const pen = AIR.NIGHT_PEN * (PLANES[wg.t].nt ?? 1), dn = wg.dn || 0;
+    if (dn === 1) return { pow: 1 - d, exp: 1 - d, fly: 1 - d };
+    if (dn === 2) return { pow: d * (1 - pen), exp: d * AIR.NIGHT_EXPOSE, fly: d };
+    return { pow: 1 - d * pen, exp: 1 - d + d * AIR.NIGHT_EXPOSE, fly: 1 };
+  };
+  const power = (wg, field) => timeOf(wg).pow * wxAir(wg) * wg.n * PLANES[wg.t][field] * levelMult(state, wg.o, wg.t) * (1 + AIR.ACE_BONUS * (wg.a || 0)) * fuelAirMult(state, wg.o) * (1 + (dmul[field] ? docMods(state, wg.o)[dmul[field]] : 0)) * (1 + techModsOf(state, wg.o).air) * (DFIELD[field] ? designMultOf(state, wg.o, wg.t)[DFIELD[field]] : 1);   // M96: letecké technologie; M97: návrh varianty
   for (const wg of wings) if (wg && wg.m === 'air') patrol.set(key(wg.o, wg.to), (patrol.get(key(wg.o, wg.to)) || 0) + power(wg, 'atk'));
   // F4c: stíhání – stíhači nad státem napadají jen bombardéry, bitevní letouny a úderná letadla (ne hlídky)
   const intc = new Map();
@@ -73,8 +86,9 @@ export function airDay(state) {
   for (let id = 1; id < wings.length; id++) {
     const wg = wings[id];
     if (!wg || !wg.m) continue;
-    const e = foesPatrol(wg.o, wg.to);
-    let frac = AIR.ATTRITION, newA = wg.a || 0;
+    const tm = timeOf(wg);   // P19
+    const e = foesPatrol(wg.o, wg.to) * tm.exp;
+    let frac = AIR.ATTRITION * tm.fly, newA = wg.a || 0;
     if (wg.m === 'air') {
       const mine = patrol.get(key(wg.o, wg.to)) || 0;
       if (e > 0) {
@@ -89,10 +103,10 @@ export function airDay(state) {
       if (enemyStrikes(wg.o, wg.to)) frac += AIR.LOSS_INT * 0.5;   // F4c: stíhači utrží ztráty jen v boji s údernými letadly
     } else {
       const rocket = !!PLANES[wg.t].rocket;   // M82: raketu nikdo nezastaví, ale letí jen jednou
-      const cov = rocket ? 1 : cover(wg.o, wg.to, e + foesInt(wg.o, wg.to));   // F4c: nepřátelské stíhání oslabí krytí úderných misí
+      const cov = rocket ? 1 : cover(wg.o, wg.to, e + foesInt(wg.o, wg.to) * tm.exp);   // F4c: nepřátelské stíhání oslabí krytí úderných misí
       frac = rocket ? AIR.ROCKET_USE : frac + AIR.LOSS_INT * (1 - cov);
       const tgt = state.stateOwner[wg.to];   // S8: protiletadlová obrana nepřátelského státu sestřeluje bombardéry a bitevní letouny
-      if (!rocket && (wg.m === 'bomb' || wg.m === 'cas' || wg.m === 'port') && tgt && tgt !== wg.o && atWar(state.mil, wg.o, tgt)) frac += AIR.AA_LOSS * aaOf(state.ind, wg.to);
+      if (!rocket && (wg.m === 'bomb' || wg.m === 'cas' || wg.m === 'port') && tgt && tgt !== wg.o && atWar(state.mil, wg.o, tgt)) frac += AIR.AA_LOSS * aaOf(state.ind, wg.to) * tm.exp;
       if (wg.m === 'nav') {
         const near = fleetsNear(wg.o, wg.to);
         if (near.length) { frac += AIR.LOSS_NAV; navStrikes.push({ ids: near, p: power(wg, 'cas') * cov }); }

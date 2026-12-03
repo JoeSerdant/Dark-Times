@@ -21,6 +21,8 @@ export function fxText(fx) {
     case 'ws': return `Podpora války ${pct(fx.v)}`;
     case 'spirit': return `Národní duch: ${SPIRITS[fx.id]?.n || fx.id}${fx.days ? ` (${fx.days} dní)` : ''}`;
     case 'form': return `Vznik státu: ${FORMABLES[fx.id]?.n || fx.id}`;   // P3
+    case 'remil': return 'Remilitarizace demilitarizovaného pásma (napětí ve světě, horší vztahy se sousedy)';   // P19
+    case 'claim': return `Nárok na území: ${(fx.v || []).join(', ')}`;   // P19
     case 'mech': return `${MECHS[fx.id]?.g || 'Ukazatel'} (${MECHS[fx.id]?.n || fx.id}) ${fx.v > 0 ? '+' : '−'}${Math.abs(fx.v)}`;   // S4
     case 'unspirit': return `Zaniká národní duch: ${SPIRITS[fx.id]?.n || fx.id}`;
     case 'party': return `Podpora ${fx.i === 'gov' ? 'vládnoucí strany' : `strany „${IDEOLOGIES[fx.i]?.name || fx.i}“`} ${fx.v > 0 ? '+' : '−'}${Math.abs(fx.v)} b.`;

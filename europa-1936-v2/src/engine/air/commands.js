@@ -98,3 +98,13 @@ export function setMission(state, id, m, to = 0) {
   wings[id] = { ...wg, m: nm, to: nt };
   return patch(state, { wings });
 }
+
+/** P19: kdy křídlo létá – 0 ve dne i v noci (výchozí), 1 jen ve dne, 2 jen v noci (noční mise jsou slabší, ale stíhání a protiletadlová palba je najdou hůř). */
+export function setWingTime(state, id, dn) {
+  const wg = state.air.wings[id];
+  if (!wg || ![0, 1, 2].includes(dn) || (wg.dn || 0) === dn) return state;
+  const wings = state.air.wings.slice();
+  wings[id] = { ...wg, dn };
+  if (!dn) delete wings[id].dn;
+  return patch(state, { wings });
+}

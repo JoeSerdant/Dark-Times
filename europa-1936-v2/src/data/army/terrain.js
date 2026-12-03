@@ -18,3 +18,5 @@ export const TERRAIN_RULES = [
 
 /** Přechod přes řeku (druh sousednosti 1): útok −20 %, doba přechodu +25 %. */
 export const RIVER = { atk: -0.2, time: 0.25, flow: 0.2 };
+/** P19: přechod přes velkou řeku (Rýn, Dunaj, Dněpr, Volha…): větší postih útoku, pochodu i zásobování. */
+export const RIVER_BIG = { atk: -0.4, time: 0.5, flow: 0.35 };

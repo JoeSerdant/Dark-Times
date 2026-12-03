@@ -4,6 +4,8 @@ export const NAV = {
   LV_ATK: 0.12,         // M96: palba lodi za každou úroveň techniky jejího typu nad první
   LV_HP: 0.08,          // M96: odolnost lodi za úroveň techniky             // podíl síly strany, který za den zničí palba protivníka rovné její síle
   DMG_CAP: 0.4,         // nejvyšší denní ztráta síly strany
+  NIGHT_AIR: 0.8,          // P19: o kolik slábne úder palubních letounů v noční bitvě (podíl dne ve tmě)
+  NIGHT_FIRE: 0.3,         // P19: o kolik slábne palba těžkých lodí v noci (podle podílu jádra flotily)
   SCREEN_PER_CAP: 2,    // P17: kolik lehkých lodí (torpédoborce, polovina křižníků) plně kryje jednu těžkou
   UNSCREENED: 0.4,      // P17: o kolik víc ztrát utrpí strana zcela bez krytí těžkých lodí
   POS_K: 0.1,           // P17: postih palby početnější strany za každý násobek převahy v počtu lodí (horší rozvinutí do sestavy)

@@ -16,6 +16,7 @@ import { pushParty, ideologyOf, changeGov } from '../politics/parties.js';
 import { addSpirit, removeSpirit } from './spirits.js';
 import { setRel } from '../dip/core.js';
 import { BUILDINGS } from '../../data/industry/buildings.js';
+import { remilitarize, addClaims } from '../dip/claims.js';   // P19
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const touch = (state, o, fn) => {
@@ -140,6 +141,11 @@ function applyOne(state, o, e) {
     case 'form': return FORMABLES[e.id] ? touch(state, o, (own) => ({ ...own, form: e.id })) : state;   // P3: vyhlášení formovatelného národa
     case 'flag': return touch(state, o, (own) => ({ ...own, flags: { ...own.flags, [e.id]: 1 } }));
     case 'event': return touch(state, o, (own) => ({ ...own, sched: [...own.sched, { id: e.id, at: state.tick + e.days * 24 }] }));
+    case 'remil': return remilitarize(state, o, true);   // P19: remilitarizace demilitarizovaného pásma (bez ceny)
+    case 'claim': {   // P19: nároky na státy podle jména (`v` = pole názvů)
+      const w = getWorld(), ids = (e.v || []).map((n) => w.states.findIndex((x) => x && x.n === n)).filter((s) => s > 0);
+      return addClaims(state, o, ids);
+    }
     default: return state;
   }
 }

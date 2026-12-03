@@ -140,7 +140,7 @@ export function seaRoute(from, goals, blocked = null, maxKm = NAV.ROUTE_MAX_KM) 
       return { path: path.reverse(), km: d };
     }
     for (const e of g.get(l) || []) {
-      if (blocked && blocked(e.to)) continue;
+      if (blocked && blocked(e.to, l)) continue;   // P19: predikát dostane i odkud (průplavy)
       const nd = d + e.km;
       if (nd > maxKm || nd >= (dist.get(e.to) ?? Infinity)) continue;
       dist.set(e.to, nd); prev.set(e.to, l); heap.push(nd, e.to);

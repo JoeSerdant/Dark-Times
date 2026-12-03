@@ -1,6 +1,7 @@
 // Konvoje a obchodní válka (M31): obchodní smlouvy mezi zeměmi bez společné hranice jedou po moři a potřebují transportní lodě („konvoje“) dovozce.
 // Nedostatek lodí zmenšuje dodávky, nepřátelské lodě na trase je ruší a potápějí konvoje, vlastní a spojenecké válečné lodě na trase je kryjí.
 // Čisté funkce nad stavem; trasy se cachují podle pole `ctrl`.
+import { routeBlock } from './canals.js';
 import { getWorld } from '../world.js';
 import { NAV } from './constants.js';
 import { seaRoute, homeSea, powerOf, fleetPower } from './core.js';
@@ -37,7 +38,7 @@ function landComponents() {
  */
 export function tradeRoute(state, from, to) {
   let m = routeCache.get(state.ctrl);
-  if (!m) { m = new Map(); routeCache.set(state.ctrl, m); }
+  if (!m || m.wars !== state.mil.wars) { m = new Map(); m.wars = state.mil.wars; routeCache.set(state.ctrl, m); }   // P19: průplavy závisí na válkách
   const key = from * 256 + to;
   let r = m.get(key);
   if (r) return r;
@@ -46,7 +47,7 @@ export function tradeRoute(state, from, to) {
   if (comp[w.owners[from].cap] !== comp[w.owners[to].cap]) {
     const a = homeSea(state, from), b = homeSea(state, to);
     if (a && b) {
-      const found = a.sea === b.sea ? { path: [], km: 0 } : seaRoute(a.sea, new Set([b.sea]), null, NAV.TRADE_MAX_KM);
+      const found = a.sea === b.sea ? { path: [], km: 0 } : seaRoute(a.sea, new Set([b.sea]), routeBlock(state, [from, to]), NAV.TRADE_MAX_KM);   // P19: průplav uzavřený pro vývozce i dovozce
       if (found) r = { sea: true, ok: true, km: found.km, seas: [a.sea, ...found.path] };
     }
   }

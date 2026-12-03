@@ -1,6 +1,7 @@
 // Příkazy průmyslu (M19): čisté funkce `(state, …) → state`; neplatný vstup vrací tentýž objekt. Země jsou indexy (`o`), státy ids.
 // Příkazy nehlídají, komu věci patří vůči hráči – to dělá `ui/actions.js` (engine je neutrální pro AI).
 import { embargoed } from '../dip/embargo.js';   // P18
+import { dmzBans } from '../dip/claims.js';   // P19
 import { CONVERSIONS } from '../../data/industry/conversions.js';
 import { nearTrack } from '../army/logistics.js';
 import { getWorld } from '../world.js';
@@ -26,6 +27,7 @@ export function build(state, s, kind) {
   if (!o || state.ctrl[w.states[s].cap] !== o) return state;
   if (BUILDINGS[kind].port && !w.states[s].v.some((p) => w.portLevel[p] > 0)) return state;
   if (BUILDINGS[kind].rail && !hasRail(w, w.states[s].cap)) return state;
+  if (dmzBans(state, s, kind)) return state;   // P19: demilitarizované pásmo
   if (ind.build.filter((b) => b.o === o).length >= I.QUEUE_MAX) return state;
   if (BUILDINGS[kind].slot) { if (slotsUsed(ind, s) >= slotsOf(ind, s)) return state; }
   else if ((kind === 'inf' ? ind.inf[s] || 0 : ind.st[s][kind] || 0) + ind.build.filter((b) => b.s === s && b.k === kind).length >= (BUILDINGS[kind].max ?? I.INF_MAX)) return state;
@@ -47,6 +49,7 @@ export function buildFort(state, p, kind = 'fort') {
   const s = w.provState[p], o = state.stateOwner[s];
   if (!o || state.ctrl[p] !== o) return state;
   if (B.coast && !isCoastal(w, p)) return state;
+  if (dmzBans(state, s, kind)) return state;   // P19: demilitarizované pásmo
   if (B.railNet && !nearTrack(w, ind.rail, p)) return state;   // S6: trať jen vedle existující
   if (provLevel(ind, p, kind) + ind.build.filter((b) => b.p === p && b.k === kind).length >= B.max) return state;
   if (ind.build.filter((b) => b.o === o).length >= I.QUEUE_MAX) return state;

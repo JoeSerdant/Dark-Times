@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useUi, useGame, useGameSlow } from '../store.js';
 import { Flag } from '../common/Flag.jsx';
 import { Icon } from '../common/Icon.jsx';
-import { fogOn, visibleLand, seesDivision, seesFleet, getWorld, fleetsInSea, diplomacyOf, TERRAIN_CS, CLIMATE_CS, divisionsByProvince, stateIndustry, occupationOf, fortOf, isCore, integrateCost, integrateBlock, DIP, weatherAt, BUILDINGS, RESOURCES, personaOf, AIR } from '../../engine/index.js';
+import { fogOn, visibleLand, seesDivision, seesFleet, getWorld, fleetsInSea, diplomacyOf, TERRAIN_CS, CLIMATE_CS, divisionsByProvince, stateIndustry, occupationOf, fortOf, isCore, integrateCost, integrateBlock, DIP, weatherAt, BUILDINGS, RESOURCES, personaOf, AIR, riverKind } from '../../engine/index.js';
 import { selectLabel, setSelection, declareWarOn, makePeaceWith, playerIdx, setIndTab, openPanel, pickBuild, justifyOn, selectFleet, openBattle, integrateOwnState } from '../actions.js';
 
 /** Otevře panel Stavby (bez přepínání – už otevřený zůstane). */
@@ -238,7 +238,7 @@ function LandDossier({ p, owner, ctrl }) {
   const [regionName, climate] = w.regions[o.r - 1];
   const rail = maxRail(w, p);
   const nb = [];
-  w.forLandNeighbors(p, (q, kind, len) => nb.push({ l: q, name: w.provName(q), note: KIND_NOTE[kind], len }));
+  w.forLandNeighbors(p, (q, kind, len) => { const rk = riverKind(p, q, kind); nb.push({ l: q, name: w.provName(q), note: rk === 2 ? 'přes velkou řeku' : KIND_NOTE[kind], len }); });   // P19
   nb.sort((a, b) => b.len - a.len);
   const seas = [];
   w.forCoast(p, (s, len) => seas.push({ l: s, name: w.seaName(s), len }));

@@ -5,6 +5,8 @@ import { atWar } from '../army/war.js';
 import { hasAccess } from '../dip/accessCore.js';
 import { sameFaction } from '../dip/core.js';
 import { logAddMany } from '../log.js';
+import { darkShare } from '../night.js';
+import { routeBlock } from './canals.js';
 import { NAV } from './constants.js';
 import { BUILDINGS } from '../../data/industry/buildings.js';
 import { tradeRoute, routeRisk, needOf } from './convoy.js';
@@ -27,6 +29,8 @@ function moveFleets(state) {
     if (!f || !f.path.length) continue;
     const spd = fleetSpeed(f.ships) * fuelNavMult(state, f.o);
     if (!spd) continue;
+    const cb = routeBlock(state, f.o);   // P19: průplav, který se mezitím uzavřel (válka s tím, kdo ho drží), flotila neproplouvá
+    if (cb && cb(f.path[0], f.p)) { if (!copy) { fleets = fleets.slice(); copy = true; } fleets[i] = { ...f, path: [], prog: 0, to: 0 }; continue; }
     const hours = Math.max(1, seaKm(w, f.p, f.path[0]) / spd);
     let prog = f.prog + 100 / hours, p = f.p, path = f.path;
     if (prog >= 100) { p = path[0]; path = path.slice(1); prog = 0; }
@@ -87,7 +91,7 @@ function retreatTo(state, f) {
   const goals = homeSeas(state, f.o);
   if (!goals.size) return f.p;
   if (goals.has(f.p)) return f.p;
-  const r = seaRoute(f.p, goals, null, 1e9);
+  const r = seaRoute(f.p, goals, routeBlock(state, f.o), 1e9);   // P19: průplavy
   return r ? r.path[r.path.length - 1] : f.p;
 }
 
@@ -133,6 +137,8 @@ function combat(state) {
         scr: a.scr + sp.scr, cap: a.cap + sp.cap, n: a.n + sp.n };
     }, { hp: 0, atk: 0, air: 0, asw: 0, ss: 0, pl: 0, scr: 0, cap: 0, n: 0 });
     const pa = sum(idsA), pb = sum(idsB);
+    const dk = darkShare(state.tick, label);   // P19: v noci palubní letouny nevzlétnou a těžké lodě střílejí hůř (torpédoborce a ponorky ne)
+    if (dk > 0) for (const x of [pa, pb]) { x.air *= 1 - NAV.NIGHT_AIR * dk; x.atk *= 1 - NAV.NIGHT_FIRE * dk * (x.cap / Math.max(1e-9, x.cap + x.scr)); }
     if (pa.atk + pa.air <= 0 && pb.atk + pb.air <= 0) continue;
     const strikeOnB = lossFrac(pa.air, pb.hp), strikeOnA = lossFrac(pb.air, pa.hp);   // první úder letounů oslabí palbu protivníka
     // P17: nekryté těžké lodě utrpí víc ztrát; početnější strana se hůř rozvine a střílí méně přesně (palubní letouny to neovlivní)

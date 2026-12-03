@@ -8,10 +8,12 @@ import { weatherAt } from '../weather.js';
 import { getWorld } from '../world.js';
 import { C, xpLevel } from './constants.js';
 import { geo, adjacency } from './geo.js';
-import { TERRAIN_RULES, RIVER } from '../../data/army/terrain.js';
+import { TERRAIN_RULES, RIVER, RIVER_BIG } from '../../data/army/terrain.js';
+import { riverKind } from '../rivers.js';
 import { atWar } from './war.js';
 import { hasAccess } from '../dip/accessCore.js';
 import { adjKind } from './paths.js';
+import { darkAt } from '../night.js';
 import { atMap, editDiv, removeDiv, relocate, removeBattle, editBattle, editGen, addMan, addCas, bumpVer, rnd } from './ctx.js';
 import { statsOf, lackOf, modsOf } from './unit.js';
 import { fuelRatio, FUEL } from '../fuel/index.js';
@@ -43,6 +45,7 @@ function learn(g, k, P, info) {
   if (info.texp) add(info.texp);
   if (info.cold) add('cold');
   if (P.riv) add('river');
+  if (info.dark >= C.NIGHT_LEARN) add('night');   // P19
 }
 
 /** Sestaví bojový profil divize pro danou bitvu a roli: hodnoty po všech úpravách. */
@@ -62,10 +65,10 @@ function profile(ctx, id, role, info) {
   if (st.cls === 'arm') a += m.atkArm;
   else { a += m.atkInf; f += m.defInf; }
   if (TERR_ATK[t]) { a += m[TERR_ATK[t]] || 0; f += m[TERR_DEF[t]] || 0; }   // P17: terénní rysy velitele (dřív jen kopce a hory)
-  const riv = att && adjKind(d.p, info.p) === 1;
+  const rk = att ? riverKind(d.p, info.p, adjKind(d.p, info.p)) : 0, riv = rk > 0;   // P19: malá nebo velká řeka
   if (att) {
     a += TERRAIN_RULES[t].atk;
-    if (riv) a += RIVER.atk + (st.terr.r ? st.terr.r.atk : 0) + (m.rivAtk || 0);   // P17: ženista
+    if (riv) a += (rk === 2 ? RIVER_BIG.atk : RIVER.atk) + (st.terr.r ? st.terr.r.atk : 0) + (m.rivAtk || 0);   // P17: ženista
     const army = d.army ? ctx.armies[d.army] : null;
     if (army) a += army.pl;
   } else {
@@ -74,6 +77,7 @@ function profile(ctx, id, role, info) {
     if (fl) f += C.FORT_DEF * fl;
     if (info.dirs > 1) f += C.MULTIDIR_DEF * (1 - 1 / info.dirs);
   }
+  a -= C.NIGHT_ATK * info.dark * (1 - (m.night || 0));   // P19: noc tlumí útok obou stran (Noční útočník postih půlí)
   a -= info.wx.atk - (m.winter || 0) * info.wx.watk;   // M43: počasí v bojové provincii; P17: zimní specialista tlumí zimní část
   if (st.mech) { const fl = st.mech * (1 - fuelRatio(ctx.state, d.o)); a -= FUEL.ATK * fl; f -= FUEL.DEF * fl; }   // M73: nedostatek paliva
   const side = att ? info.attSide : info.depSide;
@@ -212,7 +216,7 @@ function fightOne(ctx, bid) {
   const tac = tacticEffects(ta, td);
   const wx = weatherAt(ctx.tick, b0.p);
   const info = {
-    terr: t, p: b0.p, dirs, tac, wx,
+    terr: t, p: b0.p, dirs, tac, wx, dark: darkAt(ctx.tick, b0.p),
     texp: TERR_EXP[t], cold: wx.watk >= C.TRAIT_COLD,   // P17: co se z bitvy naučí velitelé
     attSide: sideInfo(ctx, fa.front, fa.reserve, fa.sum, W, dirs, recA, recD),
     depSide: sideInfo(ctx, fd.front, fd.reserve, fd.sum, W, 1, recD, recA),

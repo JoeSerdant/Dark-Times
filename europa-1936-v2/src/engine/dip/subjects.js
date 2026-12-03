@@ -1,5 +1,6 @@
 // Loutkové státy a mírová konference (M33). Kapitulace (capitulate.js) rozdělí okupované státy; o zbytek poraženého rozhodne hlavní vítěz:
 // ponechá ho jako loutkový stát (`dip.sub[loser] = vítěz`), nebo ho anektuje. Hráč rozhoduje v mírové konferenci (`dip.conf`), AI automaticky.
+import { claims, addDmz } from './claims.js';   // P19
 import { getWorld } from '../world.js';
 import { DIP } from './constants.js';
 import { atWar, enemiesOf } from '../army/war.js';
@@ -158,9 +159,10 @@ export function confFor(state, o) {
 export function bidCost(state, rec, c, s) {
   if (!rec || state.stateOwner[s] !== rec.loser) return null;
   const v = stateValue(state, s), o = rec.occ[s] || 0;
-  if (o === c) return Math.max(1, Math.ceil(v * DIP.CONF_OCC));
-  if (!touches(state, c, s)) return null;
-  return o ? Math.ceil(v * DIP.CONF_FOREIGN) : v;
+  const k = claims(state, c, s) ? 1 - DIP.CLAIM_CONF : 1;   // P19: nárokovaný stát je levnější a lze ho vzít i nesousedící
+  if (o === c) return Math.max(1, Math.ceil(v * DIP.CONF_OCC * k));
+  if (!touches(state, c, s) && k === 1) return null;
+  return Math.max(1, Math.ceil((o ? v * DIP.CONF_FOREIGN : v) * k));
 }
 
 /** Tah AI: nejdřív nejcennější stát, který okupuje, potom (jen menší vítěz a ne u země s uvolněním národa) nejcennější volný soused, jinak pas (0). */
