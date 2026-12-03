@@ -21,7 +21,7 @@ import { createStat, recordStat } from './stat/index.js';
 import { createRules } from './rules.js';
 import { DIFF_IDS } from '../data/ai/difficulty.js';
 
-export const GAME_VERSION = 69;   // P17: zkušenosti velitelů z bojů (`mil.gens[].ex`); P18: jádra území `occ.core`, embarga `dip.emb`; P19: nároky, pásma, kotviště, vlaky, admirálové, mobilizace…
+export const GAME_VERSION = 70;   // P22: nové země na mapě (85 vlastníků); P17: zkušenosti velitelů z bojů (`mil.gens[].ex`); P18: jádra území `occ.core`, embarga `dip.emb`; P19: nároky, pásma, kotviště, vlaky, admirálové, mobilizace…
 // dřívější: 66   // P12: cmd.hired (najmutí velitelé)
 // dřívější: 65   // P10: nat.own[o].mis (mise)
 // dřívější: 64   // P8: zákony prs a lab

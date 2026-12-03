@@ -2,13 +2,15 @@
 // POP_1936 = hlavní území země bez oblastí uvedených v POP_AREAS (kolonie a závislá území se počítají zvlášť, aby se jejich lidé nepřelévali do mateřské země).
 export const POP_1936 = {
   GER: 67400, FRA: 41900, ENG: 47500, IRE: 2950, HOL: 8600, BEL: 8300, LUX: 300, SWI: 4200, AUS: 6750, ITA: 43100, SPR: 24500, POR: 7000,
-  DEN: 3700, NOR: 2900, SWE: 6300, FIN: 3700, EST: 1130, LAT: 1950, LIT: 2400, POL: 34000, CZE: 15300, HUN: 8900, ROM: 19500, YUG: 15000,
+  DEN: 3700, NOR: 2900, SWE: 6300, FIN: 3700, EST: 1130, LAT: 1950, LIT: 2400, POL: 33600, CZE: 15300, HUN: 8900, ROM: 19500, YUG: 15000,
   BUL: 6200, GRE: 6900, ALB: 1000, TUR: 17000, ICE: 120, SOV: 148000, EGY: 15900, IRQ: 3600, PER: 14800, SAU: 3500, OMA: 500,
   // W1: zbytek světa
   USA: 128000, CAN: 10900, MEX: 18500, GUA: 2200, HON: 1000, ELS: 1600, NIC: 900, COS: 600, PAN: 550, CUB: 4200, HAI: 2800, DOM: 1500,
   COL: 8700, VEN: 3500, ECU: 2600, PRU: 6500, BOL: 3000, CHL: 4600, ARG: 12700, URG: 2000, PAR: 1000, BRA: 40000,
-  ETH: 10000, LBR: 1500, SAF: 9900, JAP: 69500, MAN: 34000, CHI: 440000, PRC: 1500, SIK: 4000, TIB: 1200, MON: 750, TAN: 70,
-  SIA: 14000, AFG: 10000, RAJ: 360000, NEP: 5600, YEM: 3500, PHI: 15500, AST: 6800, NZL: 1600,
+  ETH: 10000, LBR: 1500, SAF: 9900, JAP: 69500, MAN: 34000, CHI: 388000, PRC: 1500, SIK: 4000, TIB: 1200, MON: 750, TAN: 70,
+  SIA: 14000, AFG: 10000, RAJ: 359700, NEP: 5600, YEM: 3500, PHI: 15500, AST: 6800, NZL: 1600,
+  // P22: další země roku 1936
+  BHU: 300, DNZ: 400, GXC: 13000, YUN: 12000, SHX: 14000, XSM: 6000, MEN: 7000, MAL: 4300,
 };
 
 // Zámořská a závislá území: vlastník → [[názvy strategických regionů, počet obyvatel v tisících], ...]
@@ -34,7 +36,7 @@ export const POP_AREAS = {
     [['Keňa a Uganda', 'Tanganika', 'Somálsko', 'Ogaden', 'Džibuti a Afarsko', 'Etiopská vysočina', 'Východní Kongo'], 12500],
     [['Rhodesie', 'Kalahari', 'Transvaal', 'Natal', 'Mosambik', 'Katanga', 'Angola'], 5300],
     [['Jemen', 'Hadramaut', 'Rub al-Chálí'], 600], [['Cejlon'], 5600], [['Jižní Indie', 'Lakadivy'], 80], [['Barma', 'Tenasserim', 'Ásám', 'Bengálsko', 'Jün-nan a Kuej-čou'], 15000],
-    [['Malajsko', 'Siam'], 4700], [['Borneo'], 900], [['Kuang-tung a Kuang-si', 'Jihovýchodní Čína'], 1000], [['Maskarény', 'Madagaskar'], 450],
+    [['Borneo'], 900], [['Kuang-tung a Kuang-si', 'Jihovýchodní Čína'], 1000], [['Maskarény', 'Madagaskar'], 450],
     [['Melanésie', 'Šalamounovy ostrovy', 'Polynésie', 'Mikronésie', 'Bismarckovo souostroví'], 450],
   ],
   SPR: [[['Marocký Atlas', 'Marocký Atlantik', 'Saharský jih Maroka'], 800], [['Kanárské ostrovy a Madeira'], 680], [['Mauritánie'], 40], [['Gabon a Kongo', 'Kamerun'], 170]],

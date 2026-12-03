@@ -36,6 +36,11 @@ export const HIST_WARS = [
   { tag: 'ITA', target: 'ETH', from: 0, until: 300, ratio: 0.1, force: 1 },           // Habeš: válka začala v říjnu 1935, ve hře na začátku února 1936
   { tag: 'JAP', target: 'CHI', from: 522, until: 900, ratio: 0.05, force: 1 },        // incident na mostě Marca Pola, 7. 7. 1937
   { tag: 'PRC', target: 'JAP', from: 560, until: 1200, ratio: 0.01, with: 'CHI' },     // komunisté proti Japonsku (druhá jednotná fronta)
+  // P22: generálové provincií se připojí k obraně Číny
+  { tag: 'GXC', target: 'JAP', from: 560, until: 1200, ratio: 0.01, with: 'CHI' },
+  { tag: 'YUN', target: 'JAP', from: 560, until: 1200, ratio: 0.01, with: 'CHI' },
+  { tag: 'SHX', target: 'JAP', from: 560, until: 1200, ratio: 0.01, with: 'CHI' },
+  { tag: 'XSM', target: 'JAP', from: 560, until: 1200, ratio: 0.01, with: 'CHI' },
   { tag: 'ENG', target: 'PER', from: 2032, until: 2200, ratio: 0.3, force: 1 },        // obsazení Íránu, 25. 8. 1941
   { tag: 'SOV', target: 'PER', from: 2032, until: 2200, ratio: 0.3, force: 1 },
   { tag: 'JAP', target: 'USA', from: 2136, until: 2400, ratio: 0.05, force: 1 },       // Pearl Harbor, 7. 12. 1941 (s Británií vstupuje do války přes HIST_ENTRY)

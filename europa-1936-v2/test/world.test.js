@@ -25,7 +25,7 @@ describe('svět: počty a struktura', () => {
     expect(W.L).toBeGreaterThan(4500);   // W1: celý svět
     expect(W.S).toBeGreaterThan(1000);
     expect(W.states.length - 1).toBeGreaterThan(1000);
-    expect(W.owners.filter((o) => o && !o.dyn).length).toBe(76);   // země ze souboru; rezervní země (M69) přibývají za nimi
+    expect(W.owners.filter((o) => o && !o.dyn).length).toBe(84);   // země ze souboru (P22: +8); rezervní země (M69) přibývají za nimi
     expect(W.nLabel).toBe(1 + W.L + W.S + W.K);
   });
   it('každá pevninská provincie má jméno, stát téhož vlastníka a kladnou plochu', () => {

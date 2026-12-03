@@ -9,6 +9,7 @@ export const HIST_DEMANDS = [
   { id: 'cze_rump', n: 'Zbytek československého státu', tag: 'GER', target: 'CZE', kind: 'annex', after: 'sudety', from: 1160, until: 1300, ratio: 1.4, release: true },
   { id: 'memel', n: 'Přístavní území na pobřeží Baltu', tag: 'GER', target: 'LIT', kind: 'cede', states: ['Klaipėda'], from: 1170, until: 1300, ratio: 2.5 },
   { id: 'albania', n: 'Připojení Albánie', tag: 'ITA', target: 'ALB', kind: 'annex', from: 1185, until: 1400, ratio: 3 },
+  { id: 'danzig', n: 'Návrat Gdaňsku do Říše', tag: 'GER', target: 'DNZ', kind: 'annex', from: 1335, until: 1420, ratio: 2 },   // P22: Svobodné město, 1. 9. 1939
   { id: 'denmark', n: 'Ochrana severního souseda', tag: 'GER', target: 'DEN', kind: 'annex', from: 1555, until: 1700, ratio: 3 },
   { id: 'bessarabia', n: 'Východní hranice Rumunska', tag: 'SOV', target: 'ROM', kind: 'cede', states: ['Besarábie-sever', 'Besarábie-střed', 'Budžak'], from: 1635, until: 2100, ratio: 1.6 },
   { id: 'baltic_est', n: 'Bezpečnost severozápadní hranice', tag: 'SOV', target: 'EST', kind: 'annex', from: 1630, until: 2100, ratio: 3 },

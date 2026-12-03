@@ -31,6 +31,7 @@ export const HIST_STRATEGIES = [
   { id: 'spr_end', tag: 'SPR', from: 1150, until: 1400, armistice: 'NSP', force: 1186, conf: true },
   // F4: pády zemí v letech 1939–1941 natvrdo k historickému datu (dřív smí padnout bojem): Polsko 6. 10. 1939, Nizozemsko 15. 5. 1940,
   // Belgie 28. 5. 1940, Norsko 10. 6. 1940, Francie 22. 6. 1940; Jugoslávie 12 a Řecko 25 dní po vstupu Německa do války
+  { id: 'pol_holdout', tag: 'POL', from: 1300, until: 1340, holdout: true },   // P22: bez Gdaňsku padá Polsko rychleji – v srpnu 1939 nekapituluje (válka začala 1. 9.)
   { id: 'pol_fall', tag: 'POL', from: 1340, until: 1460, armistice: 'GER', force: 1374, full: true },
   { id: 'hol_fall', tag: 'HOL', from: 1580, until: 1700, armistice: 'GER', force: 1596, full: true },
   { id: 'bel_fall', tag: 'BEL', from: 1580, until: 1700, armistice: 'GER', force: 1609, full: true },

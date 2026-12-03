@@ -96,7 +96,7 @@ describe('W4: vlastní cíle zemí světa', () => {
   it('každá země mimo Evropu (kromě velmocí) má vlastní název hospodářského cíle a aspoň tři jedinečné cíle', async () => {
     const { NATION_SPEC } = await import('../src/data/nat/focuses_nations.js');
     const tags = Object.keys(NATION_SPEC);
-    expect(tags.length).toBe(38);
+    expect(tags.length).toBe(46);
     for (const t of tags) {
       const p = t.toLowerCase(), x = NATION_SPEC[t];
       expect(idx(t), t).toBeGreaterThan(0);

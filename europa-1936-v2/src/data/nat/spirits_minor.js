@@ -73,6 +73,14 @@ const ROWS = {
   NEP: ['nep_vojaci', 'Horští vojáci', 'Proslulí vojáci z hor slouží i v cizích armádách.', 'good', {}, { atkInf: 0.04 }],
   YEM: ['yem_imamat', 'Horský imámát', 'Izolovaná země v horách jihu poloostrova.', 'mixed', { research: -0.03 }, { hillDef: 0.08 }],
   PHI: ['phi_commonwealth', 'Přechod k nezávislosti', 'Desetiletá cesta k plné samostatnosti.', 'mixed', { stab: 0.02, man: 0.03 }],
+  BHU: ['bhu_uzavrene', 'Uzavřené království', 'Do hor nesmí téměř žádný cizinec.', 'mixed', { stab: 0.04, research: -0.03 }, { hillDef: 0.08 }],
+  DNZ: ['dnz_svobodne', 'Svobodné město', 'Město pod dohledem Společnosti národů, rozdělené mezi dva státy.', 'mixed', { stab: -0.03, imp: -0.05 }],
+  GXC: ['gxc_domobrana', 'Vzorná provincie', 'Každá ves má svou domobranu a školu.', 'good', { man: 0.04 }],
+  YUN: ['yun_opium', 'Opiová provincie', 'Mák plní pokladnu, ale oslabuje lidi.', 'bad', { stab: -0.03, cons: 0.02 }],
+  SHX: ['shx_guverner', 'Vzorný guvernér', 'Starý maršál řídí provincii jako podnik.', 'good', { build: 0.03 }],
+  XSM: ['xsm_rody', 'Rodová vláda', 'Bratranci a strýcové z rodu Ma drží celý severozápad.', 'mixed', { stab: 0.03, research: -0.03 }],
+  MEN: ['men_loutka', 'Pod japonským dohledem', 'Japonští poradci rozhodují o všem důležitém.', 'bad', { stab: -0.03 }],
+  MAL: ['mal_kaucuk', 'Kaučuk a cín', 'Polovina světového kaučuku roste na poloostrově.', 'good', { extract: 0.05 }],
   NZL: ['nzl_dominium', 'Vzdálené dominium', 'Malá země, ochotná poslat vojáky přes půl světa.', 'good', { ws: 0.04 }],
 };
 

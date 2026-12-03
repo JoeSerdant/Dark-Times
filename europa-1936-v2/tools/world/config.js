@@ -89,6 +89,15 @@ export const OWNERS = {
   PHI: ['Filipíny', '#6a90c0', [120.98, 14.6]],
   AST: ['Austrálie', '#5a8a6a', [149.13, -35.28]],
   NZL: ['Nový Zéland', '#3a6a8a', [174.78, -41.29]],
+  // P22: další země roku 1936
+  BHU: ['Bhútán', '#e0a040', [89.64, 27.47]],
+  DNZ: ['Gdaňsk', '#b04a4a', [18.65, 54.35]],
+  GXC: ['Kuang-si', '#7aa05a', [110.29, 25.27]],
+  YUN: ['Jün-nan', '#c07a8a', [102.71, 25.04]],
+  SHX: ['Šan-si', '#9a7a4a', [112.55, 37.87]],
+  XSM: ['Si-pej San Ma', '#6a7a9a', [101.78, 36.62]],
+  MEN: ['Meng-ťiang', '#b8a070', [114.88, 40.77]],
+  MAL: ['Malajsko', '#4a9a8a', [101.69, 3.14]],
 };
 
 export const VOID_OWNER = 'VOID';
@@ -133,7 +142,7 @@ export const OWNER_OF = {
   'Eq. Guinea': 'SPR', 'Bir Tawil': 'EGY',
   // W1: Asie a Oceánie
   Japan: 'JAP', Taiwan: 'JAP', 'North Korea': 'JAP', 'South Korea': 'JAP', Palau: 'JAP', 'N. Mariana Is.': 'JAP', Micronesia: 'JAP', 'Marshall Is.': 'JAP',
-  China: 'CHI', 'Hong Kong': 'ENG', Mongolia: 'MON', Tajikistan: 'SOV', Kyrgyzstan: 'SOV', Afghanistan: 'AFG', Nepal: 'NEP', Bhutan: 'RAJ',
+  China: 'CHI', 'Hong Kong': 'ENG', Mongolia: 'MON', Tajikistan: 'SOV', Kyrgyzstan: 'SOV', Afghanistan: 'AFG', Nepal: 'NEP', Bhutan: 'BHU',
   India: 'RAJ', Pakistan: 'RAJ', Bangladesh: 'RAJ', 'Siachen Glacier': 'RAJ', Myanmar: 'ENG', 'Sri Lanka': 'ENG', Maldives: 'ENG', Yemen: 'YEM',
   Thailand: 'SIA', Vietnam: 'FRA', Laos: 'FRA', Cambodia: 'FRA', Malaysia: 'ENG', Singapore: 'ENG', Brunei: 'ENG', Indonesia: 'HOL',
   'Indian Ocean Ter.': 'ENG',
@@ -205,13 +214,35 @@ const ENG_NEWFOUNDLAND = ring(   // Newfoundland a Labrador (samostatné panstv�
   [-59.5, 46.5], [-52.5, 46.5], [-52.5, 60.5], [-64.6, 60.5], [-64.0, 58.2], [-67.0, 58.0], [-67.0, 55.0], [-64.0, 54.0], [-64.0, 52.2],
   [-60.0, 52.0], [-57.1, 51.4], [-59.5, 48.5]);
 
+// P22: další země roku 1936 (hrubé mnohoúhelníky, vlastní odhad hranic)
+const DNZ_DANZIG = ring([18.45, 54.15], [18.55, 54.45], [18.95, 54.42], [19.35, 54.38], [19.3, 54.15], [18.95, 54.05], [18.6, 54.05]);
+const GXC_GUANGXI = ring([105.6, 23.2], [105.6, 24.6], [106.5, 25.2], [107.6, 25.7], [109.5, 26.4], [111.5, 26.0], [112.0, 24.8], [111.6, 23.6],
+  [111.0, 22.0], [109.8, 21.5], [108.0, 21.5], [106.7, 22.0], [106.0, 22.8]);
+const YUN_YUNNAN = ring([97.5, 24.0], [98.5, 27.5], [98.8, 28.2], [99.6, 28.2], [100.5, 27.8], [101.5, 26.5], [102.5, 27.3], [103.5, 28.2], [104.5, 27.2],
+  [105.3, 25.5], [105.6, 24.6], [105.6, 23.2], [104.5, 22.8], [103.0, 22.4], [101.8, 21.1], [100.0, 21.4], [98.7, 23.5]);
+const SHX_SHANXI = ring([110.65, 34.6], [111.2, 34.7], [112.6, 35.1], [114.3, 36.0], [113.9, 37.2], [114.5, 38.6], [114.3, 40.1], [113.9, 41.0], [113.9, 42.3],
+  [111.5, 43.2], [108.5, 42.9], [106.6, 42.6], [106.6, 40.6], [107.2, 38.3], [110.65, 38.3]);
+const MEN_CHAHAR = ring([113.9, 40.6], [115.5, 40.5], [117.5, 41.5], [118.5, 43.5], [117.0, 45.0], [120.5, 47.0], [119.5, 50.8], [115.5, 50.2], [112.0, 45.5], [111.0, 43.5], [113.9, 42.4]);
+const XSM_MA = ring([89.5, 35.6], [92.5, 39.8], [95.0, 41.5], [96.0, 43.5], [101.0, 43.0], [105.0, 42.8], [106.7, 42.0], [106.7, 40.5], [107.0, 39.0], [107.2, 38.3],
+  [106.9, 36.0], [106.0, 35.4], [105.0, 36.2], [104.3, 37.2], [102.8, 37.0], [102.2, 36.0], [102.8, 34.8], [102.5, 33.5], [100.5, 32.0], [99.0, 31.2], [97.5, 32.6], [94.0, 33.6]);
+const SIK_KUNLUN = ring([77.5, 35.0], [91.0, 35.0], [91.0, 38.5], [77.5, 38.5]);   // zbytek mezi Sin-ťiangem a Tibetem
+const MAL_MALAYA = ring([99.5, 6.9], [102.2, 6.4], [104.6, 3.0], [104.6, 1.1], [103.4, 1.0], [100.0, 3.5], [99.5, 5.5]);
+
 export const TRANSFERS = [
+  { from: ['Poland'], to: 'DNZ', ring: DNZ_DANZIG },   // P22: Svobodné město (dřív než německé převody, první převod vyhrává)
   { from: ['Russia'], to: 'JAP', ring: JAP_SAKHALIN },
   { from: ['Russia'], to: 'JAP', ring: JAP_KURILS },
   { from: ['China'], to: 'MAN', ring: MAN_MANCHURIA },
   { from: ['China'], to: 'PRC', ring: PRC_YANAN },
   { from: ['China'], to: 'SIK', ring: SIK_XINJIANG },
   { from: ['China'], to: 'TIB', ring: TIB_TIBET },
+  { from: ['China'], to: 'SIK', ring: SIK_KUNLUN },   // P22
+  { from: ['China'], to: 'MEN', ring: MEN_CHAHAR },
+  { from: ['China'], to: 'SHX', ring: SHX_SHANXI },
+  { from: ['China'], to: 'XSM', ring: XSM_MA },
+  { from: ['China'], to: 'GXC', ring: GXC_GUANGXI },
+  { from: ['China'], to: 'YUN', ring: YUN_YUNNAN },
+  { from: ['Malaysia', 'Singapore'], to: 'MAL', ring: MAL_MALAYA },
   { from: ['Russia'], to: 'TAN', ring: TAN_TUVA },
   { from: ['Yemen'], to: 'ENG', ring: ENG_ADEN },
   { from: ['Canada'], to: 'ENG', ring: ENG_NEWFOUNDLAND },
@@ -287,12 +318,14 @@ export const OWNER_SPARSE = {
   COL: 11, VEN: 11, ECU: 7.7, PRU: 12, BOL: 17, CHL: 10, ARG: 15, URG: 7, PAR: 12, BRA: 25,
   ETH: 10.5, LBR: 8.7, SAF: 13.5, JAP: 2.2, MAN: 7.7, CHI: 7, PRC: 6, SIK: 33, TIB: 28, MON: 31, TAN: 13, SIA: 8, AFG: 13, RAJ: 6.5, NEP: 12, YEM: 12,
   PHI: 4.8, AST: 32, NZL: 8, ICE: 1.5, OMA: 2.5, IRQ: 1.8,
+  BHU: 6, DNZ: 0.5, GXC: 7, YUN: 9, SHX: 7, XSM: 22, MEN: 18, MAL: 5,   // P22
 };
 
 // ---------------------------------------------------------------- W1: hustota provincií a železnic podle oblasti
 // Původní rámec mapy (Evropa, severní Afrika, Blízký východ do 63,6° v. d.) zůstává jako dřív; mimo něj řidší provincie a železnice (jako v HOI4).
 export const NEW_TAGS = new Set(['USA', 'CAN', 'MEX', 'GUA', 'HON', 'ELS', 'NIC', 'COS', 'PAN', 'CUB', 'HAI', 'DOM', 'COL', 'VEN', 'ECU', 'PRU', 'BOL', 'CHL',
-  'ARG', 'URG', 'PAR', 'BRA', 'ETH', 'LBR', 'SAF', 'JAP', 'MAN', 'CHI', 'PRC', 'SIK', 'TIB', 'MON', 'TAN', 'SIA', 'AFG', 'RAJ', 'NEP', 'YEM', 'PHI', 'AST', 'NZL']);
+  'ARG', 'URG', 'PAR', 'BRA', 'ETH', 'LBR', 'SAF', 'JAP', 'MAN', 'CHI', 'PRC', 'SIK', 'TIB', 'MON', 'TAN', 'SIA', 'AFG', 'RAJ', 'NEP', 'YEM', 'PHI', 'AST', 'NZL',
+  'BHU', 'GXC', 'YUN', 'SHX', 'XSM', 'MEN', 'MAL']);
 export const inOldFrame = (lon, lat) => lon >= -26 && lon <= 63.6 && lat >= 24 && lat <= 72;
 export function sparseAt(owner, lon, lat) {
   if (NEW_TAGS.has(owner)) return OWNER_SPARSE[owner] ?? 8;
@@ -310,6 +343,7 @@ export const NEW_RAIL = {
   USA: 0, CAN: -1, MEX: -2, GUA: -3, HON: -3, ELS: -2, NIC: -3, COS: -3, PAN: -3, CUB: -2, HAI: -3, DOM: -3, COL: -3, VEN: -3, ECU: -3, PRU: -2,
   BOL: -2, CHL: -2, ARG: -1, URG: -1, PAR: -2, BRA: -2, ETH: -3, LBR: -3, SAF: -1, JAP: 0, MAN: -1, CHI: -2, PRC: -3, SIK: -3, TIB: -3, MON: -3,
   TAN: -3, SIA: -2, AFG: -3, RAJ: -1, NEP: -3, YEM: -3, PHI: -2, AST: -1, NZL: -1,
+  BHU: -3, GXC: -3, YUN: -3, SHX: -2, XSM: -3, MEN: -3, MAL: -2,   // P22
 };
 export function railAt(owner, lon, lat, base) {
   if (NEW_TAGS.has(owner)) return NEW_RAIL[owner] ?? -2;

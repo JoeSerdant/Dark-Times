@@ -5,7 +5,7 @@ import { MINOR_SPIRITS, MINOR_START } from './spirits_minor.js';
 
 export const REGION_NAMES = { americas: 'Amerika', asia: 'Asie a Pacifik', mideast: 'Blízký východ a Afrika', europe: 'Evropa' };
 const AMERICAS = ['CAN', 'MEX', 'GUA', 'HON', 'ELS', 'NIC', 'COS', 'PAN', 'CUB', 'HAI', 'DOM', 'COL', 'VEN', 'ECU', 'PRU', 'BOL', 'CHL', 'ARG', 'URG', 'PAR', 'BRA'];
-const ASIA = ['MAN', 'CHI', 'PRC', 'SIK', 'TIB', 'MON', 'TAN', 'SIA', 'AFG', 'RAJ', 'NEP', 'PHI', 'AST', 'NZL'];
+const ASIA = ['MAN', 'CHI', 'PRC', 'SIK', 'TIB', 'MON', 'TAN', 'SIA', 'AFG', 'RAJ', 'NEP', 'PHI', 'AST', 'NZL', 'BHU', 'GXC', 'YUN', 'SHX', 'XSM', 'MEN', 'MAL'];
 const MIDEAST = ['TUR', 'EGY', 'IRQ', 'PER', 'SAU', 'OMA', 'YEM', 'ETH', 'LBR', 'SAF'];
 
 /** Region země (`americas` / `asia` / `mideast` / `europe`). */
@@ -157,6 +157,10 @@ const NAT = {
   TIB: ['Klášterní stráže', 'Obrana průsmyků.', 'fort'], MON: ['Jezdecké divize', 'Rychlé oddíly ve stepi.', 'army'], TAN: ['Stepní stráž', 'Hlídky v horách.', 'army'],
   SIA: ['Modernizace království', 'Úřady, školy a silnice.', 'build'], AFG: ['Horské kmeny', 'Kmenové milice.', 'army'], NEP: ['Horské pluky', 'Výcvik horských vojáků.', 'army'],
   YEM: ['Horské pevnosti', 'Obrana výšin.', 'fort'], PHI: ['Národní armáda', 'Desetiletý plán obrany.', 'army'], NZL: ['Námořní divize', 'Lodě pro jižní moře.', 'navy'],
+  // P22
+  BHU: ['Dzongy v údolích', 'Opravit staré pevnosti.', 'fort'], DNZ: ['Přístav a loděnice', 'Nové jeřáby a doky.', 'navy'], GXC: ['Domobrana provincie', 'Výcvik vesnických rot.', 'army'],
+  YUN: ['Cínové hutě', 'Výnosy z cínu.', 'res'], SHX: ['Tchajjüanský arzenál', 'Zbraně z vlastních dílen.', 'ind'], XSM: ['Jízda rodu Ma', 'Koně a jezdci ze stepi.', 'army'],
+  MEN: ['Doly Ta-tchungu', 'Uhlí pro továrny.', 'res'], MAL: ['Silnice na poloostrově', 'Cesty mezi plantážemi.', 'build'],
 };
 
 export const REGION_DECISIONS = [

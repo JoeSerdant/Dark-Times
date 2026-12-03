@@ -85,6 +85,9 @@ export const LIT = [
   ['Suvalkija', 23.2, 54.4],
 ];
 
+// P22: Svobodné město Gdaňsk
+export const DNZ = [['Gdaňsk', 18.75, 54.3]];
+
 export const POL = [
   ['Varšava', 21.0, 52.2, { w: 0.6 }],
   ['Mazovsko', 21.8, 52.7],
