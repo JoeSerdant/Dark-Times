@@ -168,7 +168,7 @@ describe('události', () => {
     const p = pendingEvents(a, 'GER');
     expect(p).toHaveLength(1);
     expect(p[0].id).toBe('ger_rhine');
-    expect(p[0].ev.opts.length).toBe(2);
+    expect(p[0].ev.opts.length).toBe(3);   // P20: třetí volba (EXTRA_OPTS)
     expect(a.paused).toBe(true);
     expect(a.nat.own[GER].seen.ger_rhine).toBeGreaterThan(0);
     expect(chooseEvent(a, GER, 'ger_rhine', 5)).toBe(a);

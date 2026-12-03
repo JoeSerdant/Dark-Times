@@ -3,6 +3,7 @@
 //  opts  [{ n, fx, ai }]  ai = váha volby pro země bez hráče
 import { HIST_EVENTS } from './events_hist.js';
 import { REGION_EVENTS } from './regions.js';
+import { EURO_EVENTS, EXTRA_OPTS } from './events_euro.js';
 import { FOCUS_TREES } from './focuses.js';
 import { IDEOLOGIES } from '../countries.js';
 const E = (id, n, text, cond, opts, extra = {}) => ({ id, n, text, cond, opts, mtth: 1, cool: 0, ...extra });
@@ -98,5 +99,12 @@ for (const tag in FOCUS_TREES) for (const f of FOCUS_TREES[tag]) {
   ], { art: 'crowd' }));
 }
 
-export const EVENTS = [...BASE_EVENTS, ...HIST_EVENTS, ...ALT_EVENTS, ...REGION_EVENTS];
+export const EVENTS = [...BASE_EVENTS, ...HIST_EVENTS, ...ALT_EVENTS, ...REGION_EVENTS, ...EURO_EVENTS];
+// P20: další volby existujících událostí – připojují se na konec (pořadí voleb i volba AI se nemění) a nesou příznaky první volby
+for (const ev of EVENTS) {
+  const more = EXTRA_OPTS[ev.id];
+  if (!more) continue;
+  const flags = ev.opts[0].fx.filter((e) => e.t === 'flag');
+  ev.opts = [...ev.opts, ...more.map(([n, fx]) => ({ n, fx: [...fx, ...flags], ai: 0 }))];
+}
 export const EVENT_BY_ID = Object.fromEntries(EVENTS.map((e) => [e.id, e]));

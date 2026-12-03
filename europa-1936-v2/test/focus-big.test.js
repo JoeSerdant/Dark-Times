@@ -25,7 +25,7 @@ describe('rozsah stromů', () => {
     for (const f of Object.values(FOCUS_BY_ID)) for (const e of f.fx) {
       if (e.t === 'spirit' || e.t === 'unspirit') expect(SPIRITS[e.id], `${f.id}: ${e.id}`).toBeTruthy();
       if (e.t === 'rel') { expect(idx(e.tag), `${f.id}: ${e.tag}`).toBeGreaterThan(0); expect(e.nm).toBeTruthy(); }
-      if (e.t === 'bld') expect(['afb', 'radar', 'dok']).toContain(e.k);
+      if (e.t === 'bld') expect(['afb', 'radar', 'dok', 'aa', 'nb']).toContain(e.k);   // P20: i protiletadlová obrana a námořní základna
       expect(fxText(e) === null || typeof fxText(e) === 'string').toBe(true);
     }
   });

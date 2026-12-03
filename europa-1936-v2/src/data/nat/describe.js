@@ -7,6 +7,7 @@ import { TECHS } from '../research/techs.js';
 import { EQUIP } from '../army/equipment.js';
 import { IDEOLOGIES } from '../countries.js';
 import { SPIRITS } from './spirits.js';
+import { BUILDINGS } from '../industry/buildings.js';
 
 const MOD = { stab: 'stabilita', ws: 'podpora války', cons: 'spotřební zboží', build: 'stavby', prod: 'výroba', extract: 'těžba', imp: 'cena dovozu', man: 'lidská síla', research: 'výzkum', mob: 'rychlost mobilizace' };
 const sign = (v) => (v > 0 ? '+' : '−');
@@ -39,9 +40,9 @@ export function fxText(fx) {
     case 'xp': return `Zkušenosti (${{ land: 'armáda', air: 'letectvo', sea: 'námořnictvo' }[fx.b]}) +${fx.n}`;
     case 'ult': return e_ult(fx);
     case 'rel': return `Vztahy: ${fx.nm || fx.tag} ${fx.v > 0 ? '+' : '−'}${Math.abs(fx.v)}`;
-    case 'bld': return `${fx.n || 1}× ${{ dok: 'námořní loděnice', afb: 'úroveň letiště', radar: 'radarová stanice' }[fx.k] || fx.k}`;
+    case 'bld': return `${fx.n || 1}× ${{ dok: 'námořní loděnice', afb: 'úroveň letiště', radar: 'radarová stanice' }[fx.k] || (BUILDINGS[fx.k] ? BUILDINGS[fx.k].n.toLowerCase() : fx.k)}`;   // P20: i další budovy názvem
     case 'flag': return null;
-    case 'event': return null;
+    case 'event': return fx.days ? `Za ${fx.days} dní událost s volbou` : null;   // P20
     default: return null;
   }
 }
