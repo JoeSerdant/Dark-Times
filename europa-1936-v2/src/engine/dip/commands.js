@@ -1,5 +1,6 @@
 // Příkazy diplomacie (M23): čisté funkce `(state, …) → state`; neplatný vstup vrací tentýž objekt. Země jsou indexy.
 // Příkazy nehlídají, komu věc patří vůči hráči – to dělá `ui/actions.js`.
+import { claimsOn } from './claims.js';   // P19
 import { worldTension } from '../overview.js';
 import { getWorld } from '../world.js';
 import { COUNTRIES } from '../../data/countries.js';
@@ -51,7 +52,8 @@ export function justifyWar(state, a, b, goal = 'conquest', hist = false) {
   if (p.pp < cost) return state;
   const pol = state.pol.own.slice();
   pol[a] = { ...p, pp: p.pp - cost };
-  return { ...patch(state, { just: [...state.dip.just, { a, b, g: goal, ready: state.tick + G.days * 24 }] }), pol: { ...state.pol, own: pol } };
+  const days = Math.round(G.days * (claimsOn(state, a, b) ? 1 - DIP.CLAIM_JUST : 1));   // P19: nárok na území cíle ospravedlnění zkrátí
+  return { ...patch(state, { just: [...state.dip.just, { a, b, g: goal, ready: state.tick + days * 24 }] }), pol: { ...state.pol, own: pol } };
 }
 
 /** Napadená země `b` bez bloku vstoupí do bloku prvního zaručitele z `guard`, který svůj blok vede a má v něm místo (M88). */

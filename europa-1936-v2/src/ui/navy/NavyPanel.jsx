@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useGameSlow, useUi } from '../store.js';
 import { Icon } from '../common/Icon.jsx';
 import { navyOf, SHIPS, SHIP_IDS, getWorld, industryOf, NAV_MISSIONS, NAV_MISSION_IDS, NAV } from '../../engine/index.js';
-import { playerIdx, newFleet, selectFleet, fleetMission, refitOwnFleet, stopSelectedFleet, disbandSelectedFleet, renameSelectedFleet, selectLabel } from '../actions.js';
+import { playerIdx, newFleet, selectFleet, fleetMission, refitOwnFleet, stopSelectedFleet, disbandSelectedFleet, renameSelectedFleet, selectLabel, hireOwnAdmiral, assignOwnAdmiral, dismissOwnAdmiral } from '../actions.js';
 import { fmtInt, fmtDays } from '../format.js';
 import { EquipIcon } from '../industry/EquipIcon.jsx';
 
@@ -19,6 +19,34 @@ function ShipTile({ k, n, size = 40, dim = false }) {
   );
 }
 
+/** P19: úroveň admirála jako hvězdy (plné = dosažené). */
+function Stars({ n }) {
+  return <span className="adm-stars" aria-label={`Úroveň ${n} z ${NAV.ADM_MAX_SK}`}>{'★'.repeat(n)}<i>{'★'.repeat(Math.max(0, NAV.ADM_MAX_SK - n))}</i></span>;
+}
+
+const admTip = (a) => `Admirál ${a.nm}, úroveň ${a.sk}: palba flotily +${Math.round(NAV.ADM_FIRE * a.sk * 100)} %, ztráty −${Math.round(NAV.ADM_DEF * a.sk * 100)} %. Zkušenosti získává v bitvách a na misích.`;
+
+/** P19: karta admirála – úroveň, zkušenosti, velení vybrané flotile, odvolání a propuštění. */
+function Admiral({ a, sel, selName }) {
+  const max = a.sk >= NAV.ADM_MAX_SK, pct = max ? 100 : Math.round((100 * a.xp) / a.sk);
+  return (
+    <article className={`adm-card ${a.f ? 'on' : ''}`} aria-label={`Admirál ${a.nm}`} title={admTip(a)}>
+      <header><span className="adm-nm"><Icon name="general" size={15} /><b>{a.nm}</b></span><Stars n={a.sk} /></header>
+      <div className="fl-deck" title={max ? 'Nejvyšší úroveň.' : `Zkušenosti do další úrovně: ${pct} % (bitvy a mise flotily).`}>
+        <Icon name="xp" size={13} /><span className="deck-bar"><i style={{ width: `${pct}%`, background: '#c9a94f' }} /></span><b>{max ? 'max.' : `${pct} %`}</b>
+      </div>
+      <div className="adm-acts">
+        <span className="muted">{a.fleet ? `Velí: ${a.fleet}` : 'Bez flotily'}</span>
+        <span className="fl-acts">
+          <button className="sbtn sm" disabled={!sel || sel === a.f} onClick={() => assignOwnAdmiral(a.id, sel)} title={sel ? `Svěřit velení vybrané flotile (${selName}).` : 'Nejdřív vyberte flotilu.'}><Icon name="ship" size={13} />Velet</button>
+          {a.f ? <button className="icon-btn sm" onClick={() => assignOwnAdmiral(a.id, 0)} title="Odvolat z flotily" aria-label="Odvolat z flotily"><Icon name="back" size={14} /></button> : null}
+          <button className="icon-btn sm" onClick={() => dismissOwnAdmiral(a.id)} title="Propustit admirála" aria-label="Propustit admirála"><Icon name="trash" size={14} /></button>
+        </span>
+      </div>
+    </article>
+  );
+}
+
 function Fleet({ f, sel, home }) {
   const [name, setName] = useState(null);
   const atHome = home && f.p === home.sea;
@@ -32,6 +60,9 @@ function Fleet({ f, sel, home }) {
         <span className="fl-state" title={f.moving ? `Plují do: ${f.dest}` : `Stojí: ${f.at}`}><Icon name={f.moving ? 'speed' : 'flag'} size={13} />{f.moving ? f.dest : f.at}{f.speed ? ` · ${f.speed} km/h` : ''}</span>
       </header>
       <div className="fl-ships" aria-label="Lodě">{SHIP_IDS.filter((k) => f.ships[k]).map((k) => <ShipTile key={k} k={k} n={f.ships[k]} size={34} />)}</div>
+      <div className="fl-adm" title={f.adm ? admTip(f.adm) : 'Flotila nemá admirála – přidělte ho v části Admirálové (vyberte flotilu a u admirála klikněte na Velet).'}>
+        <Icon name="general" size={13} />{f.adm ? <><b>{f.adm.nm}</b><Stars n={f.adm.sk} /></> : <span className="muted">Bez admirála</span>}
+      </div>
       {f.deck ? (
         <div className={`fl-deck ${f.planes < f.deck ? 'low' : ''}`} title="Palubní letouny: první úder v bitvě a podpora bojů na pobřeží. Doplňují se z rezervy letectva v domovském přístavu.">
           <Icon name="plane" size={14} /><span className="deck-bar"><i style={{ width: `${(100 * f.planes) / f.deck}%` }} /></span><b>{f.planes}/{f.deck}</b>
@@ -133,6 +164,10 @@ export function NavyPanel() {
       <div className="side-scroll">
         <div className="sec-head"><h3>Flotily{nv.fleets.length ? ` (${nv.fleets.length})` : ''}</h3></div>
         {!nv.fleets.length ? <p className="empty">Žádná flotila. Sestavte ji z lodí v rezervě.</p> : nv.fleets.map((f) => <Fleet key={f.id} f={f} sel={sel === f.id} home={nv.home} />)}
+        <div className="sec-head adm-head"><h3>Admirálové ({nv.admirals.length})</h3>
+          <button className="sbtn sm" disabled={!!nv.admWhy} onClick={hireOwnAdmiral} title={nv.admWhy || `Najmout admirála za ${nv.admCost} politické moci (každý další je dražší).`}><Icon name="plus" size={13} />Najmout ({nv.admCost})</button>
+        </div>
+        {nv.admirals.length ? nv.admirals.map((a) => <Admiral key={a.id} a={a} sel={sel} selName={nv.fleets.find((f) => f.id === sel)?.nm || ''} />) : <p className="empty">Žádný admirál. Najměte ho za politickou moc.</p>}
         {SHIP_IDS.some((k) => k !== 'tr' && nv.pool[k]) ? (<><div className="sec-head"><h3>Nová flotila</h3></div><FormFleet pool={nv.pool} /></>) : null}
         {nv.sail.length ? (
           <>

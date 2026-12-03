@@ -58,10 +58,12 @@ describe('ospravedlnění a vyhlášení války', () => {
     expect(justifyWar(s0, GER, POL)).toBe(s0);                          // chybí PM
     const a = justifyWar(pp(s0, GER, 100), GER, POL);
     expect(a.pol.own[GER].pp).toBe(100 - DIP.JUST_PP);
-    expect(a.dip.just).toEqual([{ a: GER, b: POL, g: 'conquest', ready: DIP.JUST_DAYS * 24 }]);
+    // P19: Německo má na polské státy nárok, ospravedlnění je kratší
+    expect(a.dip.just).toEqual([{ a: GER, b: POL, g: 'conquest', ready: Math.round(DIP.JUST_DAYS * (1 - DIP.CLAIM_JUST)) * 24 }]);
     expect(justifyWar(a, GER, POL)).toBe(a);                            // už běží
     const b = justifyWar(a, GER, CZE);
     expect(b.dip.just).toHaveLength(2);
+    expect(b.dip.just[1].ready).toBe(DIP.JUST_DAYS * 24);                // bez nároku plná doba
     expect(justifyWar(b, GER, FRA)).toBe(b);                            // nejvýš JUST_MAX
     expect(justifyWar(pp(s0, CZE, 100), CZE, ROM)).toEqual(pp(s0, CZE, 100)); // stejný blok
     expect(warBlock(s0, CZE, ROM)).toMatch(/bloku/);

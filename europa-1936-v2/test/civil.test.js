@@ -158,12 +158,12 @@ describe('konec občanské války', () => {
       for (let p = 1; p <= W.L; p++) if (s0.stateOwner[W.provState[p]] === SPR) total += W.vp[p] + 1;
       ctrl[W.owners[SPR].cap] = NSP; got += W.vp[W.owners[SPR].cap] + 1;
       for (let p = 1; p <= W.L && got < total * share; p++) if (s0.stateOwner[W.provState[p]] === SPR && ctrl[p] !== NSP) { ctrl[p] = NSP; got += W.vp[p] + 1; }
-      return { ...s0, ctrl };
+      return { ...s0, ctrl, tick: s0.tick + 23 };   // kontrola hned v nejbližším denním kroku (AI republiky jinak města bez obrany do večera dobude zpět)
     };
-    const half = advance(take(0.45), 24);
+    const half = advance(take(0.45), 1);
     expect(hasCapitulated(half, SPR)).toBe(false);
     expect(atWar(half, 'SPR', 'NSP')).toBe(true);
-    const most = advance(take(0.8), 24);
+    const most = advance(take(0.8), 1);
     expect(owned(most, SPR)).toBe(0);   // republika kapitulovala a povstalci ji anektovali
   });
   it('kapitulace jedné strany: vítěz anektuje celý zbytek bez konference a povstalecká země zanikne', () => {

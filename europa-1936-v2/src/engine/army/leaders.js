@@ -3,7 +3,7 @@ import { C } from './constants.js';
 import { TRAITS, EARN_IDS } from '../../data/army/index.js';
 
 export const MOD_KEYS = ['atk', 'def', 'planCap', 'planGain', 'supUse', 'speed', 'orgRegen', 'atkArm', 'atkInf', 'defInf', 'hillAtk', 'hillDef',
-  'forAtk', 'forDef', 'marAtk', 'marDef', 'desAtk', 'desDef', 'urbAtk', 'urbDef', 'rivAtk', 'winter'];   // P17: terén, řeky a zima
+  'forAtk', 'forDef', 'marAtk', 'marDef', 'desAtk', 'desDef', 'urbAtk', 'urbDef', 'rivAtk', 'winter', 'night'];   // P17: terén, řeky a zima
 export const ZERO_MODS = Object.freeze(Object.fromEntries(MOD_KEYS.map((k) => [k, 0])));
 
 const cache = new WeakMap();

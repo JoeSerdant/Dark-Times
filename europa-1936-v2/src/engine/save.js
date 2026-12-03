@@ -1,4 +1,5 @@
 // Ukládání a načítání her (M25): zabalení stavu do obálky a kontrola při načtení. Čisté funkce; čas uložení a úložiště řeší rozhraní (ui/saves.js).
+import { TRAINS } from '../data/army/trains.js';   // P19
 import { getWorld } from './world.js';
 import { GAME_VERSION } from './game.js';
 
@@ -50,6 +51,15 @@ export function validateState(s) {
   if (!s.occ.law || typeof s.occ.law !== 'object' || !s.occ.col || typeof s.occ.col !== 'object') return 'Uložená hra je poškozená (okupační zákony).';   // S7
   if (!s.occ.core || typeof s.occ.core !== 'object' || !isArr(s.dip.emb)) return 'Uložená hra je poškozená (jádra území nebo embarga).';   // P18
   if (!isArr(s.dip.fac) || s.dip.fac.length !== w.owners.length || !isArr(s.dip.sub) || !isArr(s.dip.conf) || !isArr(s.dip.gar) || !isArr(s.dip.au) || !isArr(s.dip.acc) || !isArr(s.dip.ult) || !isArr(s.dip.nap) || !isArr(s.dip.napq) || !isArr(s.dip.exile) || !isArr(s.dip.ally0) || !isArr(s.dip.att) || s.dip.ally0.length !== w.owners.length || !s.dip.goal || typeof s.dip.goal !== 'object' || !s.dip.wtx || typeof s.dip.wtx !== 'object') return 'Uložená hra je poškozená (diplomacie).';
+  // P19: nároky, pásma a kotviště; těžební práva a reparace; vlaky a priorita doplňování; letecké zásobování, průzkum a denní doba křídel; admirálové; mobilizace
+  const optObj = (x) => x === undefined || (!!x && typeof x === 'object' && !Array.isArray(x));
+  if (!optObj(s.dip.claim) || !optObj(s.dip.dmz) || (s.dip.dock !== undefined && !isArr(s.dip.dock))) return 'Uložená hra je poškozená (nároky, pásma nebo kotviště).';
+  if (!optObj(s.ind.rr) || (s.ind.rep !== undefined && !isArr(s.ind.rep))) return 'Uložená hra je poškozená (těžební práva nebo reparace).';
+  if ((s.mil.trains !== undefined && (!isArr(s.mil.trains) || s.mil.trains.some((t) => !t || !Number.isInteger(t.id) || !Number.isInteger(t.p) || !TRAINS[t.k])))
+    || s.mil.divs.some((d) => d && d.rp !== undefined && d.rp !== 1 && d.rp !== 2)) return 'Uložená hra je poškozená (vlaky nebo priorita doplňování).';
+  if (!optObj(s.air.ls) || !optObj(s.air.drop) || !optObj(s.air.rec) || s.air.wings.some((g) => g && g.dn !== undefined && ![0, 1, 2].includes(g.dn))) return 'Uložená hra je poškozená (letecké zásobování, průzkum nebo denní doba křídel).';
+  if (s.nav.adm !== undefined && (!isArr(s.nav.adm) || s.nav.adm.some((a) => !a || !Number.isInteger(a.id) || !Number.isInteger(a.o) || typeof a.nm !== 'string' || !(a.sk >= 1 && a.sk <= 5) || typeof a.xp !== 'number' || !Number.isInteger(a.f)))) return 'Uložená hra je poškozená (admirálové).';
+  if (s.pol.own.some((x) => x && x.mob !== undefined && (!x.mob || typeof x.mob.d !== 'number' || !Number.isInteger(x.mob.t)))) return 'Uložená hra je poškozená (mobilizace).';
   return null;
 }
 

@@ -6,7 +6,7 @@ import { armyTree, divisionView, ARMY, getWorld, marchEta, NAV, isSpecial, raidT
 import { raidWith, cancelOwnRaid, awardOwnMedal } from '../actions.js';
 import { Portrait } from './Portrait.jsx';
 import {
-  playerIdx, ownSelected, newArmy, addSelectionToArmy, removeSelectionFromArmy, stopSelected, disbandSelected, focusSelection, clearSelection, toggleDivision, toggleRailMode,
+  playerIdx, ownSelected, newArmy, addSelectionToArmy, removeSelectionFromArmy, stopSelected, disbandSelected, focusSelection, clearSelection, toggleDivision, toggleRailMode, setSelectedReinforce,
 } from '../actions.js';
 import { fmtNum, plural, fmtEta } from '../format.js';
 import { ClsIcon, Bar, Status } from './parts.jsx';
@@ -199,6 +199,7 @@ export function SelectionBar() {
           <button className="ib" data-tip="Zastavit pochod (X)" aria-label="Zastavit" disabled={!moving} onClick={() => stopSelected()}><Icon name="stop" size={18} /></button>
           <button className={`ib ${railMode ? 'on' : ''}`} data-tip="Přesun po železnici: pak pravým tlačítkem na cíl (nebo Alt + pravé tlačítko)" aria-label="Přesun po železnici" aria-pressed={railMode} onClick={toggleRailMode}><Icon name="road" size={18} /></button>
           <button className="ib" data-tip="Zaměřit (F)" aria-label="Zaměřit" onClick={focusSelection}><Icon name="focus" size={18} /></button>
+          <ReinforceButton state={state} ids={ids} />
           {armed
             ? <button className="ib danger on" data-tip="Opravdu rozpustit – klikněte znovu" aria-label="Opravdu rozpustit" autoFocus onClick={() => { setArmed(false); disbandSelected(); }}><Icon name="check" size={18} /></button>
             : <button className="ib danger" data-tip="Rozpustit divize" aria-label="Rozpustit" onClick={() => setArmed(true)}><Icon name="trash" size={18} /></button>}
@@ -206,5 +207,20 @@ export function SelectionBar() {
       )}
       {mine && menu && <ArmyMenu state={state} me={me} ids={ownSelected(state, ids)} onClose={() => setMenu(false)} />}
     </section>
+  );
+}
+
+const RP_NAMES = ['běžná', 'vysoká', 'nízká'];
+/** P19: priorita doplňování vybraných divizí – kliknutím běžná → vysoká → nízká → běžná. */
+function ReinforceButton({ state, ids }) {
+  const own = ownSelected(state, ids);
+  if (!own.length) return null;
+  const v = state.mil.divs[own[0]].rp || 0;
+  const rp = own.every((id) => (state.mil.divs[id].rp || 0) === v) ? v : -1;
+  const tip = `Priorita doplňování: ${rp < 0 ? 'různá' : RP_NAMES[rp]} – kliknutím změnit (vysoká dostane výzbroj a muže první, nízká až nakonec)`;
+  return (
+    <button className={`ib rp-btn ${rp === 1 ? 'on' : ''}`} data-tip={tip} aria-label="Priorita doplňování" onClick={() => setSelectedReinforce(rp === 0 ? 1 : rp === 1 ? 2 : 0)}>
+      <Icon name="supply" size={18} />{rp === 1 || rp === 2 ? <i className="rp-badge">{rp === 1 ? '▲' : '▼'}</i> : null}
+    </button>
   );
 }

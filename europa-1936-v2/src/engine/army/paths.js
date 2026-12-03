@@ -3,7 +3,8 @@
 import { getWorld } from '../world.js';
 import { C } from './constants.js';
 import { geo, adjacency } from './geo.js';
-import { TERRAIN_RULES, RIVER } from '../../data/army/terrain.js';
+import { TERRAIN_RULES, RIVER, RIVER_BIG } from '../../data/army/terrain.js';
+import { riverKind } from '../rivers.js';
 import { atWar } from './war.js';
 import { hasAccess } from '../dip/accessCore.js';
 import { Heap } from './heap.js';
@@ -12,7 +13,8 @@ import { Heap } from './heap.js';
 export function stepHours(w, a, b, kind) {
   const g = geo(w);
   const dist = Math.max(C.DIST_MIN, Math.min(C.DIST_MAX, g.distKm(a, b) / C.PROV_KM));
-  return C.PROV_HOURS * dist * TERRAIN_RULES[w.terrain[b]].cost * (kind === 1 ? 1 + RIVER.time : 1);
+  const rk = riverKind(a, b, kind);   // P19: velká řeka zdrží víc
+  return C.PROV_HOURS * dist * TERRAIN_RULES[w.terrain[b]].cost * (rk === 2 ? 1 + RIVER_BIG.time : rk === 1 ? 1 + RIVER.time : 1);
 }
 
 /** Úroveň železničního spoje mezi sousedy `a` a `b` (0 = žádný). */

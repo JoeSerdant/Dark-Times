@@ -8,17 +8,20 @@ import { weatherAt } from '../weather.js';
 import { getWorld } from '../world.js';
 import { C, xpLevel } from './constants.js';
 import { geo, adjacency } from './geo.js';
-import { TERRAIN_RULES, RIVER } from '../../data/army/terrain.js';
+import { TERRAIN_RULES, RIVER, RIVER_BIG } from '../../data/army/terrain.js';
+import { riverKind } from '../rivers.js';
 import { atWar } from './war.js';
 import { hasAccess } from '../dip/accessCore.js';
 import { adjKind } from './paths.js';
-import { atMap, editDiv, removeDiv, relocate, removeBattle, editBattle, editGen, addMan, addCas, bumpVer, rnd } from './ctx.js';
+import { darkAt } from '../night.js';
+import { atMap, editDiv, removeDiv, relocate, removeBattle, editBattle, editGen, addMan, addCas, bumpVer, rnd, editStock } from './ctx.js';
 import { statsOf, lackOf, modsOf } from './unit.js';
 import { fuelRatio, FUEL } from '../fuel/index.js';
 import { chooseTactics, tacticEffects, leadOf, iniOf } from './tactics.js';
 import { airPenalty } from '../air/zones.js';
 import { medalBonus } from './medals.js';
 import { AIR } from '../air/constants.js';
+import { railGunBonus } from './trains.js';
 
 /** Násobek zásahu podle poměru průrazu a pancíře cíle. */
 export function pierceMult(pierce, armor) {
@@ -43,6 +46,7 @@ function learn(g, k, P, info) {
   if (info.texp) add(info.texp);
   if (info.cold) add('cold');
   if (P.riv) add('river');
+  if (info.dark >= C.NIGHT_LEARN) add('night');   // P19
 }
 
 /** Sestaví bojový profil divize pro danou bitvu a roli: hodnoty po všech úpravách. */
@@ -62,10 +66,10 @@ function profile(ctx, id, role, info) {
   if (st.cls === 'arm') a += m.atkArm;
   else { a += m.atkInf; f += m.defInf; }
   if (TERR_ATK[t]) { a += m[TERR_ATK[t]] || 0; f += m[TERR_DEF[t]] || 0; }   // P17: terénní rysy velitele (dřív jen kopce a hory)
-  const riv = att && adjKind(d.p, info.p) === 1;
+  const rk = att ? riverKind(d.p, info.p, adjKind(d.p, info.p)) : 0, riv = rk > 0;   // P19: malá nebo velká řeka
   if (att) {
     a += TERRAIN_RULES[t].atk;
-    if (riv) a += RIVER.atk + (st.terr.r ? st.terr.r.atk : 0) + (m.rivAtk || 0);   // P17: ženista
+    if (riv) a += (rk === 2 ? RIVER_BIG.atk : RIVER.atk) + (st.terr.r ? st.terr.r.atk : 0) + (m.rivAtk || 0);   // P17: ženista
     const army = d.army ? ctx.armies[d.army] : null;
     if (army) a += army.pl;
   } else {
@@ -74,11 +78,12 @@ function profile(ctx, id, role, info) {
     if (fl) f += C.FORT_DEF * fl;
     if (info.dirs > 1) f += C.MULTIDIR_DEF * (1 - 1 / info.dirs);
   }
+  a -= C.NIGHT_ATK * info.dark * (1 - (m.night || 0));   // P19: noc tlumí útok obou stran (Noční útočník postih půlí)
   a -= info.wx.atk - (m.winter || 0) * info.wx.watk;   // M43: počasí v bojové provincii; P17: zimní specialista tlumí zimní část
   if (st.mech) { const fl = st.mech * (1 - fuelRatio(ctx.state, d.o)); a -= FUEL.ATK * fl; f -= FUEL.DEF * fl; }   // M73: nedostatek paliva
   const side = att ? info.attSide : info.depSide;
   const asup = ctx.state.air && ctx.state.air.sup;   // M30: podpora z letadel (klíč `vlastník:stát`)
-  if (asup) a += asup[`${d.o}:${getWorld().provState[d.p]}`] || 0;
+  if (asup) a += (asup[`${d.o}:${getWorld().provState[d.p]}`] || 0) * (1 - Math.min(C.AA_CUT_MAX, C.AA_CUT * (att ? info.depSide : info.attSide).aa));   // P19: protiletadlová palba soupeře
   const azp = airPenalty(ctx.state, d.o, getWorld().region[info.p]);   // S8: nepřátelská převaha ve vzduchu nad regionem bitvy
   if (azp) { a -= AIR.AZ_ATK * azp; f -= AIR.AZ_DEF * azp; }
   const md = medalBonus(d);   // S5d: vyznamenání divize
@@ -87,7 +92,7 @@ function profile(ctx, id, role, info) {
   a += mine.atk - theirs.foe; f += mine.def;
   a -= side.stack + side.over;
   f -= side.over * 0.5;
-  a += side.recon;
+  a += side.recon + side.rg;   // P19: železniční děla v dosahu
   return {
     id, st, att, power, lack, riv,
     soft: st.soft, hard: st.hard, pierce: st.pierce, armor: st.armor, hardness: st.hardness,
@@ -105,15 +110,34 @@ function pickFront(ctx, ids, W) {
   return { front, reserve, sum };
 }
 
-function sideInfo(ctx, front, reserve, sumWidth, W, dirs, recon, oppRecon) {
+function sideInfo(ctx, front, reserve, sumWidth, W, dirs, recon, oppRecon, p) {
   const n = front.length + reserve.length;
   const stack = Math.max(0, n - C.STACK_START - (dirs - 1) * 3) * C.STACK_PENALTY;
   const over = sumWidth > W ? Math.min(C.OVERWIDTH_MAX, ((sumWidth - W) / W) * C.OVERWIDTH_PENALTY) : 0;
   const rb = Math.max(-C.RECON_MAX, Math.min(C.RECON_MAX, (recon - oppRecon) * C.RECON_BONUS));
-  return { stack, over, recon: rb };
+  let aa = 0, cap = 0;
+  const owners = [];
+  for (const id of front) {
+    const d = ctx.divs[id], st = statsOf(ctx.mil, d);
+    aa += st.aa; cap = Math.max(cap, st.cap);
+    if (!owners.includes(d.o)) owners.push(d.o);
+  }
+  // P19: protiletadlová palba fronty (tlumí nepřátelské bitevní letouny), kořist od opravárenských rot, železniční děla v dosahu
+  return { stack, over, recon: rb, aa, cap: cap || C.CAPTURE ? Math.min(C.CAPTURE_MAX, C.CAPTURE + cap) : 0, rg: railGunBonus(ctx.state, p, owners) };
+}
+
+/** P19: kořist – strana `side` (vlastník divize `captor`) získá podíl `k` výzbroje, o kterou divize profilu `P` přišla zásahem `h`. */
+function capture(ctx, captor, P, h, k) {
+  if (!(h > 0) || !P.st.hp) return;
+  const d = ctx.divs[captor];
+  if (!d) return;
+  const f = (h / P.st.hp) * k, s = editStock(ctx, d.vo || d.o);
+  for (const e in P.st.need) s[e] = (s[e] || 0) + P.st.need[e] * f;
 }
 
 const reconOf = (ctx, ids) => ids.reduce((s, id) => s + statsOf(ctx.mil, ctx.divs[id]).rec, 0);
+/** P19: body průzkumu z průzkumných letounů země první divize strany nad státem bitvy. */
+const airRecon = (ctx, ids, p) => { const r = ctx.state.air && ctx.state.air.rec; if (!r || !ids.length) return 0; const d = ctx.divs[ids[0]]; return r[`${d.o}:${getWorld().provState[p]}`] || 0; };
 
 /** Obnoví seznamy útočníků a obránců bitvy. */
 function refreshSides(ctx, b) {
@@ -202,7 +226,7 @@ function fightOne(ctx, bid) {
   const dirs = Math.max(1, origins.size);
   const W = TERRAIN_RULES[t].width * (1 + C.DIR_WIDTH * (dirs - 1));
   const fa = pickFront(ctx, att, W), fd = pickFront(ctx, dep, W);
-  const recA = reconOf(ctx, att), recD = reconOf(ctx, dep);
+  const recA = reconOf(ctx, att) + airRecon(ctx, att, b0.p), recD = reconOf(ctx, dep) + airRecon(ctx, dep, b0.p);   // P19: průzkum ze vzduchu
   // M77: taktiky stran (nová volba každých TACTIC_HOURS hodin bitvy)
   let ta = b0.ta, td = b0.td;
   if (!ta || !td || b0.hrs % C.TACTIC_HOURS === 0) {
@@ -212,10 +236,10 @@ function fightOne(ctx, bid) {
   const tac = tacticEffects(ta, td);
   const wx = weatherAt(ctx.tick, b0.p);
   const info = {
-    terr: t, p: b0.p, dirs, tac, wx,
+    terr: t, p: b0.p, dirs, tac, wx, dark: darkAt(ctx.tick, b0.p),
     texp: TERR_EXP[t], cold: wx.watk >= C.TRAIT_COLD,   // P17: co se z bitvy naučí velitelé
-    attSide: sideInfo(ctx, fa.front, fa.reserve, fa.sum, W, dirs, recA, recD),
-    depSide: sideInfo(ctx, fd.front, fd.reserve, fd.sum, W, 1, recD, recA),
+    attSide: sideInfo(ctx, fa.front, fa.reserve, fa.sum, W, dirs, recA, recD, b0.p),
+    depSide: sideInfo(ctx, fd.front, fd.reserve, fd.sum, W, 1, recD, recA, b0.p),
   };
   const pa = fa.front.map((id) => profile(ctx, id, 'att', info));
   const pd = fd.front.map((id) => profile(ctx, id, 'dep', info));
@@ -266,6 +290,9 @@ function fightOne(ctx, bid) {
       }
     }
   }
+  // P19: kořist výzbroje (opravárenské roty): každá strana získá podíl výzbroje, o kterou soupeř v této hodině přišel
+  if (info.attSide.cap) for (const P of pd) capture(ctx, fa.front[0], P, dmgHp.get(P.id) || 0, info.attSide.cap);
+  if (info.depSide.cap) for (const P of pa) capture(ctx, fd.front[0], P, dmgHp.get(P.id) || 0, info.depSide.cap);
   const b = editBattle(ctx, bid);
   b.att = att; b.dep = dep; b.hrs += 1;
   b.ta = ta; b.td = td;

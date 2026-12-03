@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { useUi, useGame, useGameSlow } from '../store.js';
 import { Flag } from '../common/Flag.jsx';
 import { Icon } from '../common/Icon.jsx';
-import { fogOn, visibleLand, seesDivision, seesFleet, getWorld, fleetsInSea, diplomacyOf, TERRAIN_CS, CLIMATE_CS, divisionsByProvince, stateIndustry, occupationOf, fortOf, isCore, integrateCost, integrateBlock, DIP, weatherAt, BUILDINGS, RESOURCES, personaOf, AIR } from '../../engine/index.js';
-import { selectLabel, setSelection, declareWarOn, makePeaceWith, playerIdx, setIndTab, openPanel, pickBuild, justifyOn, selectFleet, openBattle, integrateOwnState } from '../actions.js';
+import { fogOn, visibleLand, seesDivision, seesFleet, getWorld, fleetsInSea, diplomacyOf, TERRAIN_CS, CLIMATE_CS, divisionsByProvince, stateIndustry, occupationOf, fortOf, isCore, integrateCost, integrateBlock, DIP, weatherAt, BUILDINGS, RESOURCES, personaOf, AIR, riverKind, claimantsOf, isDmz, remilBlock, canalsOf, canalHolder, formatDate, DMZ_BAN, trainsView, trainBlock, moveTrainBlock, TRAINS, TRAIN_IDS } from '../../engine/index.js';
+import { selectLabel, setSelection, declareWarOn, makePeaceWith, playerIdx, setIndTab, openPanel, pickBuild, justifyOn, selectFleet, openBattle, integrateOwnState, remilitarizeZone, deployTrainAt, moveTrainTo, disbandTrainId } from '../actions.js';
 
 /** Otevře panel Stavby (bez přepínání – už otevřený zůstane). */
 const openBuild = () => { setIndTab('build'); openPanel('industry'); };
-import { fmtInt, fmtNum, fmtPop, fmtArea, plural } from '../format.js';
+import { fmtInt, fmtNum, fmtPop, fmtArea, plural, fmtEta } from '../format.js';
 import { ResIcon } from '../common/ResIcon.jsx';
 
 const KIND_NOTE = ['', 'přes řeku', 'průliv'];
@@ -173,6 +173,67 @@ function StateCore({ s }) {
   );
 }
 
+/** P19: demilitarizované pásmo, nároky jiných zemí a průplav ve státě. */
+function StateClaims({ s }) {
+  const state = useGameSlow((g) => g, 800);
+  const w = getWorld(), o = state.stateOwner[s], me = playerIdx(state);
+  const dmz = isDmz(state, s), cl = claimantsOf(state, s), set = new Set(w.states[s].v);
+  const canals = canalsOf().filter((c) => c.p.some((p) => set.has(p)));
+  if (!dmz && !cl.length && !canals.length) return null;
+  const end = dmz ? state.dip.dmz[s] : 0, why = dmz && o === me ? remilBlock(state, me) : null;
+  return (
+    <section className="state-occ">
+      {dmz ? (
+        <>
+          <h3>Demilitarizované pásmo</h3>
+          <p className="muted">Vlastník tu nesmí stavět: {DMZ_BAN.map((k) => BUILDINGS[k]?.n || k).join(', ')}.{end ? ` Platí do ${formatDate(end)}.` : ''}</p>
+          {o === me && <button className="sbtn danger" disabled={!!why} title={why || 'Zruší všechna vaše pásma; sousedé to nesou nelibě a světové napětí stoupne.'} onClick={remilitarizeZone}><Icon name="army" size={14} />Remilitarizovat ({DIP.REMIL_PP} PM)</button>}
+        </>
+      ) : null}
+      {cl.length ? (
+        <>
+          <h3>Nároky</h3>
+          <p className="claim-flags">{cl.map((c) => <span key={c} title={`${w.owners[c].name}: válka proti vlastníkovi se ospravedlní rychleji a stát je na mírové konferenci levnější.`}><Flag tag={w.owners[c].tag} width={24} />{w.owners[c].name}</span>)}</p>
+        </>
+      ) : null}
+      {canals.map((c) => { const h = canalHolder(state, c); return <p key={c.n} className="muted"><Icon name="ship" size={14} /> {c.n}: ovládá {h ? w.owners[h].name : 'nikdo'}; nepřátelé této země (a jejího pána) jím neproplují.</p>; })}
+    </section>
+  );
+}
+
+/** P19: vlaky na železnici – nasazení do této provincie, přesun vlastních vlaků sem, stažení. */
+function StateTrains({ p }) {
+  const state = useGameSlow((g) => g, 800);
+  const w = getWorld(), me = playerIdx(state);
+  if (!me) return null;
+  const list = trainsView(state, me), stock = state.mil.stock[me] || {};
+  const here = state.ctrl[p] === me && (w.rails.start[p] < w.rails.start[p + 1] || !!(state.ind.rail && state.ind.rail[p]));
+  if (!list.length && !(here && TRAIN_IDS.some((k) => (stock[TRAINS[k].eq] || 0) >= 1))) return null;
+  return (
+    <section className="state-occ">
+      <h3>Vlaky na železnici</h3>
+      {here && (
+        <div className="train-acts">
+          {TRAIN_IDS.map((k) => {
+            const why = trainBlock(state, me, k, p);
+            return <button key={k} className="sbtn" disabled={!!why} title={why || TRAINS[k].info} onClick={() => deployTrainAt(k, p)}><Icon name="road" size={14} />{TRAINS[k].n} ({Math.floor(stock[TRAINS[k].eq] || 0)})</button>;
+          })}
+        </div>
+      )}
+      {list.map((t) => {
+        const at = t.p === p && !t.to, why = at ? null : moveTrainBlock(state, t.id, p);
+        return (
+          <p key={t.id} className="train-row" title={TRAINS[t.k].info}>
+            <Icon name={t.k === 'rg' ? 'army' : 'road'} size={14} /> <b>{t.n}</b> · {t.to ? `jede do ${t.dest} (${fmtEta(t.eta)})` : t.where}
+            {!at && <button className="sbtn" disabled={!!why} title={why || 'Poslat vlak po vlastní železnici sem'} onClick={() => moveTrainTo(t.id, p)}>Sem</button>}
+            <button className="sbtn" title="Stáhnout vlak – výzbroj se vrátí do skladu" onClick={() => disbandTrainId(t.id)}>Stáhnout</button>
+          </p>
+        );
+      })}
+    </section>
+  );
+}
+
 function StateOccupation({ s }) {
   const state = useGameSlow((g) => g, 800);
   const o = occupationOf(state, s);
@@ -183,7 +244,7 @@ function StateOccupation({ s }) {
       <dl className="kv">
         <Row label="Odboj"><span className="bar hp occ-bar"><i style={{ width: `${o.r * 100}%`, background: '#d44430' }} /></span> {Math.round(o.r * 100)} %</Row>
         <Row label="Poddajnost"><span className="bar org occ-bar"><i style={{ width: `${o.c * 100}%`, background: '#62b05c' }} /></span> {Math.round(o.c * 100)} %</Row>
-        <Row label="Garnizona">{o.n} z {o.need} divizí</Row>
+        <Row label="Garnizona">{fmtNum(o.n, 1)} z {o.need} divizí</Row>
       </dl>
     </section>
   );
@@ -238,7 +299,7 @@ function LandDossier({ p, owner, ctrl }) {
   const [regionName, climate] = w.regions[o.r - 1];
   const rail = maxRail(w, p);
   const nb = [];
-  w.forLandNeighbors(p, (q, kind, len) => nb.push({ l: q, name: w.provName(q), note: KIND_NOTE[kind], len }));
+  w.forLandNeighbors(p, (q, kind, len) => { const rk = riverKind(p, q, kind); nb.push({ l: q, name: w.provName(q), note: rk === 2 ? 'přes velkou řeku' : KIND_NOTE[kind], len }); });   // P19
   nb.sort((a, b) => b.len - a.len);
   const seas = [];
   w.forCoast(p, (s, len) => seas.push({ l: s, name: w.seaName(s), len }));
@@ -302,6 +363,8 @@ function LandDossier({ p, owner, ctrl }) {
         </section>
         <StateOccupation s={o.s} />
         <StateCore s={o.s} />
+        <StateClaims s={o.s} />
+        <StateTrains p={p} />
         <StateIndustry s={o.s} />
       </div>
     </>

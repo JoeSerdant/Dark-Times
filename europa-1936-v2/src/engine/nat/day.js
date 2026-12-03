@@ -5,10 +5,10 @@ import { getWorld } from '../world.js';
 import { EVENTS, EVENT_BY_ID, FOCUS_BY_ID } from '../../data/nat/index.js';
 import { NAT } from './constants.js';
 import { logAdd } from '../log.js';
-import { focusStatus, focusTreeOf, eventReady, rand01 } from './core.js';
+import { focusStatus, focusTreeOf, eventReady, rand01, focusBypass } from './core.js';
 import { applyFx } from './effects.js';
 import { expireSpirits } from './spirits.js';
-import { setContinuous } from './commands.js';
+import { setContinuous, bypassFocus } from './commands.js';
 import { hasWar } from '../army/war.js';
 import { COUNTRIES } from '../../data/countries.js';
 import { saltOf } from '../ai/free.js';
@@ -96,7 +96,8 @@ export function natDay(state) {
       const free = focusTreeOf(o).filter((f) => focusStatus(own, f) === 'available' && aiMayFocus(state, o, own, f));
       for (const f of free) key.set(f, f.ai + jit(f));
       free.sort((a, b) => key.get(a) - key.get(b) || a.y - b.y || a.x - b.x);
-      if (free.length) { own = { ...own, cur: { id: free[0].id, p: 0 }, cont: '' }; state = bump(setOwn(state, o, own)); }
+      if (free.length && focusBypass(state, o, own, free[0])) { state = bump(bypassFocus(state, o, free[0].id)); own = state.nat.own[o]; }   // P19: přeskočení
+      else if (free.length) { own = { ...own, cur: { id: free[0].id, p: 0 }, cont: '' }; state = bump(setOwn(state, o, own)); }
       else if (!own.cont && !state.dip.cap[o]) {   // M85: strom je hotový (nebo zablokovaný) – AI drží průběžný cíl
         const want = hasWar(state.mil, o) ? 'vyroba' : 'stavby';
         const next = setContinuous(state, o, want);
@@ -114,6 +115,7 @@ export function natDay(state) {
       const f = focusTreeOf(o).find((x) => x.id === own.cur.id);
       const p = own.cur.p + NAT.FOCUS_SPEED;
       if (!f) { state = bump(setOwn(state, o, { ...own, cur: null })); continue; }
+      if (focusBypass(state, o, own, f)) { state = bump(bypassFocus(state, o, f.id)); continue; }   // P19: podmínka přeskočení začala platit během plnění
       if (p >= f.days) {
         state = bump(setOwn(state, o, { ...own, cur: null, done: { ...own.done, [f.id]: 1 } }));
         state = applyFx(state, o, f.fx);

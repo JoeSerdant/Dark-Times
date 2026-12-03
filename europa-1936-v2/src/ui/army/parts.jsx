@@ -11,6 +11,10 @@ export function ClsIcon({ cls, size = 24 }) {
     case 'arm': mark = <ellipse cx={cx} cy={cy} rx={w * 0.3} ry={h * 0.27} />; break;
     case 'mot': mark = <path d={`M${l} ${t}L${r} ${b}M${l} ${b}L${r} ${t}M${cx} ${t}L${cx} ${b}`} />; break;
     case 'mtn': mark = <path d={`M${l} ${t}L${r} ${b}M${l} ${b}L${r} ${t}M${cx - w * 0.16} ${b}L${cx} ${b - h * 0.34}L${cx + w * 0.16} ${b}`} />; break;
+    case 'aa': mark = <path d={`M${l + 2} ${b}Q${cx} ${t - h * 0.2} ${r - 2} ${b}`} fill="none" />; break;   // P19: protiletadlová
+    case 'rkt': mark = <path d={`M${l + 2} ${b - 2}L${r - 3} ${t + 2}M${r - 3} ${t + 2}l-4 0M${r - 3} ${t + 2}l0 4`} />; break;   // raketomety
+    case 'mp': mark = <text x={cx} y={cy + h * 0.2} textAnchor="middle" fontSize={h * 0.55} fontWeight="700" stroke="none" fill="currentColor">VP</text>; break;
+    case 'mnt': mark = <path d={`M${l + 3} ${b - 2}L${cx + 2} ${cy - 1}M${cx + 2} ${cy - 1}a3 3 0 1 0 3 -3`} fill="none" />; break;   // opravárenská
     default: mark = <path d={`M${l} ${t}L${r} ${b}M${l} ${b}L${r} ${t}`} />;
   }
   return (

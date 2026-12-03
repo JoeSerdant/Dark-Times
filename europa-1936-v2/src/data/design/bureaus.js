@@ -8,7 +8,7 @@ export const BUREAU_CATS = {
   inf: { n: 'Pěchotní výzbroj', icon: 'army', eq: ['pusky', 'dela', 'pdela', 'podpora'] },
   tank: { n: 'Obrněná technika', icon: 'attack', eq: ['ltanky', 'mtanky', 'htanky', 'vozy'] },
   plane: { n: 'Letectví', icon: 'air', eq: ['sti', 'bit', 'tac', 'str', 'pal', 'rak'] },
-  ship: { n: 'Loďařství', icon: 'navy', eq: ['dd', 'ca', 'bb', 'ss', 'cv'] },
+  ship: { n: 'Loďařství', icon: 'navy', eq: ['dd', 'cl', 'ca', 'bc', 'bb', 'shbb', 'ss', 'cv'] },
 };
 
 export const BUREAUS = {

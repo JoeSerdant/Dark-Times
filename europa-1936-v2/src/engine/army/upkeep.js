@@ -33,6 +33,7 @@ export function upkeepStep(ctx) {
     const win = (lack > 0 || moving) && wx.wattr > 0 ? modsOf(ctx, d).winter || 0 : 0;   // P17: zimní specialista
     let attr = lack > 0 ? C.SUP_ATTRITION * st.hp * lack * (1 + C.SUP_ATTR_TERRAIN * TERRAIN_RULES[w.terrain[d.p]].attr) * (1 + wx.attr - win * wx.wattr) : 0;   // P16: mráz, vedro, vánice a písečné bouře
     if (moving && (wx.w === 'blizzard' || wx.w === 'sand')) attr += WX.ATTR_HP * st.hp * (wx.w === 'blizzard' ? 1 - win : 1);   // P16: pochod ve vánici nebo písečné bouři bere sílu i se zásobami
+    if (attr > 0 && st.rel) attr *= 1 - Math.min(0.5, st.rel);   // P19: údržbová rota (spolehlivost) tlumí opotřebení
     if (attr > 0) attr = Math.min(attr, Math.max(0, d.hp - st.hp * C.SUP_ATTR_FLOOR));   // M93: hlad divizi oslabí, ale nezničí (jako v HOI4)
     const needsEdit = org !== d.org || d.rt > 0 || d.hold > 0 || attr > 0;
     if (!needsEdit) continue;

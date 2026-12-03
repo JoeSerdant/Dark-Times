@@ -7,7 +7,7 @@ import { SPIRITS } from '../../data/nat/spirits.js';
 import { CONT_FOCUSES } from '../../data/nat/continuous.js';
 import { FAC_GOALS } from '../../data/dip/facgoals.js';
 import { POL } from '../../engine/politics/constants.js';
-import { polModsOf, stabMult, manMult, leaderTraitOf, wearinessOf, threatWs } from '../../engine/politics/core.js';
+import { polModsOf, stabMult, manMult, leaderTraitOf, wearinessOf, threatWs, mobPending, mobHours } from '../../engine/politics/core.js';
 import { polBase } from '../../engine/politics/setup.js';
 import { targetsOf } from '../../engine/politics/day.js';
 import { ideologyOf, startIdeology } from '../../engine/politics/parties.js';
@@ -104,6 +104,7 @@ export function manBreakdown(state, o) {
     { n: `Ve výcviku (${q})`, v: num(train) },
     { n: 'Měsíční přírůstek', v: `+${num(growth)}`, tone: 'up' },
     ...modSources(state, o, 'man').map((r) => ({ n: r.n, v: pct(r.v, 1), tone: tone(r.v) })),
+    ...(mobPending(state, o) > 0 ? [{ n: `Probíhající mobilizace (hotovo za ${Math.ceil((own.mob.t + mobHours(state, o) - state.tick) / 24)} d)`, v: pct(-mobPending(state, o), 1), tone: 'down' }] : []),   // P19
     { n: 'Podpora války', v: pct(POL.WS_MAN_BASE + POL.WS_MAN_SLOPE * own.ws - 1, 1), tone: tone(POL.WS_MAN_BASE + POL.WS_MAN_SLOPE * own.ws - 1) },
   ];
   return { title: 'Lidská síla', value: manpowerOf(state, o), rows, text: 'Lidská síla roste každý měsíc z obyvatel jádra (kolonie jen zlomkem). Přísnější zákon o odvodu a vyšší podpora války přírůstek zvětší.' };

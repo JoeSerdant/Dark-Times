@@ -43,6 +43,10 @@ export const EQUIP_PROD = {
   htanky:  { cost: 22,  res: { ocel: 8, guma: 0.8, chrom: 1, hlinik: 0.5, ropa: 1.2, wolfram: 0.3 } },
   podpora: { cost: 1.5, res: { ocel: 0.5, hlinik: 0.2 } },
   vlaky:   { cost: 5,   res: { ocel: 2.5 } },   // S6: lokomotivy a vagony pro zásobování po železnici
+  pldela:  { cost: 4,   res: { ocel: 1.5, wolfram: 0.3 } },   // P19
+  raketomet: { cost: 3, res: { ocel: 1.2, hlinik: 0.2 } },
+  zdela:   { cost: 150, res: { ocel: 25, wolfram: 2 } },      // P19: jeden kus = jedno železniční dělo
+  pvlaky:  { cost: 80,  res: { ocel: 15 } },                  // P19: jeden kus = jeden obrněný vlak
 };
 
 /** Výchozí rozdělení vojenských továren mezi druhy výzbroje (zemím bez hráče a při startu hry). Pořadí = priorita při malém počtu továren. */

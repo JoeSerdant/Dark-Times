@@ -25,7 +25,8 @@ export const TRAITS = {
   bazinar:     { n: 'Znalec bažin', info: '+12 % útoku a obrany v bažinách', mod: { marAtk: 0.12, marDef: 0.12 }, earn: { k: 'marsh', need: 500 }, learn: true },
   poustni:     { n: 'Pouštní stratég', info: '+10 % útoku a obrany v poušti', mod: { desAtk: 0.1, desDef: 0.1 }, earn: { k: 'desert', need: 700 }, learn: true },
   mestsky:     { n: 'Pouliční bojovník', info: '+10 % útoku a obrany ve městech', mod: { urbAtk: 0.1, urbDef: 0.1 }, earn: { k: 'urban', need: 700 }, learn: true },
-  zenista:     { n: 'Ženista', info: 'Útok přes řeku +12 %', mod: { rivAtk: 0.12 }, earn: { k: 'river', need: 800 }, learn: true },
+  zenista:     { n: 'Ženista', info: 'Útok přes řeku +12 % (přes velkou řeku také)', mod: { rivAtk: 0.12 }, earn: { k: 'river', need: 800 }, learn: true },
+  nocni:       { n: 'Noční útočník', info: 'Postih útoku v noci jen poloviční', mod: { night: 0.5 }, earn: { k: 'night', need: 1200 }, learn: true },   // P19
 };
 
 /** Rysy, se kterými se velitel může narodit (pořadí beze změny – na něm závisí náhodné rozdělení při vytvoření světa). */
@@ -34,4 +35,4 @@ export const TRAIT_IDS = Object.keys(TRAITS).filter((t) => !TRAITS[t].learn);
 export const EARN_IDS = Object.keys(TRAITS).filter((t) => TRAITS[t].earn);
 /** P17: názvy druhů bojové zkušenosti velitele. */
 export const EXP_KINDS = { att: 'útok', def: 'obrana', arm: 'tanky', inf: 'pěchota', hill: 'kopce a hory', forest: 'lesy a džungle', marsh: 'bažiny',
-  desert: 'poušť', urban: 'města', river: 'přechody řek', cold: 'zima' };
+  desert: 'poušť', urban: 'města', river: 'přechody řek', cold: 'zima', night: 'noční boje' };

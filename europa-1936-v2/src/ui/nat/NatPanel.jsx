@@ -32,10 +32,10 @@ function FocusNode({ f, p, dim, cat, onHover }) {
         {f.path ? <i className={`fn-path ${f.path}`} title={PATH[f.path]}>{f.path === 'alt' ? 'A' : 'H'}</i> : null}
       </span>
       <span className="fn-name">{f.n}</span>
-      <span className="fn-days">{f.status === 'active' ? `${fmtDays(f.left)}` : f.status === 'done' ? '✓' : fmtDays(f.days)}</span>
+      <span className="fn-days" title={f.skipped ? 'Cíl byl přeskočen: podmínka přeskočení platila, účinky nedal.' : f.canSkip ? 'Podmínka přeskočení platí: cíl se splní hned, ale bez účinků.' : undefined}>{f.status === 'active' ? `${fmtDays(f.left)}` : f.skipped ? '⤼' : f.status === 'done' ? '✓' : f.canSkip ? '⤼ 0 d' : fmtDays(f.days)}</span>
     </>
   );
-  const cls = `focus-card ${f.status}${dim ? ' dim' : ''}`;
+  const cls = `focus-card ${f.status}${dim ? ' dim' : ''}${f.skipped ? ' skipped' : ''}`;
   const style = { left: cx(p) - NODE_W / 2, top: top(p), width: NODE_W };
   const hov = { onPointerEnter: () => onHover(f.id), onPointerLeave: () => onHover(null) };
   return avail

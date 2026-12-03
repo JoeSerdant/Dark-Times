@@ -4,6 +4,7 @@ import { logRatios } from '../army/logistics.js';
 import { Heap } from '../army/heap.js';
 import { atWar } from '../army/war.js';
 import { sameFaction } from '../dip/core.js';
+import { hasDock } from '../dip/dockCore.js';
 import { SHIPS, SHIP_IDS } from '../../data/navy/index.js';
 import { PLANES } from '../../data/air/planes.js';
 import { NAV } from './constants.js';
@@ -140,7 +141,7 @@ export function seaRoute(from, goals, blocked = null, maxKm = NAV.ROUTE_MAX_KM) 
       return { path: path.reverse(), km: d };
     }
     for (const e of g.get(l) || []) {
-      if (blocked && blocked(e.to)) continue;
+      if (blocked && blocked(e.to, l)) continue;   // P19: predikát dostane i odkud (průplavy)
       const nd = d + e.km;
       if (nd > maxKm || nd >= (dist.get(e.to) ?? Infinity)) continue;
       dist.set(e.to, nd); prev.set(e.to, l); heap.push(nd, e.to);
@@ -195,6 +196,38 @@ export function homeSea(state, o) {
 
 /** Mořské oblasti domovských přístavů země. */
 export const homeSeas = (state, o) => new Set(portsOf(state, o).map((p) => getWorld().portSea[p]));
+
+const allPorts = (w) => {
+  let a = portList.get(w);
+  if (!a) { a = []; for (let p = 1; p <= w.L; p++) if (w.portLevel[p]) a.push(p); portList.set(w, a); }
+  return a;
+};
+/** Smí flotila země `o` použít přístav `p` k opravám? Vlastní ovládaný přístav, nebo přístav spojence či země s kotvištěm (P19), se kterou není ve válce. */
+const dockPort = (state, o, p) => {
+  const c = state.ctrl[p];
+  if (c === o) return true;
+  if (!c || state.stateOwner[getWorld().provState[p]] !== c || atWar(state.mil, o, c)) return false;
+  return hasDock(state.dip, o, c);
+};
+
+/** P19: mořské oblasti, kde se flotily země `o` opravují a doplňují letouny: vlastní přístavy a přístavy zemí s kotvištěm (blok, pán, loutky, dohoda). */
+export function repairSeas(state, o) {
+  const w = getWorld(), out = homeSeas(state, o);
+  for (const p of allPorts(w)) if (!out.has(w.portSea[p]) && state.ctrl[p] !== o && dockPort(state, o, p)) out.add(w.portSea[p]);
+  return out;
+}
+
+/** P19: nejlepší základna pro opravy země `o` v oblasti `label` (vlastní i s kotvištěm): úroveň přístavu + námořní základna `nb`. */
+export function repairLevelAt(state, o, label) {
+  const w = getWorld();
+  let best = 0;
+  for (const p of allPorts(w)) {
+    if (w.portSea[p] !== label || !dockPort(state, o, p)) continue;
+    const st = state.ind && state.ind.st[w.provState[p]];
+    best = Math.max(best, w.portLevel[p] + ((st && st.nb) || 0));
+  }
+  return best;
+}
 
 /** Flotily v oblasti `label`: pole id. */
 export function fleetsAt(state, label) {

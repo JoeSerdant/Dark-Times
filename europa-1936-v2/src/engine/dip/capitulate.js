@@ -1,4 +1,5 @@
 // Kapitulace (M23): okupované státy jdou na mírovou konferenci (M95; okupant je získá levněji), válečné stavy země skončí, jednotky v anektovaných provinciích odejdou domů nebo zaniknou.
+import { lootOnFall } from './peace.js';   // P19
 import { getWorld } from '../world.js';
 import { atWar, enemiesOf, hasWar } from '../army/war.js';
 import { withCtx, settleAfterPeace, makePeace, declareWar } from '../army/commands.js';
@@ -94,6 +95,7 @@ export function capitulate(state, loser, opts = {}) {
   if (host && !playable) done = exileColonies(done, loser, host);   // W2: neobsazené kolonie převezme hostitel (divize v nich odejdou s exilem)
   if (host) done = playable ? markExile(done, loser, host) : goIntoExile(done, loser, host, allies, done.ctrl);   // F2 B3: hráčovi jednotky a lodě zůstanou
   done = dropExiles(done, loser, host);   // exily u poražené země odcházejí s ní k jejímu hostiteli (F2), bez hostitele zanikají
+  if (top && !opts.peace) done = lootOnFall(done, loser, top);   // P19: kořist z toho, co ve skladech zůstalo (exilová vláda si svůj sklad odvezla)
   done = logAdd(withCtx(done, (ctx) => settleAfterPeace(ctx, loser, loser)), opts.peace ? { k: 'cede', o: loser, x: top } : { k: 'cap', o: loser });
   done = opts.armistice ? done : conference(done, loser, by, val, occ, foes);   // M93: po historickém příměří zbytek země zůstane samostatný a neutrální (bez konference)
   return playable && host ? fightOn(done, loser) : done;

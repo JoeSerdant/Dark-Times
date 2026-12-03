@@ -50,7 +50,7 @@ export function basesOf(state, o) {
 }
 
 /** Smí křídlo typu `t` plnit misi `m`? */
-export const roleOk = (t, m) => !!PLANES[t] && PLANES[t].roles.includes(m);
+export const roleOk = (t, m) => !!PLANES[t] && (m === 'tr' ? !PLANES[t].rocket && !PLANES[t].carrier : PLANES[t].roles.includes(m));   // P19: výcvik umí každý letoun
 
 const seaCache = new WeakMap();
 /** F4c: mořské oblasti u pobřeží státu `s` (cíl mise Úder na lodě). */

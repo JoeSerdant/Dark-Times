@@ -3,10 +3,14 @@ import { NAVY_WORLD } from '../world/countries.js';
 //  hp síla   atk palebná síla   spd rychlost (km/h)   cost body výroby na kus   res suroviny na kus
 //  deck paluba (M90): kolik palubních letounů (`pal` v PLANES) loď nese; jejich úder přijde před palbou děl a oslabí ji   sub  ponorka: zasáhnou ji jen torpédoborce a letadlové lodě, proti konvojům je silnější
 //  scr/cap (P17): váha lodi jako lehkého krytí (torpédoborce, polovina křižníků) a jako těžké lodi, kterou je třeba krýt (bitevní a letadlové lodě, druhá polovina křižníků)
+//  P19: unlock = technologie, která loď odemyká (chybí = od začátku); free = AI ji staví jen ve volné hře (historii nemění)
 export const SHIPS = {
   dd: { n: 'Torpédoborec', ab: 'TOR', hp: 10, atk: 4, spd: 55, scr: 1, info: 'Rychlý a levný, páteř flotil.' },
+  cl: { n: 'Lehký křižník', ab: 'LKŘ', hp: 20, atk: 7, spd: 58, scr: 1, free: 1, info: 'Rychlý doprovod: kryje těžké lodě jako torpédoborec, ale vydrží víc a střílí silněji.' },   // P19
   ca: { n: 'Křižník', ab: 'KŘI', hp: 30, atk: 10, spd: 50, scr: 0.5, cap: 0.5, info: 'Vyvážená bojová loď.' },
   bb: { n: 'Bitevní loď', ab: 'BIT', hp: 90, atk: 28, spd: 38, cap: 1, info: 'Největší síla, drahá a pomalá.' },
+  bc: { n: 'Bitevní křižník', ab: 'BKŘ', hp: 65, atk: 24, spd: 50, cap: 1, unlock: 'nav_bc', free: 1, info: 'Děla bitevní lodi na rychlém trupu: dohoní křižníky, ale pancíř má slabší.' },   // P19
+  shbb: { n: 'Superbitevní loď', ab: 'SBL', hp: 140, atk: 42, spd: 33, cap: 1.5, unlock: 'nav_shbb', free: 1, info: 'Obří pancéřovaná pevnost s největšími děly na moři. Nesmírně drahá a pomalá.' },   // P19
   ss: { n: 'Ponorka', ab: 'PON', hp: 6, atk: 5, spd: 30, sub: true, info: 'Levná a křehká. Zasáhnou ji jen torpédoborce a letadlové lodě; proti konvojům je o polovinu účinnější.' },
   cv: { n: 'Letadlová loď', ab: 'LET', hp: 45, atk: 3, deck: 20, spd: 46, cap: 1, info: 'Nese 20 palubních letounů: udeří dřív než děla, oslabí palbu protivníka a podporuje boje na pobřeží. Sama je zranitelná.' },
   tr: { n: 'Transportní loď', ab: 'TRA', hp: 8, atk: 0, spd: 25, info: 'Veze divize přes moře; sama se nebrání.' },
@@ -15,8 +19,11 @@ export const SHIP_IDS = Object.keys(SHIPS);
 
 export const SHIP_PROD = {
   dd: { cost: 90, res: { ocel: 6, ropa: 1 } },
+  cl: { cost: 160, res: { ocel: 9, ropa: 1.5, chrom: 0.5 } },
   ca: { cost: 240, res: { ocel: 14, ropa: 2, chrom: 1 } },
   bb: { cost: 650, res: { ocel: 30, ropa: 4, chrom: 3, hlinik: 1 } },
+  bc: { cost: 520, res: { ocel: 24, ropa: 3.5, chrom: 2, hlinik: 1 } },
+  shbb: { cost: 1100, res: { ocel: 48, ropa: 6, chrom: 5, hlinik: 2 } },
   ss: { cost: 70, res: { ocel: 5, ropa: 1 } },
   cv: { cost: 720, res: { ocel: 22, ropa: 4, hlinik: 4, chrom: 2 } },
   tr: { cost: 60, res: { ocel: 8 } },

@@ -3,7 +3,7 @@ import { getWorld } from '../world.js';
 import { LAWS, LAW_CATS, LAW_CAT_IDS, ADVISORS, ADV_SLOTS, ADV_SLOT_IDS, ADVISOR_IDS } from '../../data/politics/index.js';
 import { tallyOwners } from '../industry/core.js';
 import { POL } from './constants.js';
-import { polModsOf, lawBlock, lawCtx, ppIncome, stabMult, outMult, manMult, consOf } from './core.js';
+import { polModsOf, lawBlock, lawCtx, ppIncome, stabMult, outMult, manMult, consOf, mobPending, mobHours } from './core.js';
 import { targetsOf } from './day.js';
 import { advOptions, advBlock } from './advisors.js';
 import { rivalOf, supportBlock, ideologyOf } from './parties.js';
@@ -33,6 +33,8 @@ export function politicsOf(state, o) {
     laws: LAW_CAT_IDS.map((cat) => ({
       cat, n: LAW_CATS[cat].n, current: own.laws[cat],
       options: LAW_CATS[cat].order.map((id) => ({ id, ...LAWS[cat][id], active: own.laws[cat] === id, block: lawBlock(own, cat, id, ctx) })),
+      mob: cat === 'con' && own.mob && mobPending(state, o) > 0   // P19: probíhající mobilizace (podíl hotového a zbývající dny)
+        ? { done: 1 - mobPending(state, o) / own.mob.d, days: Math.max(1, Math.ceil((own.mob.t + mobHours(state, o) - state.tick) / 24)) } : null,
     })),
     advisors: ADV_SLOT_IDS.map((slot) => ({
       slot, n: ADV_SLOTS[slot].n, current: own.adv[slot] ? { id: own.adv[slot], ...ADVISORS[own.adv[slot]] } : null,

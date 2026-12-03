@@ -5,6 +5,7 @@ import { trainingStep } from './training.js';
 import { movementStep } from './movement.js';
 import { combatStep } from './combat.js';
 import { upkeepStep } from './upkeep.js';
+import { trainsHour } from './trains.js';
 
 /** Armádní hodina jako generátor (F2): o půlnoci dává přestávky v denním kroku; vrací nový stav. */
 export function* armyHourSteps(state) {
@@ -14,7 +15,7 @@ export function* armyHourSteps(state) {
   movementStep(ctx);
   combatStep(ctx);
   upkeepStep(ctx);
-  return closeCtx(ctx);
+  return trainsHour(closeCtx(ctx));   // P19: příjezdy a ztráty vlaků
 }
 
 export function armyHour(state) {

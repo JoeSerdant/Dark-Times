@@ -3,7 +3,8 @@
 //  year   historický rok (dřív = pomalejší)   days  dnů výzkumu při rychlosti 1
 //  req    předpoklady (id technologií)        info  popis
 //  fx     účinky: lv { výzbroj: úroveň } | mod { effCap, build, extract, research, fuel } | slot: +1
-// Technologie, jejichž id je klíč `unlock` v datech praporů, rot a výzbroje (mech, mtank, htank, spoj, log, nem), tu jednotku odemykají.
+// Technologie, jejichž id je klíč `unlock` v datech praporů, rot a výzbroje (mech, mtank, htank, spoj, log, nem; P19: art_pl, art_pl2, art_sp, art_rak,
+// art_stih, vozy2, mp, udrz, zdela, pvlaky), tu jednotku odemykají.
 
 import { MORE_TECHS, MORE_CATS } from './techs_more.js';
 
@@ -37,7 +38,7 @@ export const TECHS = {
   auta2: t('tanky', 'Nákladní automobily II', 1937, 70, [], { lv: { auta: 2 } }, 'Spolehlivější motorizace; vyšší bojová hodnota motorizovaných praporů.'),
   auta3: t('tanky', 'Nákladní automobily III', 1941, 90, ['auta2'], { lv: { auta: 3 } }, 'Terénní podvozky.'),
   auta4: t('tanky', 'Nákladní automobily IV', 1943, 110, ['auta3'], { lv: { auta: 4 } }, 'Čtyřkolý pohon a velká nosnost.'),
-  vozy2: t('tanky', 'Obrněná vozidla II', 1937, 80, [], { lv: { vozy: 2 } }, 'Lepší pancíř a výzbroj průzkumných vozidel.'),
+  vozy2: t('tanky', 'Obrněná vozidla II', 1937, 80, [], { lv: { vozy: 2 } }, 'Lepší pancíř a výzbroj průzkumných vozidel. Odemyká prapor obrněných vozů.'),
   vozy3: t('tanky', 'Obrněná vozidla III', 1941, 100, ['vozy2'], { lv: { vozy: 3 } }, 'Půlpásová a kolová vozidla nové generace.'),
   ltank2: t('tanky', 'Lehké tanky II', 1937, 90, [], { lv: { ltanky: 2 } }, 'Silnější motor a kanón lehkých tanků.'),
   ltank3: t('tanky', 'Lehké tanky III', 1940, 110, ['ltank2'], { lv: { ltanky: 3 } }, 'Zesílený pancíř.'),
@@ -51,6 +52,10 @@ export const TECHS = {
   spoj: t('podpora', 'Spojovací roty', 1936, 60, [], {}, 'Odemyká spojovací rotu: rychlejší plánování útoků armády.'),
   log: t('podpora', 'Logistické roty', 1937, 70, ['auta2'], {}, 'Odemyká logistickou rotu: divize spotřebuje méně zásob.'),
   nem: t('podpora', 'Polní nemocnice', 1938, 70, [], {}, 'Odemyká polní nemocnici: rychlejší doplňování síly po bojích.'),
+  mp: { ...t('podpora', 'Vojenská policie', 1937, 60, [], {}, 'Odemyká rotu vojenské policie: divize lépe potlačí odboj v okupovaných státech.'), minor: 1, free: 1 },
+  udrz: { ...t('podpora', 'Opravárenské roty', 1938, 70, ['auta2'], {}, 'Odemyká opravárenskou rotu: víc ukořistěné výzbroje a menší opotřebení.'), minor: 1, free: 1 },
+  pvlaky: { ...t('podpora', 'Obrněné vlaky', 1936, 70, [], {}, 'Odemyká výrobu obrněných vlaků: hlídají tratě v okupovaných státech a posilují posádky.'), minor: 1, free: 1 },
+  zdela: { ...t('zbran', 'Železniční děla', 1937, 100, ['dela2'], {}, 'Odemyká výrobu železničních děl: z trati podporují bitvy v dosahu.'), minor: 1, free: 1 },
   podpora2: t('podpora', 'Podpůrná výzbroj II', 1938, 70, [], { lv: { podpora: 2 } }, 'Lepší vybavení podpůrných rot.'),
   podpora3: t('podpora', 'Podpůrná výzbroj III', 1942, 100, ['podpora2'], { lv: { podpora: 3 } }, 'Moderní polní vybavení.'),
   // ---- letectvo ----

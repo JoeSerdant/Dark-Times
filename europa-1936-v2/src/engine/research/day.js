@@ -9,10 +9,10 @@ import { isAvailable, slotCount, speedOfDone, progressPerDay, yearOf, shareBonus
 const hash = (o, id) => { let h = o * 2654435761; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return (h >>> 0) % 50; };
 
 /** Volba AI: nejdřív technologie, jejichž čas už nastal, podle roku, délky a hashe (aby se země lišily). */
-export function aiPick(own, year, taken) {
+export function aiPick(own, year, taken, free = false) {
   let best = null, bk = Infinity;
   for (const id of TECH_IDS) {
-    if (taken.has(id) || !isAvailable(own, id) || TECHS[id].year > year) continue;
+    if (taken.has(id) || !isAvailable(own, id) || TECHS[id].year > year || (TECHS[id].free && !free)) continue;   // P19: `free` jen AI volné hry
     const k = TECHS[id].year * 1000 + TECHS[id].days + hash(own.o || 0, id) + (TECHS[id].minor ? 600 : 0);   // M96: drobné technologie až po hlavních téhož roku
     if (k < bk) { bk = k; best = id; }
   }
@@ -22,7 +22,7 @@ export function aiPick(own, year, taken) {
 export function researchDay(state) {
   const w = getWorld();
   const player = state.player ? w.ownerIdx[state.player] : 0;
-  const year = Math.floor(yearOf(state.tick));
+  const year = Math.floor(yearOf(state.tick)), free = !!(state.ai && !state.ai.hist);   // P19: volná hra (bez historické AI)
   let own = state.tech.own, ownCopy = false;
   let lv = state.mil.lv, lvCopy = false, milChanged = false;
   const finished = [];
@@ -38,7 +38,7 @@ export function researchDay(state) {
       if (!changed) { slots = slots.slice(); changed = true; }
       for (let i = 0; i < slots.length; i++) {
         if (slots[i]) continue;
-        const pick = aiPick({ ...cur, o }, year, taken);
+        const pick = aiPick({ ...cur, o }, year, taken, free);
         if (!pick) break;
         slots[i] = pick; taken.add(pick);
       }

@@ -5,15 +5,19 @@ import { atWar } from '../army/war.js';
 import { hasAccess } from '../dip/accessCore.js';
 import { sameFaction } from '../dip/core.js';
 import { logAddMany } from '../log.js';
+import { darkShare } from '../night.js';
+import { routeBlock } from './canals.js';
 import { NAV } from './constants.js';
 import { BUILDINGS } from '../../data/industry/buildings.js';
 import { tradeRoute, routeRisk, needOf } from './convoy.js';
 import { docMods } from '../doc/core.js';
 import { fuelNavMult } from '../fuel/index.js';
-import { seaGraph, seaKm, powerOf, fleetPower, fleetSpeed, seaRoute, homeSeas, seaBlocked, airPower, aswOf, deckOf, planesOf, damageOf, enemyMines, baseLevelAt, screenParts, screenShare, positioning } from './core.js';
+import { seaGraph, seaKm, powerOf, fleetPower, fleetSpeed, seaRoute, repairSeas, repairLevelAt, seaBlocked, airPower, aswOf, deckOf, planesOf, damageOf, enemyMines, screenParts, screenShare, positioning } from './core.js';
 import { modsOf as techModsOf } from '../research/core.js';
 import { refitDay } from './refit.js';
 import { isMarine } from '../army/special.js';
+import { rand01 } from '../nat/core.js';
+import { admiralSkills, admiralXp, admiralsDay } from './admirals.js';
 
 const friendly = (state, a, b) => a === b || sameFaction(state, a, b);
 
@@ -27,6 +31,8 @@ function moveFleets(state) {
     if (!f || !f.path.length) continue;
     const spd = fleetSpeed(f.ships) * fuelNavMult(state, f.o);
     if (!spd) continue;
+    const cb = routeBlock(state, f.o);   // P19: průplav, který se mezitím uzavřel (válka s tím, kdo ho drží), flotila neproplouvá
+    if (cb && cb(f.path[0], f.p)) { if (!copy) { fleets = fleets.slice(); copy = true; } fleets[i] = { ...f, path: [], prog: 0, to: 0 }; continue; }
     const hours = Math.max(1, seaKm(w, f.p, f.path[0]) / spd);
     let prog = f.prog + 100 / hours, p = f.p, path = f.path;
     if (prog >= 100) { p = path[0]; path = path.slice(1); prog = 0; }
@@ -84,10 +90,10 @@ export function navHour(state) {
 // ---------------------------------------------------------------- denně
 /** Najde nejbližší domovskou oblast pro ústup flotily. */
 function retreatTo(state, f) {
-  const goals = homeSeas(state, f.o);
+  const goals = repairSeas(state, f.o);   // P19: i přístavy spojenců a zemí s kotvištěm
   if (!goals.size) return f.p;
   if (goals.has(f.p)) return f.p;
-  const r = seaRoute(f.p, goals, null, 1e9);
+  const r = seaRoute(f.p, goals, routeBlock(state, f.o), 1e9);   // P19: průplavy
   return r ? r.path[r.path.length - 1] : f.p;
 }
 
@@ -107,8 +113,16 @@ function applyLoss(f, frac, subFrac = frac) {
   return powerOf(ships).n ? { ...f, ships, c } : null;
 }
 
+/** P19: nejtěžší loď flotily (podle odolnosti; ne ponorky a transporty), nebo ''. */
+function heaviest(ships) {
+  let best = '', bh = 0;
+  for (const k in ships) if (ships[k] > 0 && !SHIPS[k].sub && k !== 'tr' && SHIPS[k].hp > bh) { bh = SHIPS[k].hp; best = k; }
+  return best;
+}
+
 function combat(state) {
   const f0 = state.nav.fleets;
+  const adm = admiralSkills(state), crits = [], fought = new Set();   // P19: admirálové a kritické zásahy
   const byLabel = new Map();
   for (let i = 1; i < f0.length; i++) if (f0[i]) { const l = f0[i].p; if (!byLabel.has(l)) byLabel.set(l, []); byLabel.get(l).push(i); }
   let fleets = f0, copy = false;
@@ -125,7 +139,7 @@ function combat(state) {
     const idsA = ids.filter((i) => sideA.includes(f0[i].o)), idsB = ids.filter((i) => sideB.includes(f0[i].o));
     // M81: mise (hlídka střílí lépe, nájezdníci uhýbají), palubní letouny (první úder) a ponorky (zasáhnou je jen torpédoborce a letadlové lodě)
     const mis = (i) => (f0[i].m === 'patrol' ? 1 + NAV.MISSION_PATROL : f0[i].m === 'raid' ? NAV.MISSION_EVADE : 1);
-    const fire = (i) => (1 + docMods(state, f0[i].o).fire) * (1 + techModsOf(state, f0[i].o).nav) * mis(i);   // M96: námořní technologie
+    const fire = (i) => (1 + docMods(state, f0[i].o).fire) * (1 + techModsOf(state, f0[i].o).nav) * mis(i) * (1 + NAV.ADM_FIRE * (adm.get(i) || 0));   // M96: námořní technologie; P19: admirál
     const sum = (list) => list.reduce((a, i) => {
       const sh = f0[i].ships, p = fleetPower(state, f0[i].o, sh, f0[i].lv), ok = (1 - damageOf(f0[i])) * (f0[i].rf ? NAV.REFIT_POW : 1);   // F4c: poškozená flotila je slabší; S9: přestavovaná také
       const sp = screenParts(sh);   // P17: krytí a počet lodí
@@ -133,6 +147,8 @@ function combat(state) {
         scr: a.scr + sp.scr, cap: a.cap + sp.cap, n: a.n + sp.n };
     }, { hp: 0, atk: 0, air: 0, asw: 0, ss: 0, pl: 0, scr: 0, cap: 0, n: 0 });
     const pa = sum(idsA), pb = sum(idsB);
+    const dk = darkShare(state.tick, label);   // P19: v noci palubní letouny nevzlétnou a těžké lodě střílejí hůř (torpédoborce a ponorky ne)
+    if (dk > 0) for (const x of [pa, pb]) { x.air *= 1 - NAV.NIGHT_AIR * dk; x.atk *= 1 - NAV.NIGHT_FIRE * dk * (x.cap / Math.max(1e-9, x.cap + x.scr)); }
     if (pa.atk + pa.air <= 0 && pb.atk + pb.air <= 0) continue;
     const strikeOnB = lossFrac(pa.air, pb.hp), strikeOnA = lossFrac(pb.air, pa.hp);   // první úder letounů oslabí palbu protivníka
     // P17: nekryté těžké lodě utrpí víc ztrát; početnější strana se hůř rozvine a střílí méně přesně (palubní letouny to neovlivní)
@@ -143,10 +159,22 @@ function combat(state) {
     if (!copy) { fleets = fleets.slice(); copy = true; }
     // M90: palubní letouny ubývají protiletadlovou palbou, ve vzdušném souboji s letouny protivníka a se ztrátou letadlových lodí (víc letounů, než unesou paluby, padne)
     const planeLoss = (own, foe) => Math.min(0.9, NAV.PLANE_LOSS + (foe.pl > 0 ? NAV.PLANE_DUEL * foe.pl / (foe.pl + own.pl) : 0));
-    for (const [list, frac, sub, pl] of [[idsA, fa, subA, planeLoss(pa, pb)], [idsB, fb, subB, planeLoss(pb, pa)]]) for (const i of list) {
-      const ev = f0[i].m === 'raid' ? NAV.MISSION_EVADE : 1;
+    for (const [list, frac, sub, pl, foe] of [[idsA, fa, subA, planeLoss(pa, pb), idsB], [idsB, fb, subB, planeLoss(pb, pa), idsA]]) for (const i of list) {
+      const ev = (f0[i].m === 'raid' ? NAV.MISSION_EVADE : 1) * (1 - NAV.ADM_DEF * (adm.get(i) || 0));   // P19: admirál snižuje ztráty
       let nf = fleets[i] && applyLoss(fleets[i], frac * ev * NAV.SINK_SHARE, sub * ev * NAV.SINK_SHARE);   // F4c: část ztrát potopí lodě, zbytek je poškození
       if (nf) nf = { ...nf, dm: Math.min(NAV.DMG_MAX, damageOf(nf) + frac * ev * (1 - NAV.SINK_SHARE)) };
+      // P19: kritický zásah – poškození navíc a někdy potopení nejtěžší lodi (šance roste se ztrátami flotily, hash bez `state.rng`)
+      if (nf && frac > 0 && rand01(state.tick, i, 'crit') < Math.min(NAV.CRIT_MAX, NAV.CRIT_K * frac * ev)) {
+        nf = { ...nf, dm: Math.min(NAV.DMG_MAX, damageOf(nf) + NAV.CRIT_DMG) };
+        let k = '';
+        if (rand01(state.tick, i, 'critsink') < NAV.CRIT_SINK && (k = heaviest(nf.ships))) {
+          const ships = { ...nf.ships, [k]: nf.ships[k] - 1 }, c = { ...nf.c };
+          if (!ships[k]) { delete ships[k]; delete c[k]; }
+          nf = powerOf(ships).n ? { ...nf, ships, c } : null;
+        }
+        crits.push({ k: 'navcrit', o: f0[i].o, x: f0[foe[0]].o, y: k, s: label });
+      }
+      fought.add(i);
       if (nf && (nf.pl || 0) > 0) nf = { ...nf, pl: Math.min(deckOf(nf.ships), (nf.pl || 0) - Math.ceil((nf.pl || 0) * pl * ev)) };
       fleets[i] = nf; touched.push(i);
     }
@@ -161,7 +189,9 @@ function combat(state) {
       fleets[i] = tmp;
     }
   }
-  return { ...state, nav: { ...state.nav, fleets, ver: state.nav.ver + 1 } };
+  const me = state.player ? getWorld().ownerIdx[state.player] : 0;
+  const out = admiralXp({ ...state, nav: { ...state.nav, fleets, ver: state.nav.ver + 1 } }, fought, NAV.ADM_XP_BATTLE);
+  return me ? logAddMany(out, crits.filter((e) => e.o === me || e.x === me)) : out;
 }
 
 /** Denně: divize na moři, jejichž trasu zablokovala nepřátelská flotila, se potopí (spolu s transportní lodí). */
@@ -247,7 +277,7 @@ export function refillDecks(state) {
     const cap = deckOf(f.ships), pl = f.pl || 0;
     if (pl === cap || (!cap && !pl)) continue;
     let h = homes.get(f.o);
-    if (!h) { h = homeSeas(state, f.o); homes.set(f.o, h); }
+    if (!h) { h = repairSeas(state, f.o); homes.set(f.o, h); }
     if (!h.has(f.p) || f.path.length) continue;
     const have = (pool[f.o] && pool[f.o].pal) || 0;
     const move = pl > cap ? cap - pl : Math.min(NAV.PLANE_REFILL, cap - pl, have);
@@ -307,8 +337,8 @@ export function minesAndRepairs(state) {
     if (mines > 0) dm = Math.min(NAV.DMG_MAX, dm + mines * NAV.MINE_DMG * (f.m === 'sweep' ? 0.5 : 1));
     else if (dm > 0 && !f.path.length) {
       let h = homes.get(f.o);
-      if (!h) { h = homeSeas(state, f.o); homes.set(f.o, h); }
-      if (h.has(f.p)) dm = Math.max(0, dm - NAV.REPAIR - NAV.REPAIR_LV * baseLevelAt(state, f.o, f.p));
+      if (!h) { h = repairSeas(state, f.o); homes.set(f.o, h); }
+      if (h.has(f.p)) dm = Math.max(0, dm - NAV.REPAIR - NAV.REPAIR_LV * repairLevelAt(state, f.o, f.p));   // P19: kotviště
     }
     dm = Math.round(dm * 1000) / 1000;
     if (dm === damageOf(f)) continue;
@@ -322,6 +352,6 @@ export function minesAndRepairs(state) {
 }
 
 export function navDay(state) {
-  return refitDay(minesAndRepairs(refillDecks(raids(sinkings(combat(state))))));   // S9: přestavby
+  return admiralsDay(refitDay(minesAndRepairs(refillDecks(raids(sinkings(combat(state)))))));   // S9: přestavby; P19: admirálové
 }
 void SHIPS; void seaGraph;

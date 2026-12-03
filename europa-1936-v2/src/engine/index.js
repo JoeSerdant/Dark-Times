@@ -10,6 +10,9 @@ export * from './design/index.js';
 export * from './occ/index.js';
 export * from './spy/index.js';
 export { weatherIn, weatherAt, weatherOverState, climateOfProv, WEATHER } from './weather.js';
+export { darkAt, darkShare, darkShareState } from './night.js';   // P19: den a noc
+export { riverKind, isBigRiver, bigRiverSet } from './rivers.js';   // P19: velké řeky
+export { canalsOf, canalClosed, canalHolder } from './nav/canals.js';   // P19: průplavy
 export { applyScenario } from './scenario.js';
 export { SCENARIOS, SCENARIO_IDS } from '../data/scenarios.js';
 export { CMD, ABILITIES, ABILITY_IDS, createCmd, abilityOf, abilityMods, abilityBlock, useAbility, cmdDay, aiCommand } from './cmd/index.js';
@@ -32,7 +35,7 @@ export * from './politics/index.js';
 export * from './nat/index.js';
 export * from './dip/index.js';
 export * from './ai/index.js';
-export { BATTALIONS, SUPPORT, ALL_UNITS, GRID, TERRAIN_RULES, RIVER, EQUIP, EQUIP_IDS, TRAITS, TPL_KINDS, EXP_KINDS, EARN_IDS } from '../data/army/index.js';
+export { BATTALIONS, SUPPORT, ALL_UNITS, GRID, TERRAIN_RULES, RIVER, RIVER_BIG, EQUIP, EQUIP_IDS, TRAITS, TPL_KINDS, EXP_KINDS, EARN_IDS } from '../data/army/index.js';
 export { runCheat, CHEAT_HELP } from './cheats.js';
 export { raidBlock, orderRaid, cancelRaid, raidChance, raidsFor, raidTargets } from './raid/raids.js';   // S5c
 export { isSpecial, isMarine, sfCap, sfUsed, sfBlock } from './army/special.js';

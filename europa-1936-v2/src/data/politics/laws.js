@@ -21,8 +21,8 @@ export const LAWS = {
     civ: { n: 'Civilní ekonomika', pp: 0, req: {}, mod: {}, info: 'Mírové hospodářství: nejvíc spotřebního zboží, žádné příplatky.' },
     low: { n: 'Zbrojní program', pp: 100, req: { ws: 0.1 }, mod: { cons: -0.03 }, info: 'Malé státní zakázky pro zbrojovky.' },
     early: { n: 'Raná mobilizace', pp: 150, req: { wt: 0.1, ws: 0.2, wsBy: { fascism: 0.1, communism: 0.1 } }, mod: { cons: -0.07, stab: -0.01 }, info: 'Část spotřebního zboží ustoupí zbrojení.' },
-    war: { n: 'Válečná ekonomika', pp: 250, req: { wt: 0.25, ws: 0.4, wsBy: { democracy: 0.5, fascism: 0.3, communism: 0.3 }, warWs: 0.2 }, mod: { cons: -0.15, prod: 0.05, stab: -0.03 }, info: 'Průmysl pracuje pro armádu; lidé si stěžují. Demokracie potřebují víc podpory války, za války stačí méně.' },
-    total: { n: 'Totální mobilizace', pp: 350, req: { ws: 0.6, wsBy: { fascism: 0.45, communism: 0.45 }, war: true }, mod: { cons: -0.25, prod: 0.1, stab: -0.08 }, info: 'Všechno pro frontu – jen za války.' },
+    war: { n: 'Válečná ekonomika', pp: 250, req: { wt: 0.25, ws: 0.4, wsBy: { democracy: 0.5, fascism: 0.3, communism: 0.3 }, warWs: 0.2 }, mod: { cons: -0.15, prod: 0.05, stab: -0.03, mob: 0.25 }, info: 'Průmysl pracuje pro armádu; lidé si stěžují. Demokracie potřebují víc podpory války, za války stačí méně.' },
+    total: { n: 'Totální mobilizace', pp: 350, req: { ws: 0.6, wsBy: { fascism: 0.45, communism: 0.45 }, war: true }, mod: { cons: -0.25, prod: 0.1, stab: -0.08, mob: 0.5 }, info: 'Všechno pro frontu – jen za války.' },
   },
   con: {
     disarm: { n: 'Odzbrojený národ', pp: 0, req: {}, mod: { man: -0.6, stab: 0.02, ws: -0.04 }, info: 'Skoro žádná armáda; lidé jsou klidní, ale bezbranní.' },

@@ -24,6 +24,9 @@ export const AIR = {
   ACE_BONUS: 0.05,        // bonus síly hlídek křídla za každý stupeň es
   ACE_MAX: 3,             // nejvyšší stupeň es
   FORM_MAX: 400,
+  // P19: den a noc – křídlo létá ve dne, v noci, nebo obojí (výchozí)
+  NIGHT_PEN: 0.4,         // ztráta účinnosti mise v plné tmě (násobí ji schopnost letounu `nt`)
+  NIGHT_EXPOSE: 0.45,     // v noci najde křídlo nepřátelské stíhání, hlídky a protiletadlová palba jen v tomto podílu
   // S8: vzdušné zóny (převaha nad strategickým regionem) a strategické bombardování
   AZ_INT: 0.5,            // stíhání se do převahy v regionu počítá polovinou síly
   AZ_MIN: 40,             // nepřítel potřebuje aspoň tolik síly v regionu, aby převaha něco znamenala
@@ -35,6 +38,20 @@ export const AIR = {
   DMG_REPAIR: 0.01,       // oprava poškozených továren za den
   AA_RED: 0.12,           // protiletadlová obrana: o tolik méně poškození za úroveň
   AA_LOSS: 0.006,
+  REC_COEF: 0.02,         // P19: průzkum ze vzduchu – síla průzkumných letounů × koeficient = body průzkumu vlastních divizí v bitvách ve státě …
+  REC_MAX: 2,             // … nejvýš
+  DROP_COEF: 0.018,       // P19: zásobování ze vzduchu – náklad × koeficient = kapacita zásob za hodinu v každé provincii státu s vlastními divizemi …
+  DROP_MAX: 4,            // … nejvýš
+  LS_COEF: 0.004,         // P19: úder na zásobování – síla podpory × koeficient = podíl, o který klesne zásobování nepřátelských divizí ve státě …
+  LS_MAX: 0.4,            // … nejvýš
+  SPOT_REF: 40,           // P19: námořní hlídky – síla hlídek, při které je úder na lodě v mořích státu o SPOT_MAX silnější
+  SPOT_MAX: 0.5,
+  KAM_MULT: 3,            // P19: sebeobětní útok – násobek síly úderu na lodě …
+  KAM_USE: 0.12,          // … a denní podíl křídla, který se nevrátí
+  TRAIN_ACC: 0.002,       // P19: výcvik – denní nehody (zkušenosti letectva rostou jako při misi)
+  WX_ACC: 0.01,           // P19: nehody za špatného počasí: denní ztráty × (1 − násobek počasí pro letectvo)
+  AA_DIV_LOSS: 0.02,      // P19: denní ztráty bitevních letounů od protiletadlových praporů a rot nepřátelských divizí ve státě (při AA_DIV_REF) …
+  AA_DIV_REF: 60,         // … součet `aa` divizí, při kterém ztráty dosáhnou AA_DIV_LOSS (víc ne)
   PORT_K: 2,              // S9: úder na přístav – poškození flotil stojících v přístavních vodách cíle (násobek úderu na lodě)         // denní ztráty letadel bombardujících a podporujících nad státem s protiletadlovou obranou (za úroveň)
   ROCKET_USE: 0.15,       // rakety (M82): podíl křídla raket spotřebovaný za den mise
   NUKE_DAYS: 150,         // jaderná zbraň: dnů výroby jedné bomby po dokončení technologie

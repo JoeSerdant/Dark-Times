@@ -106,7 +106,7 @@ export function exclusivePairs(tree, pos) {
 }
 
 const TECH_CAT = { letectvo: 'air', namor: 'navy', prumysl: 'industry', elektro: 'research' };
-const MOD_CAT = { prod: 'industry', build: 'industry', extract: 'industry', cons: 'industry', imp: 'industry', research: 'research', man: 'army', stab: 'politics', ws: 'politics' };
+const MOD_CAT = { prod: 'industry', build: 'industry', extract: 'industry', cons: 'industry', imp: 'industry', research: 'research', man: 'army', mob: 'army', stab: 'politics', ws: 'politics' };
 
 /** Druh cíle podle účinků (ikona a filtr): industry | research | army | air | navy | politics | dip. */
 export function focusCat(f) {

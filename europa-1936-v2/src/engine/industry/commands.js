@@ -1,6 +1,7 @@
 // Příkazy průmyslu (M19): čisté funkce `(state, …) → state`; neplatný vstup vrací tentýž objekt. Země jsou indexy (`o`), státy ids.
 // Příkazy nehlídají, komu věci patří vůči hráči – to dělá `ui/actions.js` (engine je neutrální pro AI).
 import { embargoed } from '../dip/embargo.js';   // P18
+import { dmzBans } from '../dip/claims.js';   // P19
 import { CONVERSIONS } from '../../data/industry/conversions.js';
 import { nearTrack } from '../army/logistics.js';
 import { getWorld } from '../world.js';
@@ -8,13 +9,14 @@ import { I } from './constants.js';
 import { BUILDINGS, PROD, isShip, RESOURCES } from '../../data/industry/index.js';
 import { EQUIP } from '../../data/army/equipment.js';
 import { PLANES } from '../../data/air/planes.js';
+import { SHIPS } from '../../data/navy/ships.js';
 import { isUnlocked } from '../research/core.js';
 import { consOf } from '../politics/core.js';
 import { tallyOwners, factoryUse, slotsOf, slotsUsed } from './core.js';
 
 const patch = (state, p) => ({ ...state, ind: { ...state.ind, ...p, ver: state.ind.ver + 1 } });
 const isInt = (n) => Number.isInteger(n);
-const unlockOf = (eq) => (EQUIP[eq] ? EQUIP[eq].unlock : PLANES[eq].unlock);
+const unlockOf = (eq) => (EQUIP[eq] ? EQUIP[eq].unlock : PLANES[eq] ? PLANES[eq].unlock : SHIPS[eq] ? SHIPS[eq].unlock : null);   // P19: i lodě s technologií
 const kindOf = (eq) => (isShip(eq) ? 's' : PLANES[eq] ? 'a' : 'g');
 const validState = (w, s) => isInt(s) && s >= 1 && s < w.states.length;
 
@@ -26,6 +28,7 @@ export function build(state, s, kind) {
   if (!o || state.ctrl[w.states[s].cap] !== o) return state;
   if (BUILDINGS[kind].port && !w.states[s].v.some((p) => w.portLevel[p] > 0)) return state;
   if (BUILDINGS[kind].rail && !hasRail(w, w.states[s].cap)) return state;
+  if (dmzBans(state, s, kind)) return state;   // P19: demilitarizované pásmo
   if (ind.build.filter((b) => b.o === o).length >= I.QUEUE_MAX) return state;
   if (BUILDINGS[kind].slot) { if (slotsUsed(ind, s) >= slotsOf(ind, s)) return state; }
   else if ((kind === 'inf' ? ind.inf[s] || 0 : ind.st[s][kind] || 0) + ind.build.filter((b) => b.s === s && b.k === kind).length >= (BUILDINGS[kind].max ?? I.INF_MAX)) return state;
@@ -47,6 +50,7 @@ export function buildFort(state, p, kind = 'fort') {
   const s = w.provState[p], o = state.stateOwner[s];
   if (!o || state.ctrl[p] !== o) return state;
   if (B.coast && !isCoastal(w, p)) return state;
+  if (dmzBans(state, s, kind)) return state;   // P19: demilitarizované pásmo
   if (B.railNet && !nearTrack(w, ind.rail, p)) return state;   // S6: trať jen vedle existující
   if (provLevel(ind, p, kind) + ind.build.filter((b) => b.p === p && b.k === kind).length >= B.max) return state;
   if (ind.build.filter((b) => b.o === o).length >= I.QUEUE_MAX) return state;
@@ -89,7 +93,7 @@ const milFree = (state, o, exceptId = 0) => freeFor(state, o, false, exceptId);
 /** Nová linka `eq` s `fac` továrnami (1 až volné továrny, nejvýš LINE_MAX_FAC). */
 export function addLine(state, o, eq, fac = 1) {
   const w = getWorld(), ind = state.ind;
-  if (!isInt(o) || o < 1 || o >= w.owners.length || !PROD[eq] || (!isShip(eq) && !isUnlocked(state, o, unlockOf(eq)))) return state;
+  if (!isInt(o) || o < 1 || o >= w.owners.length || !PROD[eq] || !isUnlocked(state, o, unlockOf(eq))) return state;
   if (!isInt(fac) || fac < 1 || fac > I.LINE_MAX_FAC || fac > freeFor(state, o, isShip(eq))) return state;
   if (ind.lines.filter((l) => l.o === o).length >= I.LINES_MAX) return state;
   const id = ind.jn + 1;
@@ -109,7 +113,7 @@ export function setLineFactories(state, id, fac) {
 /** Přepne linku na jiný druh výzbroje: efektivita i rozpracovaná výroba se ztratí. */
 export function setLineEquip(state, id, eq) {
   const ind = state.ind, l = ind.lines.find((x) => x.id === id);
-  if (!l || !PROD[eq] || eq === l.eq || kindOf(eq) !== kindOf(l.eq) || (!isShip(eq) && !isUnlocked(state, l.o, unlockOf(eq)))) return state;
+  if (!l || !PROD[eq] || eq === l.eq || kindOf(eq) !== kindOf(l.eq) || !isUnlocked(state, l.o, unlockOf(eq))) return state;
   return patch(state, { lines: ind.lines.map((x) => (x.id === id ? { ...x, eq, eff: I.EFF_START, acc: 0, out: 0, cv: undefined } : x)) });
 }
 

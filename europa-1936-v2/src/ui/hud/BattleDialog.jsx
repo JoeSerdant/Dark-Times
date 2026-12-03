@@ -59,7 +59,10 @@ export function BattleDialog() {
         {v ? (
           <>
             <div className="bt-mid">
-              <span className="muted">{TERRAIN_CS[v.terrain] || 'Terén'} · trvá {Math.floor(v.hrs / 24)} d {v.hrs % 24} h</span>
+              <span className="muted">{TERRAIN_CS[v.terrain] || 'Terén'} · trvá {Math.floor(v.hrs / 24)} d {v.hrs % 24} h
+                {v.dark >= 0.5 ? <em className="bt-note" title="V noci útočníci bojují hůř (velitel s vlastností Noční útočník méně).">· noc</em> : v.dark > 0 ? <em className="bt-note" title="Soumrak: útok mírně slábne.">· soumrak</em> : null}
+                {v.river ? <em className="bt-note" title={v.river === 2 ? 'Útok přes velkou řeku: velký postih útoku (ženisté a velitel s vlastností Ženista ho zmírní).' : 'Útok přes řeku: postih útoku.'}>· {v.river === 2 ? 'přes velkou řeku' : 'přes řeku'}</em> : null}
+              </span>
               <div className="bt-adv" role="meter" aria-label="Převaha útočníků" aria-valuenow={Math.round(v.adv * 100)} aria-valuemin={0} aria-valuemax={100}>
                 <i style={{ width: pct(v.adv) }} /><b>{pct(v.adv)}</b><u />
               </div>

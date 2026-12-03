@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { advBlock, leaderTraitOf, FOCUS_BY_ID } from '../src/engine/index.js';
 import {
-  createGame, getWorld, advance, advanceHour, declareWar, setLaw, hireAdvisor, fireAdvisor, politicsOf, polModsOf, consOf, outMult, manMult, stabMult, lawBlock,
+  createGame, getWorld, advance, advanceHour, declareWar, setLaw, hireAdvisor, fireAdvisor, politicsOf, polModsOf, consOf, outMult, manMult, mobHours, stabMult, lawBlock,
   industryOf, researchOf, startResearch, POL, LAWS, LAW_CATS, ADVISORS, ADV_SLOT_IDS, GAME_VERSION,
 } from '../src/engine/index.js';
 
@@ -14,7 +14,7 @@ const set = (s, o, patch) => { const own = s.pol.own.slice(); own[o] = { ...own[
 
 describe('data', () => {
   it('zákony mají pořadí kroků, ceny a známé bonusy; poradci patří do existujících slotů', () => {
-    const keys = new Set(['stab', 'ws', 'cons', 'build', 'prod', 'extract', 'imp', 'man', 'research']);
+    const keys = new Set(['stab', 'ws', 'cons', 'build', 'prod', 'extract', 'imp', 'man', 'research', 'mob']);   // P19: mob = rychlost mobilizace
     for (const cat in LAW_CATS) for (const id of LAW_CATS[cat].order) { const l = LAWS[cat][id]; expect(l).toBeTruthy(); expect(l.pp).toBeGreaterThanOrEqual(0); for (const k in l.mod) expect(keys.has(k)).toBe(true); }
     for (const cat in LAWS) expect(Object.keys(LAWS[cat]).sort()).toEqual([...LAW_CATS[cat].order].sort());
     for (const id in ADVISORS) { expect(ADV_SLOT_IDS).toContain(ADVISORS[id].slot); for (const k in ADVISORS[id].mod) expect(keys.has(k)).toBe(true); }
@@ -106,7 +106,9 @@ describe('zákony', () => {
     expect(outMult(war, GER)).toBeCloseTo(outMult(rich, GER) * ((1 + polModsOf(war, GER).prod) / (1 + polModsOf(rich, GER).prod)) * (stabMult(war.pol.own[GER].stab) / stabMult(rich.pol.own[GER].stab)), 9);
     expect(polModsOf(war, GER).prod).toBeCloseTo(polModsOf(rich, GER).prod + 0.05, 9);
     const serv = setLaw(rich, GER, 'con', 'serv');
-    expect(manMult(serv, GER)).toBeGreaterThan(manMult(rich, GER) * 1.3);
+    const mobilized = { ...serv, tick: serv.tick + mobHours(serv, GER) };   // P19: zvýšení odvodu se rozjíždí po dobu mobilizace
+    expect(manMult(mobilized, GER)).toBeGreaterThan(manMult(rich, GER) * 1.3);
+    expect(manMult(serv, GER)).toBeCloseTo(manMult(rich, GER), 6);
     expect(polModsOf(serv, GER).man).toBe(1);
   });
   it('obchodní zákon mění cenu dovozu; vyšší produkce zvedá výstup linek', () => {

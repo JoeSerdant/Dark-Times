@@ -6,6 +6,7 @@ import { cleanName } from '../army/commands.js';
 import { atWar } from '../army/war.js';
 import { hasAccess } from '../dip/accessCore.js';
 import { NAV, NAV_MISSIONS } from './constants.js';
+import { routeBlock } from './canals.js';
 import { homeSea, powerOf, seaRoute, seaBlocked, coastSeasOf, isSeaLabel } from './core.js';
 import { transportsOf } from './convoy.js';
 import { shipLvSnap } from './refit.js';
@@ -73,7 +74,7 @@ export function orderFleet(state, id, label) {
   const f = fleetOf(state, id);
   if (!f || f.rf || !isSeaLabel(label)) return state;   // S9: přestavovaná flotila nepluje
   if (label === f.p) return f.path.length ? setFleet(state, id, { to: 0, path: [], prog: 0 }) : state;
-  const r = seaRoute(f.p, new Set([label]), null);
+  const r = seaRoute(f.p, new Set([label]), routeBlock(state, f.o));   // P19: průplavy
   if (!r) return state;
   return setFleet(state, id, { to: label, path: r.path, prog: 0 });
 }
@@ -134,7 +135,7 @@ export function orderSail(state, divIds, dest) {
   const w = getWorld(), mil = state.mil;
   const o = mil.divs[divIds[0]].o;
   const goals = new Set(coastSeasOf(dest));
-  const blocked = (l) => seaBlocked(state, o, l);
+  const blocked = routeBlock(state, o, (l) => seaBlocked(state, o, l));   // P19: průplavy
   const divs = mil.divs.slice();
   const sail = state.nav.sail.slice();
   for (const id of divIds) {

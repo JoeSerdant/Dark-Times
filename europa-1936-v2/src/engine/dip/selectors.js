@@ -19,9 +19,11 @@ import { pactOf, pactBlock, pactAccepts, breakBlock, improveBlock, pactOffers } 
 /** Pakt o neútočení se zemí `t` pro rozhraní: { days (jak dlouho platí), breakBlock } nebo null. */
 const pactView = (state, o, t) => { const p = pactOf(state, o, t); return p ? { days: Math.floor((state.tick - p.t) / 24), breakBlock: breakBlock(state, o, t) } : null; };
 import { warBlock, justReady, peaceBlock, inviteBlock, justTensionBlock } from './commands.js';
-import { volKind, volCap } from './volunteers.js';
+import { volKind, volCap, coBelligerent, volAway } from './volunteers.js';
 import { attBlock } from './attache.js';
 import { licOffers } from './licence.js';
+import { hasDock, dockGrants, dockBlock, grantDockBlock } from './dock.js';   // P19
+import { lendOffer, lendRequestBlock, forcesBlock, ctrlCandidates, askCtrlBlock, leadBlock, condBlock, surrenderProgress } from './requests.js';   // P19
 
 const idxOf = (o) => (typeof o === 'string' ? getWorld().ownerIdx[o] : o);
 
@@ -70,11 +72,18 @@ export function diplomacyOf(state, o) {
       volKind: volKind(state, o, t), volAway: away.get(t) || 0, volLeft: Math.max(0, cap - awayAll), volCap: cap,   // F4: dobrovolníci / expediční sbor
       attMine: att.some((x) => x.a === o && x.b === t), attHere: att.filter((x) => x.b === t).length, attBlock: attBlock(state, o, t),   // F4: atašé
       lic: licOffers(state, o, t),   // F4: licence, které by od této země šly koupit
+      dock: hasDock(state.dip, o, t), dockGiven: hasDock(state.dip, t, o), dockMine: dockGrants(state.dip, o, t), dockBlock: dockBlock(state, o, t), dockGiveBlock: grantDockBlock(state, o, t),   // P19
+      lendReq: lendFriend(state, t, o) && !war ? { offer: lendOffer(state, o, t), block: lendRequestBlock(state, o, t) } : null,   // P19: žádost o výzbroj
+      forces: overlordOf(state, t) === o ? { block: forcesBlock(state, o, t), away: volAway(state, t, o).length } : null,   // P19: expediční sbor loutky
+      ctrlGive: !war && coBelligerent(state, o, t) ? ctrlCandidates(state, o, t) : [],   // P19: obsazené státy, které můžete předat
+      ctrlAsk: !war && coBelligerent(state, o, t) ? ctrlCandidates(state, t, o).map((x) => ({ s: x, block: askCtrlBlock(state, o, t, x) })) : [],
       annexBlock: overlordOf(state, t) !== o ? 'Není to vaše loutka.' : state.pol.own[o].pp < DIP.ANNEX_PP ? `Chybí politická moc (${Math.ceil(DIP.ANNEX_PP - state.pol.own[o].pp)}).` : null,
     });
   }
   const goals = fac ? { act: (fac.g || []).map((g) => ({ id: g, ...facProgress(state, fac, g) })), done: fac.gd || [], open: FAC_GOAL_IDS.map((g) => ({ id: g, block: facGoalBlock(state, o, g), ...facProgress(state, fac, g) })) } : null;   // S10
-  return { o, offers: pactOffers(state, o).map((x) => ({ ...x, tag: w.owners[x.a].tag, name: w.owners[x.a].name })), faction: fac, goals, canFound: !fac && !hasCapitulated(state, o) && state.pol.own[o].pp >= DIP.FAC_PP, capitulated: hasCapitulated(state, o), held: vpHeld(state, o), list };
+  return { o, offers: pactOffers(state, o).map((x) => ({ ...x, tag: w.owners[x.a].tag, name: w.owners[x.a].name })), faction: fac, goals, canFound: !fac && !hasCapitulated(state, o) && state.pol.own[o].pp >= DIP.FAC_PP, capitulated: hasCapitulated(state, o), held: vpHeld(state, o), list,
+    lead: fac && fac.ldr !== o ? { block: leadBlock(state, o) } : null,   // P19: zpochybnění vedení bloku
+    cond: hasWar(state.mil, o) && !hasCapitulated(state, o) ? { block: condBlock(state, o), p: surrenderProgress(state, o) } : null };   // P19: podmíněná kapitulace
 }
 
 export { relOf, factionOf, warScore, vpHeld };

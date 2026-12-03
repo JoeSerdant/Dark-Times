@@ -153,6 +153,8 @@ button.focus-card.available:hover .fn-ring { stroke: var(--brass-hi); }
 .focus-card.active .fn-name { color: var(--brass-hi); box-shadow: inset 0 0 0 1px var(--brass); }
 .focus-card.done .fn-icon { color: #1c1406; background: radial-gradient(circle at 35% 30%, #f0d27a, #9c7a2c 75%); }
 .focus-card.done .fn-ring { stroke: #c9a24a; }
+.focus-card.done.skipped .fn-icon { color: var(--paper); background: radial-gradient(circle at 35% 30%, #8a8f96, #4d535a 75%); }   /* P19: přeskočený cíl */
+.focus-card.done.skipped .fn-ring { stroke: #8a8f96; }
 .focus-card.done .fn-name { color: #e8d9a8; background: linear-gradient(#3a3016, #251e0e); box-shadow: inset 0 0 0 1px #7a6328; }
 .focus-card.locked { opacity: 0.85; }
 .focus-card.locked .fn-name { color: #8a97a5; }
@@ -643,6 +645,9 @@ button.st-row:hover { background: var(--ink-3); }
 .conf-log { font-size: 12.5px; }
 .conf-claims ul { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow-y: auto; }
 .conf-claims li { display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; align-items: center; padding: 5px 10px; background: rgba(22, 34, 45, 0.75); box-shadow: inset 0 0 0 1px var(--rule); font-size: 13.5px; }
+.conf-acts ul { max-height: 160px; }
+.conf-acts li { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.conf-acts li > span { flex: 1 1 140px; }
 .cont-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 18px; border-bottom: 1px solid var(--rule); }
 .cont-row .muted { margin-right: 6px; font-size: 13px; }
 .cont-row .sbtn { padding: 3px 10px; font-size: 12.5px; }
@@ -975,6 +980,8 @@ button.st-row:hover { background: var(--ink-3); }
 .aw-mission { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .aw-mis { display: inline-flex; gap: 3px; }
 .aw-targets { display: flex; flex-wrap: wrap; gap: 4px; }
+.aw-time { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.aw-time > i { font-size: 12px; margin-left: 4px; }
 .tg-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 7px; border: 0; color: var(--text-2); background: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; font-size: 12px; }
 .tg-chip b { font: 600 12px/1 var(--display); color: var(--text); } .tg-chip i { font-style: normal; color: var(--text-3); font-size: 11px; }
 .tg-chip:hover { box-shadow: inset 0 0 0 1px var(--rule-hi); }
@@ -1210,3 +1217,14 @@ button.st-row:hover { background: var(--ink-3); }
 /* P1: osobnost poradce – portrét a vlastnost na dlaždici */
 .po-person { display: flex; align-items: center; gap: 6px; }
 .po-trait { padding: 1px 6px; font-style: normal; font-size: 11px; color: #cfe3b8; background: rgba(60, 90, 40, 0.45); box-shadow: inset 0 0 0 1px #4d6b33; }
+/* P19: admirálové */
+.fl-adm { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.adm-stars { color: #d8b453; letter-spacing: 1px; font-size: 12px; }
+.adm-stars i { font-style: normal; color: rgba(216, 180, 83, 0.25); }
+.adm-card { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; padding: 6px 12px; background: rgba(15, 24, 33, 0.7); box-shadow: inset 0 0 0 1px var(--rule); }
+.adm-card.on { box-shadow: inset 3px 0 0 #c9a94f, inset 0 0 0 1px var(--rule); }
+.adm-card header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.adm-nm { display: inline-flex; align-items: center; gap: 6px; }
+.adm-acts { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.adm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pol-mob { margin: 2px 8px 4px; font-size: 12px; }   /* P19: mobilizace u zákona o odvodu */

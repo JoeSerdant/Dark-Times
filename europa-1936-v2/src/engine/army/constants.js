@@ -93,6 +93,19 @@ export const C = {
   LEADER_XP_LEVEL: 60,      // zkušenosti na jednu úroveň velitele = tato hodnota × aktuální úroveň
   LEADER_MAX_SKILL: 9,
   TRAIT_MAX: 4,             // P17: nejvýš rysů jednoho velitele (rysy z bojů přibývají jen do tohoto počtu)
+  AA_CUT: 0.02,             // P19: o kolik protiletadlová palba fronty (součet `aa`) utlumí podporu nepřátelských bitevních letounů …
+  AA_CUT_MAX: 0.6,          // … nejvýš o tolik
+  CAPTURE: 0,               // P19: základní podíl výzbroje zničené protivníkovi v boji, který strana ukořistí (bez opravárenské roty nic) …
+  CAPTURE_MAX: 0.1,         // … nejvýš tolik od opravárenských rot fronty (`cap`)
+  RG_KM: 150,               // P19: dosah železničního děla (km od bitvy)
+  RG_ATK: 0.05,             // P19: bonus útoku za každé železniční dělo v dosahu …
+  RG_MAX: 0.15,             // … nejvýš
+  TRAIN_KMH: 30,            // P19: rychlost vlaku po vlastní železnici (km/h)
+  TRAIN_MAX: 12,            // P19: nejvýš tolik nasazených vlaků jedné země
+  AT_G: 1.5,                // P19: obrněný vlak posílí posádku státu jako tolik divizí
+  MP_G: 0.5,                // P19: divize s vojenskou policií (`mp`) se v posádce počítá jako 1 + MP_G × mp
+  NIGHT_ATK: 0.2,           // P19: postih útoku při plné tmě (soumrak úměrně); velitel s rysem Noční útočník ho tlumí
+  NIGHT_LEARN: 0.5,         // P19: noční zkušenost velitele dává boj, kde je tma aspoň takováto
   TRAIT_COLD: 0.03,         // P17: zimní zkušenost dá boj, v němž zimní část postihu útoku dosáhne aspoň této hodnoty
 
   // ---- zásobování ----

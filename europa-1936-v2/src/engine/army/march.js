@@ -1,11 +1,12 @@
 // F3 (pohyb jako v HOI4): odhad doby pochodu – „příjezd za …“ u rozkazů na mapě, v náhledu trasy a v bublině nad žetonem.
 // Počítá stejně jako `movementStep` (rychlost divize, terén, počasí, infrastruktura, železnice ve vlastním území), jen bez bitev
-// a bez úbytku organizace cestou – je to odhad. Čistá čtení stavu, nic nemění.
+// a bez úbytku organizace cestou (kromě přesunu vlakem, kde organizace klesne hned) – je to odhad. Čistá čtení stavu, nic nemění.
 import { getWorld } from '../world.js';
 import { edgeData, findPath } from './paths.js';
 import { openCtx } from './ctx.js';
 import { statsOf } from './unit.js';
 import { moveSpeed, legHours } from './movement.js';
+import { C } from './constants.js';
 
 const isId = (x) => Number.isInteger(x) && x > 0;
 
@@ -13,13 +14,14 @@ const isId = (x) => Number.isInteger(x) && x > 0;
 function hoursAlong(ctx, d, path, prog) {
   const adj = edgeData(getWorld());
   const st = statsOf(ctx.mil, d);
+  if (d.rd) d = { ...d, org: Math.min(d.org, st.org * C.REDEPLOY_ORG) };   // ve vlaku má divize jen zbytek organizace (pomalejší) – odhad s tím počítá
   let from = d.p, total = 0;
   for (let i = 0; i < path.length; i++) {
     const next = path[i];
     const e = adj[from].find((x) => x.to === next);
     if (!e || e.kind === 2) return -1;
     const rail = ctx.ctrl[from] === d.o && ctx.ctrl[next] === d.o ? e.rl : 0;
-    const speed = moveSpeed(ctx, d, st, next, e.kind, rail);
+    const speed = moveSpeed(ctx, d, st, next, e.kind, rail, from);
     const hours = Math.max(1, legHours(e, speed, rail, d.rd));
     total += i === 0 ? hours * (1 - Math.min(99, Math.max(0, prog)) / 100) : hours;
     from = next;

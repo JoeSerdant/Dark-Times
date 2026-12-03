@@ -5,6 +5,7 @@ import {
   startResearch, startFocus, build, slotsOf, slotsUsed, applyFx, GAME_VERSION, validateState,
 } from '../src/engine/index.js';
 import { logLine, logImportant } from '../src/ui/logText.js';
+import { createRequire } from 'module';
 
 const W = getWorld();
 const idx = (t) => W.ownerIdx[t];
@@ -77,7 +78,7 @@ describe('zápisy ze systémů', () => {
   });
   it('pozorovatel nemá osobní záznamy, jen světové', () => {
     const o = day(createGame({ player: null, aiLevel: 2 }), 200);
-    expect(o.log.items.every((e) => ['war', 'peace', 'cap', 'faction', 'join', 'civil', 'lend', 'puppet', 'embend'].includes(e.k) || (e.k === 'nap' && e.y))).toBe(true);   // P18: konec sankcí vůči Itálii (15. 7. 1936)   // španělská občanská válka a pomoc stranám (M69) jsou světové události; W2: Habeš loutkou Itálie; W5: uzavřený pakt
+    expect(o.log.items.every((e) => ['war', 'peace', 'cap', 'faction', 'join', 'civil', 'lend', 'puppet', 'embend', 'loot', 'dock', 'dockend', 'ctrl', 'leader', 'condsur', 'confact', 'forcegov', 'reparations', 'remil'].includes(e.k) || (e.k === 'nap' && e.y))).toBe(true);   // P18: konec sankcí vůči Itálii (15. 7. 1936)   // španělská občanská válka a pomoc stranám (M69) jsou světové události; W2: Habeš loutkou Itálie; W5: uzavřený pakt
   });
   it('stav s deníkem pokračuje deterministicky a zůstává čistý JSON', () => {
     const s = startFocus(s0, GER, 'ger_plan');
@@ -90,6 +91,16 @@ describe('zápisy ze systémů', () => {
 });
 
 describe('texty záznamů', () => {
+  it('P19: každý druh záznamu, který engine zapisuje, má vlastní text v `logText`', () => {
+    const { readdirSync, readFileSync, statSync } = createRequire(import.meta.url)('fs');
+    const root = new URL('../src/engine/', import.meta.url).pathname, found = new Set();
+    const walk = (d) => { for (const f of readdirSync(d)) { const p = d + f; if (statSync(p).isDirectory()) walk(p + '/'); else if (f.endsWith('.js')) for (const m of readFileSync(p, 'utf8').matchAll(/\{ k: '([a-z0-9]+)'/g)) found.add(m[1]); } };
+    walk(root);
+    for (const k of ['area', 'front']) found.delete(k);   // druhy plánů armád, ne záznamy deníku
+    expect(found.size).toBeGreaterThan(50);
+    const cases = new Set([...readFileSync(new URL('../src/ui/logText.js', import.meta.url).pathname, 'utf8').matchAll(/case '([a-z0-9]+)'/g)].map((m) => m[1]));
+    expect([...found].filter((k) => !cases.has(k))).toEqual([]);
+  });
   it('každý druh záznamu má česky text, ikonu a příznaky', () => {
     const all = [
       { k: 'war', a: GER, b: POL }, { k: 'peace', a: GER, b: POL }, { k: 'cap', o: CZE }, { k: 'faction', o: ITA, x: 'Osa' }, { k: 'join', o: GER, x: 'Osa' },

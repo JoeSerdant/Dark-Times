@@ -6,6 +6,7 @@ import { WX } from '../../data/world/weather.js';
 import { getWorld } from '../world.js';
 import { C } from './constants.js';
 import { TERRAIN_RULES, RIVER } from '../../data/army/terrain.js';
+import { riverKind } from '../rivers.js';
 import { atWar } from './war.js';
 import { canEnter, edgeData } from './paths.js';
 import { atMap, editDiv, relocate, setCtrl, addBattle, editBattle, battleById } from './ctx.js';
@@ -23,11 +24,11 @@ function clearOrder(ctx, id) {
 }
 
 /** Rychlost divize při vstupu do provincie `next` (index rychlosti, pěšák 4). */
-export function moveSpeed(ctx, d, st, next, kind, rail = 0) {
+export function moveSpeed(ctx, d, st, next, kind, rail = 0, from = d.p) {   // `from` = začátek úseku (odhad pochodu počítá celou cestu)
   const w = getWorld();
   const t = w.terrain[next];
   const m = modsOf(ctx, d), wx = weatherAt(ctx.tick, next);
-  let mult = 1 + (st.terr[t]?.mov || 0) + (kind === 1 ? st.terr.r?.mov || 0 : 0) + m.speed;
+  let mult = 1 + (st.terr[t]?.mov || 0) + (riverKind(from, next, kind) ? st.terr.r?.mov || 0 : 0) + m.speed;   // P19: i velká řeka
   mult -= C.INFRA_SPEED * (5 - ctx.infra[next]);
   mult -= (wx.spd - (m.winter || 0) * wx.wspd) * (rail ? WX.RAIL : 1);   // M43, P16: počasí zpomaluje pochod (na železnici jen z poloviny); P17: zimní specialista
   const share = st.org ? d.org / st.org : 1;
