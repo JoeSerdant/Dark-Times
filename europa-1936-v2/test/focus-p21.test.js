@@ -15,7 +15,7 @@ import { focusLayout } from '../src/ui/nat/focusLayout.js';
 const W = getWorld();
 const idx = (t) => W.ownerIdx[t];
 const pre = (tag) => (tag === 'DEFAULT' ? 'def' : tag.toLowerCase());
-const isNew = (f) => /_w_|_k\d+$/.test(f.id);   // P21: nové volby (`_w_`) a pokračování voleb (`_k1`, `_k2`, …)
+const isNew = (f) => /_w_|_k\d+$|_d\d+$/.test(f.id);   // P21: nové volby (`_w_`) a pokračování voleb (`_k1`, `_k2`, …); P23: pokračování větví (`_d1`, …)
 const MOD_KEYS = ['stab', 'ws', 'cons', 'build', 'prod', 'extract', 'imp', 'man', 'research', 'mob'];
 
 /** Hloubka pod cílem: nejdelší cesta dolů přes předpoklady (`req`). */

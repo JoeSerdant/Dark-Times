@@ -55,7 +55,7 @@ describe('P20: nové národní cíle', () => {
   it('nové cíle jsou v pořadí AI až za všemi dosavadními (historie se nemění)', () => {
     for (const tag in EURO_GROW) {
       const tree = FOCUS_TREES[tag], fresh = new Set(EURO_GROW[tag].map((r) => r[0]));
-      const p21 = (f) => /_w_|_k\d+$/.test(f.id);   // P21: nové volby a pokračování voleb jsou ještě dál
+      const p21 = (f) => /_w_|_k\d+$|_d\d+$/.test(f.id);   // P21: nové volby a pokračování voleb jsou ještě dál (P23: pokračování větví také)
       const oldMax = Math.max(...tree.filter((f) => !fresh.has(f.id) && !p21(f)).map((f) => f.ai));
       for (const f of tree) if (fresh.has(f.id)) expect(f.ai, f.id).toBeGreaterThan(oldMax);
     }

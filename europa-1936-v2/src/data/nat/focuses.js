@@ -15,6 +15,7 @@ import { EURO_GROW } from './focuses_euro.js';
 import { uniqueNames } from './focuses_names.js';
 import { WORLD_NEW } from './focuses_world2.js';
 import { deepen } from './focuses_deep.js';
+import { deepenAll } from './focuses_deep2.js';
 const civ = (n = 1) => ({ t: 'factory', k: 'civ', n });
 const mil = (n = 1) => ({ t: 'factory', k: 'mil', n });
 /** P20: obecné větve (stejné pro všechny země) – rozložení stromu je řadí až za vlastní cíle země (`gen`). */
@@ -118,6 +119,7 @@ for (const tag in EURO_GROW) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], EURO_GROW
 for (const tag in WORLD_NEW) FOCUS_TREES[tag] = grow(FOCUS_TREES[tag], WORLD_NEW[tag]);   // P21: nové volby všech zemí, každá s dlouhou cestou dolů
 for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = deepen(FOCUS_TREES[tag], tag);   // P21: každá volba pokračuje dolů (aspoň čtyři cíle pod každou možností)
 for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = uniqueNames(FOCUS_TREES[tag]);   // P20: žádný název se ve stromu neopakuje
+for (const tag in FOCUS_TREES) FOCUS_TREES[tag] = deepenAll(FOCUS_TREES[tag], tag);   // P23: každá větev vede aspoň do 10. řady
 
 /** Vyhledání cíle podle id (unikátní napříč stromy). */
 export const FOCUS_BY_ID = {};
