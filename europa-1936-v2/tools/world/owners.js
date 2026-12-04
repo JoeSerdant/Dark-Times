@@ -10,6 +10,13 @@ export const DELETE_AT = [
   [-170.3, 63.4], // ostrov sv. Vavřince (leží na švu mapy)
 ];
 
+/** Rychlý test „leží pixel (x, y) uvnitř okruhů?“ přes řádkové úseky výplně. */
+function spanMask(GW, GH, rings) {
+  const rows = new Map();
+  fillRings(GW, GH, rings, (y, c0, c1) => { let a = rows.get(y); if (!a) rows.set(y, (a = [])); a.push(c0, c1); });
+  return (x, y) => { const a = rows.get(y); if (!a) return false; for (let k = 0; k < a.length; k += 2) if (x >= a[k] && x < a[k + 1]) return true; return false; };
+}
+
 export function buildOwners(W, log) {
   const grid = makeGrid();
   W.grid = grid;
@@ -51,18 +58,30 @@ export function buildOwners(W, log) {
   const neNum = Object.fromEntries(neNames.map((n, i) => [n, i]));
   log(`zemí v okně: ${neNames.length - 1}`);
 
-  // převody na stav z r. 1936
+  // převody na stav z r. 1936: `ring` = hrubý mnohoúhelník; `adm1` = celé dnešní provincie (Natural Earth admin 1), aby hranice šly po
+  // skutečných hranicích krajů – s `ring` se provincie jen ořízne (vnitřní dělicí čára je pak náš odhad, zbytek hranice je přesný)
+  let adm1 = null;
   for (const t of TRANSFERS) {
     const fromIds = new Set(t.from.map((n) => neNum[n]).filter((v) => v !== undefined));
     if (!fromIds.size) { console.warn('převod: země nenalezena', t.from); continue; }
     const to = ownerNum[t.to];
-    const rings = [t.ring.map(([lon, lat]) => grid.toPx(lon, lat))];
+    const clip = t.ring ? spanMask(GW, GH, [t.ring.map(([lon, lat]) => grid.toPx(lon, lat))]) : null;
     let n = 0;
-    fillRings(GW, GH, rings, (y, c0, c1) => {
+    const take = (y, c0, c1) => {
       for (let x = c0, i = y * GW + c0; x < c1; x++, i++) {
-        if (land[i] === 1 && !moved[i] && fromIds.has(neId[i])) { ownerIdx[i] = to; moved[i] = 1; n++; }
+        if (land[i] === 1 && !moved[i] && fromIds.has(neId[i]) && (!t.adm1 || !clip || clip(x, y))) { ownerIdx[i] = to; moved[i] = 1; n++; }
       }
-    });
+    };
+    if (t.adm1) {
+      if (!adm1) adm1 = loadGeoJSON('ne_10m_admin_1_states_provinces').features;
+      const names = new Set(t.adm1), from = new Set(t.from);
+      const feats = adm1.filter((f) => from.has(f.properties.admin) && names.has(f.properties.name));
+      const found = new Set(feats.map((f) => f.properties.name));
+      for (const nm of t.adm1) if (!found.has(nm)) console.warn(`převod ${t.to}: provincie ${nm} nenalezena`);
+      for (const f of feats) for (const part of polygonsOf(f.geometry).filter((q) => inWindow(q.bbox, win))) {
+        fillRings(GW, GH, part.rings.map((r) => r.map(([lon, lat]) => grid.toPx(lon, lat))), take);
+      }
+    } else fillRings(GW, GH, [t.ring.map(([lon, lat]) => grid.toPx(lon, lat))], take);
     if (!n) console.warn(`převod ${t.from} -> ${t.to}: žádný pixel`);
   }
 

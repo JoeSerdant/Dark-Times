@@ -11,6 +11,7 @@ const BASE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/mas
 
 export const GEODATA = [
   'ne_10m_admin_0_countries',            // hranice dnešních států
+  'ne_10m_admin_1_states_provinces',     // dnešní provincie (přesné hranice převodů na stav z r. 1936)
   'ne_10m_populated_places_simple',      // města (jména, počet obyvatel)
   'ne_10m_lakes',                        // jezera
   'ne_10m_rivers_lake_centerlines',      // řeky
