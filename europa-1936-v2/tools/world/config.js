@@ -163,17 +163,11 @@ const GER_POMERANIA_SILESIA = ring(
 const GER_EAST_PRUSSIA = ring(
   [19.3, 55.3], [23.0, 55.3], [22.85, 54.4], [22.55, 53.95], [22.45, 53.75], [21.9, 53.45], [21.4, 53.3], [20.4, 53.25],
   [19.7, 53.55], [19.2, 53.65], [18.95, 53.6], [18.88, 53.95], [18.95, 54.1], [19.3, 54.3]);
-const GER_KONIGSBERG = ring([19.3, 54.2], [23.0, 54.2], [23.0, 55.15], [19.3, 55.15]);
 const POL_VILNIUS = ring(
   [26.4, 55.8], [27.2, 55.8], [27.2, 53.8], [24.05, 53.8], [24.1, 54.0], [24.3, 54.25], [24.4, 54.45], [24.6, 54.65],
   [24.8, 54.85], [25.2, 55.15], [25.8, 55.35], [26.4, 55.6]);
 const POL_WEST_BELARUS = ring(
   [22.0, 56.0], [27.45, 56.0], [27.0, 55.2], [27.0, 54.0], [27.2, 53.4], [27.5, 52.6], [27.9, 52.1], [28.0, 51.5], [22.0, 51.5]);
-const POL_GALICIA_VOLHYNIA = ring(
-  [22.0, 52.0], [28.0, 52.0], [28.0, 51.5], [27.6, 51.0], [27.5, 50.5], [27.3, 50.1], [26.9, 49.8], [26.3, 49.6], [26.2, 49.2],
-  [26.4, 48.8], [26.5, 48.55], [25.8, 48.5], [25.2, 48.3], [24.7, 48.45], [24.0, 48.6], [23.4, 48.9], [22.8, 49.0], [22.0, 49.0]);
-const CZE_RUTHENIA = ring([22.0, 47.9], [24.7, 47.9], [24.7, 48.45], [24.0, 48.6], [23.4, 48.9], [22.8, 49.0], [22.0, 49.0]);
-const ROM_BUKOVINA = ring([24.6, 47.5], [27.9, 47.5], [27.9, 48.35], [27.2, 48.58], [26.5, 48.62], [25.8, 48.55], [25.2, 48.4], [24.6, 48.45]);
 const ROM_BUDJAK = ring([28.0, 45.0], [30.5, 45.0], [30.5, 46.3], [29.6, 46.55], [28.0, 46.55]);
 const SOV_TRANSNISTRIA = ring(   // levý břeh Dněstru = Moldavská ASSR (sovětská)
   [28.2, 48.6], [28.3, 48.15], [28.7, 47.95], [29.1, 47.5], [29.2, 47.25], [29.5, 46.9], [29.6, 46.75], [29.85, 46.6],
@@ -183,11 +177,10 @@ const ROM_BESSARABIA = ring(
 const ROM_DOBRUJA = ring([26.6, 44.5], [29.0, 44.5], [29.0, 43.4], [27.6, 43.4], [27.0, 43.85], [26.6, 44.0]);
 const FIN_KARELIA = ring(
   [28.0, 59.9], [30.0, 59.9], [30.0, 61.2], [32.2, 61.2], [32.5, 61.9], [32.0, 62.3], [31.0, 62.7], [30.0, 63.0], [29.0, 63.0], [28.0, 60.5]);
-const FIN_PETSAMO = ring([29.3, 68.8], [32.3, 68.8], [32.3, 70.4], [29.3, 70.4]);
-const FIN_SALLA = ring([29.0, 66.6], [30.9, 66.6], [31.0, 67.6], [29.4, 67.6]);
-const EST_PETSERI = ring([27.2, 57.4], [28.25, 57.4], [28.25, 58.15], [27.2, 58.15]);
-const EST_IVANGOROD = ring([28.0, 59.2], [28.45, 59.2], [28.45, 59.55], [28.0, 59.55]);
-const LAT_ABRENE = ring([27.2, 56.65], [28.25, 56.65], [28.25, 57.25], [27.2, 57.25]);
+const FIN_SALLA = ring([29.0, 66.55], [29.9, 66.7], [30.5, 66.95], [30.75, 67.2], [30.5, 67.5], [29.8, 67.65], [29.3, 67.6]);
+const EST_PETSERI = ring([27.2, 57.45], [27.55, 57.4], [27.85, 57.45], [28.1, 57.6], [28.2, 57.8], [28.05, 57.95], [27.75, 58.05], [27.5, 58.1], [27.2, 58.1]);
+const EST_IVANGOROD = ring([28.0, 59.2], [28.3, 59.25], [28.45, 59.4], [28.3, 59.55], [28.0, 59.55]);
+const LAT_ABRENE = ring([27.2, 56.75], [27.6, 56.7], [27.95, 56.8], [28.15, 57.0], [28.0, 57.2], [27.7, 57.3], [27.2, 57.3]);
 const ITA_JULIAN_MARCH = ring(
   [12.5, 44.4], [12.5, 46.6], [13.7, 46.55], [13.85, 46.3], [14.15, 46.0], [14.35, 45.85], [14.55, 45.65], [14.5, 45.45], [14.45, 45.3], [14.45, 44.4]);
 const ITA_ZARA = ring([15.05, 44.0], [15.5, 44.0], [15.5, 44.3], [15.05, 44.3]);
@@ -199,63 +192,68 @@ const SPR_MOROCCO = ring(
 // W1: převody mimo Evropu (hrubé obdélníky / mnohoúhelníky)
 const JAP_SAKHALIN = ring([141.5, 45.8], [145.0, 45.8], [145.0, 50.0], [141.5, 50.0]);
 const JAP_KURILS = ring([145.3, 43.3], [157.0, 43.3], [157.0, 51.0], [151.0, 51.0], [145.3, 45.0]);
-const MAN_MANCHURIA = ring(   // Mandžusko a Žehol (1936)
-  [119.5, 53.6], [127.0, 53.6], [135.2, 48.4], [131.3, 42.9], [130.0, 42.4], [128.0, 41.5], [124.3, 39.8], [121.0, 38.7], [119.5, 39.6],
-  [118.9, 40.0], [117.5, 40.6], [116.5, 41.6], [117.0, 42.6], [118.0, 43.5], [116.0, 44.8], [116.8, 46.5], [119.0, 47.6], [117.5, 49.6]);
-const PRC_YANAN = ring([107.3, 35.4], [110.6, 35.4], [110.6, 38.3], [107.3, 38.3]);
-const SIK_XINJIANG = ring(   // Sin-ťiang (hrubě podle hranice Čchinghaje a Kansu)
-  [73.0, 49.3], [91.0, 49.3], [96.4, 42.7], [95.4, 41.0], [93.5, 39.5], [91.0, 38.0], [86.0, 36.0], [80.3, 35.4], [77.8, 35.5], [73.0, 37.0]);
-const TIB_TIBET = ring(      // Tibet (dnešní autonomní oblast, hrubě)
-  [78.3, 34.9], [80.3, 35.6], [86.0, 36.2], [90.5, 36.0], [94.0, 34.0], [97.5, 33.0], [99.0, 31.5], [98.8, 28.5], [97.0, 28.0], [95.0, 28.5],
-  [91.5, 27.5], [88.0, 27.8], [85.0, 28.5], [81.0, 30.0], [78.5, 31.0]);
-const TAN_TUVA = ring([88.7, 49.8], [99.3, 49.8], [99.3, 53.0], [96.0, 53.8], [91.5, 53.0], [88.7, 52.0]);
-const ENG_ADEN = ring([43.3, 12.4], [53.2, 15.6], [53.2, 17.6], [49.0, 17.0], [46.5, 15.3], [44.8, 14.0], [43.6, 13.3]);
-const ENG_NEWFOUNDLAND = ring(   // Newfoundland a Labrador (samostatné panství, správa z Londýna)
-  [-59.5, 46.5], [-52.5, 46.5], [-52.5, 60.5], [-64.6, 60.5], [-64.0, 58.2], [-67.0, 58.0], [-67.0, 55.0], [-64.0, 54.0], [-64.0, 52.2],
-  [-60.0, 52.0], [-57.1, 51.4], [-59.5, 48.5]);
 
 // P22: další země roku 1936 (hrubé mnohoúhelníky, vlastní odhad hranic)
 const DNZ_DANZIG = ring([18.45, 54.15], [18.55, 54.45], [18.95, 54.42], [19.35, 54.38], [19.3, 54.15], [18.95, 54.05], [18.6, 54.05]);
-const GXC_GUANGXI = ring([105.6, 23.2], [105.6, 24.6], [106.5, 25.2], [107.6, 25.7], [109.5, 26.4], [111.5, 26.0], [112.0, 24.8], [111.6, 23.6],
-  [111.0, 22.0], [109.8, 21.5], [108.0, 21.5], [106.7, 22.0], [106.0, 22.8]);
-const YUN_YUNNAN = ring([97.5, 24.0], [98.5, 27.5], [98.8, 28.2], [99.6, 28.2], [100.5, 27.8], [101.5, 26.5], [102.5, 27.3], [103.5, 28.2], [104.5, 27.2],
-  [105.3, 25.5], [105.6, 24.6], [105.6, 23.2], [104.5, 22.8], [103.0, 22.4], [101.8, 21.1], [100.0, 21.4], [98.7, 23.5]);
-const SHX_SHANXI = ring([110.65, 34.6], [111.2, 34.7], [112.6, 35.1], [114.3, 36.0], [113.9, 37.2], [114.5, 38.6], [114.3, 40.1], [113.9, 41.0], [113.9, 42.3],
-  [111.5, 43.2], [108.5, 42.9], [106.6, 42.6], [106.6, 40.6], [107.2, 38.3], [110.65, 38.3]);
-const MEN_CHAHAR = ring([113.9, 40.6], [115.5, 40.5], [117.5, 41.5], [118.5, 43.5], [117.0, 45.0], [120.5, 47.0], [119.5, 50.8], [115.5, 50.2], [112.0, 45.5], [111.0, 43.5], [113.9, 42.4]);
-const XSM_MA = ring([89.5, 35.6], [92.5, 39.8], [95.0, 41.5], [96.0, 43.5], [101.0, 43.0], [105.0, 42.8], [106.7, 42.0], [106.7, 40.5], [107.0, 39.0], [107.2, 38.3],
-  [106.9, 36.0], [106.0, 35.4], [105.0, 36.2], [104.3, 37.2], [102.8, 37.0], [102.2, 36.0], [102.8, 34.8], [102.5, 33.5], [100.5, 32.0], [99.0, 31.2], [97.5, 32.6], [94.0, 33.6]);
-const SIK_KUNLUN = ring([77.5, 35.0], [91.0, 35.0], [91.0, 38.5], [77.5, 38.5]);   // zbytek mezi Sin-ťiangem a Tibetem
+// P25: Čína 1936 a další převody po dnešních provinciích (`adm1`, Natural Earth admin 1); `ring` u nich jen ořezává provincii –
+// vnitřní dělicí čáry jsou náš hrubý odhad podle hranic krajů a pohoří, vnější hranice jsou přesné.
+const MAN_INNER_MONGOLIA = ring(   // Sing-an a Žehol: východ Vnitřního Mongolska (Chulun-buir, Chingan, Tchung-liao, Čch'-feng)
+  [113.0, 53.5], [126.0, 53.5], [126.0, 41.0], [116.3, 41.0], [116.3, 42.5], [117.5, 43.5], [118.7, 44.8], [119.5, 45.8], [119.5, 47.0],
+  [117.5, 47.6], [115.0, 47.5], [113.0, 48.5]);
+const MAN_JEHOL = ring(            // Žehol za Velkou zdí (sever Che-pej)
+  [115.9, 42.8], [120.5, 42.8], [120.5, 40.0], [119.6, 40.05], [119.0, 40.2], [118.5, 40.3], [117.8, 40.25], [117.3, 40.45], [116.8, 40.7],
+  [116.4, 40.95], [115.9, 41.15]);
+const PRC_SHAANBEI = ring(         // sovětská oblast Šen-si–Kan-su–Ning-sia se severem Šen-si (bez údolí Wej)
+  [106.5, 36.9], [106.7, 37.4], [107.3, 37.85], [108.0, 38.0], [108.6, 38.6], [110.2, 39.8], [111.5, 39.8], [111.5, 35.75], [110.0, 35.6],
+  [109.3, 35.85], [108.6, 35.65], [107.8, 35.5], [107.1, 35.7], [106.7, 36.2]);
+const MEN_CHAHAR = ring(           // sever Čcha-charu (Si-lin-kuo-le, Ulan-čchab) – vnitřní mongolská vojenská vláda
+  [109.0, 47.5], [121.0, 47.5], [121.0, 40.0], [113.8, 40.0], [113.8, 41.0], [113.2, 41.7], [112.5, 42.4], [111.9, 43.1], [109.0, 43.15]);
+const MEN_KALGAN = ring(           // severní Čcha-char v dnešní Che-pej (Kalgan, Čang-pej, Kchang-pao)
+  [113.5, 42.8], [115.95, 42.8], [115.95, 41.15], [115.4, 40.95], [115.3, 40.6], [114.6, 40.55], [114.2, 40.6], [113.8, 40.9]);
+const SHX_SUIYUAN = ring(          // Suej-jüan: Kuej-chua, Pao-tchou, Ordos, Che-tchao (bez Ala-šanu)
+  [105.9, 43.2], [111.9, 43.1], [112.5, 42.4], [113.2, 41.7], [113.8, 41.0], [113.8, 39.0], [110.0, 37.5], [107.0, 37.4], [106.7, 38.4],
+  [106.85, 39.2], [106.6, 40.3], [106.0, 41.4]);
+const XSM_ALASHAN = ring([96.0, 43.5], [107.2, 43.5], [107.2, 37.0], [96.0, 37.0]);   // zbytek Vnitřního Mongolska na západě (Ala-šan)
+const XSM_HEXI = ring(             // chodba Che-si a sever Kan-su (Ma Pu-čching); Lan-čou a jih Kan-su drží Nanking
+  [92.0, 44.0], [104.6, 44.0], [104.6, 37.6], [103.7, 37.25], [102.9, 36.95], [102.6, 36.1], [92.0, 36.1]);
+const FIN_PETSAMO = ring(          // Petsamo: koridor k Severnímu ledovému oceánu a západ Rybačijského poloostrova
+  [28.4, 68.85], [29.2, 68.8], [29.9, 68.95], [30.6, 69.2], [31.1, 69.45], [31.6, 69.6], [32.45, 69.6], [32.45, 70.5], [28.4, 70.5]);
 const MAL_MALAYA = ring([99.5, 6.9], [102.2, 6.4], [104.6, 3.0], [104.6, 1.1], [103.4, 1.0], [100.0, 3.5], [99.5, 5.5]);
 
 export const TRANSFERS = [
   { from: ['Poland'], to: 'DNZ', ring: DNZ_DANZIG },   // P22: Svobodné město (dřív než německé převody, první převod vyhrává)
   { from: ['Russia'], to: 'JAP', ring: JAP_SAKHALIN },
   { from: ['Russia'], to: 'JAP', ring: JAP_KURILS },
-  { from: ['China'], to: 'MAN', ring: MAN_MANCHURIA },
-  { from: ['China'], to: 'PRC', ring: PRC_YANAN },
-  { from: ['China'], to: 'SIK', ring: SIK_XINJIANG },
-  { from: ['China'], to: 'TIB', ring: TIB_TIBET },
-  { from: ['China'], to: 'SIK', ring: SIK_KUNLUN },   // P22
-  { from: ['China'], to: 'MEN', ring: MEN_CHAHAR },
-  { from: ['China'], to: 'SHX', ring: SHX_SHANXI },
-  { from: ['China'], to: 'XSM', ring: XSM_MA },
-  { from: ['China'], to: 'GXC', ring: GXC_GUANGXI },
-  { from: ['China'], to: 'YUN', ring: YUN_YUNNAN },
+  { from: ['China'], to: 'MAN', adm1: ['Heilongjiang', 'Jilin', 'Liaoning'] },
+  { from: ['China'], to: 'MAN', adm1: ['Inner Mongol'], ring: MAN_INNER_MONGOLIA },
+  { from: ['China'], to: 'MAN', adm1: ['Hebei'], ring: MAN_JEHOL },
+  { from: ['China'], to: 'PRC', adm1: ['Shaanxi', 'Gansu', 'Ningxia'], ring: PRC_SHAANBEI },
+  { from: ['China'], to: 'SIK', adm1: ['Xinjiang'] },
+  { from: ['China'], to: 'TIB', adm1: ['Xizang'] },
+  { from: ['China'], to: 'MEN', adm1: ['Inner Mongol'], ring: MEN_CHAHAR },
+  { from: ['China'], to: 'MEN', adm1: ['Hebei'], ring: MEN_KALGAN },
+  { from: ['China'], to: 'SHX', adm1: ['Shanxi'] },
+  { from: ['China'], to: 'SHX', adm1: ['Inner Mongol'], ring: SHX_SUIYUAN },
+  { from: ['China'], to: 'XSM', adm1: ['Qinghai', 'Ningxia'] },
+  { from: ['China'], to: 'XSM', adm1: ['Inner Mongol'], ring: XSM_ALASHAN },
+  { from: ['China'], to: 'XSM', adm1: ['Gansu'], ring: XSM_HEXI },
+  { from: ['China'], to: 'GXC', adm1: ['Guangxi'] },
+  { from: ['China'], to: 'YUN', adm1: ['Yunnan'] },
   { from: ['Malaysia', 'Singapore'], to: 'MAL', ring: MAL_MALAYA },
-  { from: ['Russia'], to: 'TAN', ring: TAN_TUVA },
-  { from: ['Yemen'], to: 'ENG', ring: ENG_ADEN },
-  { from: ['Canada'], to: 'ENG', ring: ENG_NEWFOUNDLAND },
+  { from: ['Russia'], to: 'TAN', adm1: ['Tuva'] },
+  { from: ['Yemen'], to: 'ENG', adm1: ['`Adan', 'Lahij', 'Abyan', 'Shabwah', 'Hadramawt', 'Al Mahrah', "Al Dali'"] },   // protektorát Aden
+  { from: ['Canada'], to: 'ENG', adm1: ['Newfoundland and Labrador'] },   // samostatné panství, správa z Londýna
   { from: ['Poland'], to: 'GER', ring: GER_POMERANIA_SILESIA },
   { from: ['Poland'], to: 'GER', ring: GER_EAST_PRUSSIA },
-  { from: ['Russia'], to: 'GER', ring: GER_KONIGSBERG },
+  { from: ['Russia'], to: 'GER', adm1: ['Kaliningrad'] },
   { from: ['Lithuania'], to: 'POL', ring: POL_VILNIUS },
+  { from: ['Belarus'], to: 'POL', adm1: ['Grodno', 'Brest'] },
   { from: ['Belarus'], to: 'POL', ring: POL_WEST_BELARUS },
   { from: ['Moldova'], to: 'SOV', ring: SOV_TRANSNISTRIA },
-  { from: ['Ukraine'], to: 'ROM', ring: ROM_BUKOVINA },
+  { from: ['Ukraine'], to: 'ROM', adm1: ['Chernivtsi'] },   // sev. Bukovina, Herca a Chotyn
   { from: ['Ukraine'], to: 'ROM', ring: ROM_BUDJAK },
-  { from: ['Ukraine'], to: 'CZE', ring: CZE_RUTHENIA },
-  { from: ['Ukraine'], to: 'POL', ring: POL_GALICIA_VOLHYNIA },
+  { from: ['Ukraine'], to: 'CZE', adm1: ['Transcarpathia'] },
+  { from: ['Ukraine'], to: 'POL', adm1: ['Volyn', 'Rivne', "L'viv", "Ternopil'", "Ivano-Frankivs'k"] },
   { from: ['Moldova'], to: 'ROM', ring: ROM_BESSARABIA },
   { from: ['Bulgaria'], to: 'ROM', ring: ROM_DOBRUJA },
   { from: ['Russia'], to: 'FIN', ring: FIN_KARELIA },

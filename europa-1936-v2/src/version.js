@@ -1,2 +1,2 @@
 // Označení verze hry zobrazené v hlavním menu (při dokončení milníku se zvedne).
-export const VERSION_LABEL = 'Verze 0.385 · Dark Times – obklíčení (kotle) a spojenectví proti společnému nepříteli';
+export const VERSION_LABEL = 'Verze 0.386 · Dark Times – mapa r. 1936 po skutečných hranicích provincií (Čína a její kliky)';

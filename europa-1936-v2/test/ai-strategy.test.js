@@ -4,7 +4,7 @@ import {
   createGame, getWorld, advance, declareWar, findPath, validateState, peaceBlock, DIP, AI,
 } from '../src/engine/index.js';
 import { aggrOf, PERSONALITY } from '../src/engine/index.js';
-import { theatersOf, decideStrategy, aiStrategy, aiPeaceDeploy, isAggressor, allocateArmies, supplyView } from '../src/engine/ai/strategy.js';
+import { theatersOf, decideStrategy, armyQuality, aiStrategy, aiPeaceDeploy, isAggressor, allocateArmies, supplyView } from '../src/engine/ai/strategy.js';
 import { enemiesOf } from '../src/engine/army/war.js';
 import { adjacency } from '../src/engine/army/geo.js';
 
@@ -18,9 +18,9 @@ const base = () => createGame({ player: null, aiLevel: 2 });
 describe('hledání cest (oprava M66)', () => {
   it('dlouhé cesty po vlastním území se najdou (Float32 dřív přeskakoval uzly)', () => {
     const s = base();
-    // Záporoží → Moskva, Murmansk → Batumi: stovky kilometrů uvnitř SSSR
+    // Melitopol → Moskva, Murmansk → Batumi: stovky kilometrů uvnitř SSSR
     const names = Object.fromEntries(W.land.map((l, p) => [l && l.n, p]).filter(([n]) => n));
-    const from = names['Záporoží'], to = names['Moskva'];
+    const from = names['Melitopol'], to = names['Moskva'];
     expect(from && to).toBeTruthy();
     const path = findPath(s.mil, s.ctrl, SOV, from, to);
     expect(path).toBeTruthy();
@@ -55,7 +55,9 @@ describe('divadla války', () => {
     expect(ids.length).toBe(d.armies.length);
     for (const r of d.ratio) expect(Number.isFinite(r)).toBe(true);
     expect(d.aggressor).toBe(true);
-    expect(d.theaters.every((t) => t.eff >= t.enemy)).toBe(true);
+    // síla obrany = nepřítel + podíl záloh, násobená poměrem kvality armád (M88) – pod počet nepřátel jen kvůli horší kvalitě
+    const q = armyQuality(s, POL) / armyQuality(s, GER);
+    expect(d.theaters.every((t) => t.eff >= t.enemy * Math.min(1, q) - 1e-9)).toBe(true);
   });
   it('útočník a obránce: útočník se pozná podle cíle války v bloku, obránce potřebuje větší převahu', () => {
     const s = warAs(base(), GER, POL);
