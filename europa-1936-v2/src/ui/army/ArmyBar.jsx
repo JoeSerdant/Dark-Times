@@ -23,7 +23,7 @@ const additive = (e) => e.shiftKey || e.ctrlKey || e.metaKey;
 /** Karta armády (M102): portrét velitele, zkratka, druh a počet divizí, proužky síly a organizace, ikony stavu. */
 function ArmyCard({ c, color, on }) {
   const tip = [c.nm, c.gen ? `${RANK_NAMES[c.gen.r]} ${c.gen.nm}` : 'Bez velitele', `${c.n} divizí · síla ${pct(c.hp)} · organizace ${pct(c.org)}`, PLAN_TIP[c.plan],
-    c.fight ? `V boji: ${c.fight}` : '', c.lack ? `Bez zásob: ${c.lack}` : ''].filter(Boolean).join('\n');
+    c.fight ? `V boji: ${c.fight}` : '', c.lack ? `Bez zásob: ${c.lack}` : '', c.enc ? `V obklíčení: ${c.enc}` : ''].filter(Boolean).join('\n');
   return (
     <button className={`acard ${on ? 'on' : ''} ${c.fight ? 'fight' : ''}`} title={tip} aria-label={c.nm} aria-pressed={on}
       onClick={(e) => selectArmy(c.id, { add: additive(e) })} onDoubleClick={() => { selectArmy(c.id); focusSelection(); }}>
@@ -37,6 +37,7 @@ function ArmyCard({ c, color, on }) {
         {c.plan ? <i className={`ast plan ${c.plan}`}><Icon name={PLAN_ICON[c.plan]} size={12} /></i> : null}
         {c.fight ? <i className="ast fight"><Icon name="swords" size={12} /></i> : null}
         {c.lack ? <i className="ast lack"><Icon name="supply" size={12} /></i> : null}
+        {c.enc ? <i className="ast enc"><Icon name="target" size={12} /></i> : null}
       </span>
     </button>
   );

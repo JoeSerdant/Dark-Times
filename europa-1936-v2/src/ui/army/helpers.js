@@ -11,7 +11,7 @@ export const provName = (p) => getWorld().provName(p);
 
 /** Souhrn skupiny divizí: počty, průměrná síla a organizace, stavy. */
 export function summarize(state, ids) {
-  const out = { n: 0, hp: 0, org: 0, fight: 0, lack: 0, moving: 0, idle: 0, retreat: 0, classes: {}, owners: new Set() };
+  const out = { n: 0, hp: 0, org: 0, fight: 0, lack: 0, enc: 0, moving: 0, idle: 0, retreat: 0, classes: {}, owners: new Set() };
   for (const id of ids) {
     const d = state.mil.divs[id];
     if (!d) continue;
@@ -26,6 +26,7 @@ export function summarize(state, ids) {
     else if (d.path.length) out.moving++;
     else out.idle++;
     if (d.sup < 0.999 && d.sg < 48) out.lack++;
+    if (d.enc) out.enc++;   // P24: v obklíčení
   }
   if (out.n) { out.hp /= out.n; out.org /= out.n; }
   return out;

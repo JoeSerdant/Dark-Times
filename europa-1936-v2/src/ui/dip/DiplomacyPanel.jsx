@@ -6,7 +6,7 @@ import { diplomacyOf, FAC_GOALS, DIP, AUTONOMY_NAMES, getWorld, EQUIP, EQUIP_IDS
 import { EquipIcon } from '../industry/EquipIcon.jsx';
 import { EQUIP_GROUPS } from '../../data/industry/groups.js';
 import { IDEOLOGIES, COUNTRIES } from '../../data/countries.js';
-import { playerIdx, annexOwnPuppet, tightenPuppet, loosenPuppet, justifyOn, declareWarOn, makePeaceWith, lendTo, guaranteeFor, revokeGuaranteeFor, embargoOn, liftEmbargoOn, requestAccessFrom, grantAccessTo, revokeAccessFrom, offerPactTo, breakPactWith, answerPactFrom, improveWith, demandFrom, foundBloc, inviteBloc, leaveBloc, blocGoal, kickBloc, selectLabel, volunteerIds, volunteersTo, recallVolunteersFrom, attacheTo, licenceFrom , requestDockFrom, grantDockTo, revokeDockFrom, requestLendFrom, requestForcesFrom, releaseForcesTo, giveControlTo, askControlFrom, contestBlocLead, offerCondSurrender } from '../actions.js';
+import { playerIdx, annexOwnPuppet, tightenPuppet, loosenPuppet, justifyOn, declareWarOn, makePeaceWith, lendTo, guaranteeFor, revokeGuaranteeFor, embargoOn, liftEmbargoOn, requestAccessFrom, grantAccessTo, revokeAccessFrom, offerPactTo, breakPactWith, answerPactFrom, improveWith, demandFrom, foundBloc, inviteBloc, leaveBloc, blocGoal, kickBloc, selectLabel, volunteerIds, volunteersTo, recallVolunteersFrom, attacheTo, licenceFrom , requestDockFrom, grantDockTo, revokeDockFrom, requestLendFrom, requestForcesFrom, releaseForcesTo, giveControlTo, askControlFrom, contestBlocLead, offerCondSurrender, joinBlocOf } from '../actions.js';
 import { fmtNum } from '../format.js';
 import { Screen } from '../common/Screen.jsx';
 
@@ -32,6 +32,7 @@ function badgesOf(c) {
   if (c.capitulated) b.push(['cap', 'flag', c.exile ? 'Vláda v exilu' : 'Kapitulovala']);
   if (c.volAway) b.push(['ally', 'army', `Slouží tam ${c.volAway} vašich divizí`]);   // F4
   if (c.attMine) b.push(['ally', 'eye', 'Máte tam vojenského atašé']);
+  if (c.foe && !c.war && !c.ally) b.push(['ally', 'swords', `Společný nepřítel: ${c.foe.name}`]);   // P24
   if (c.just) b.push(['just', 'scroll', c.just.done ? 'Válka ospravedlněna' : `Ospravedlnění: ještě ${c.just.left} d`]);
   return b;
 }
@@ -161,6 +162,7 @@ function Detail({ c, state, me, onClose }) {
           <span className="force-bar"><i className="me" style={{ width: `${(100 * mine) / Math.max(1, mine + divs)}%` }} /><i className="them" /></span>
           <b className="force-nums">{mine} : {divs}</b>
         </div>
+        {c.threat > 0 && !c.war ? <div title="Jak moc vás tato země ohrožuje: ospravedlňování války, ultimátum, útočná válka u vašich hranic nebo agresivní velmoc za hranicí."><span className="muted">Hrozba pro vás</span><b className="bad">{c.threat} %</b></div> : null}
         {c.war ? <div><span className="muted">Válečné skóre</span><b className={c.score >= 0 ? 'good' : 'bad'}>{c.score > 0 ? '+' : ''}{fmtNum(c.score * 100, 0)} %</b></div> : null}
       </div>
       {badges.length > 0 && <div className="dd-badges">{badges.map(([k, ic, t], i) => <span key={i} className={`dd-badge ${k}`}><Icon name={ic} size={14} />{t}</span>)}</div>}
@@ -189,6 +191,8 @@ function Detail({ c, state, me, onClose }) {
               : <Act icon="trade" n="Uvalit embargo" tone="danger" cost={`${DIP.EMB_PP} PM`} onClick={() => embargoOn(c.tag)} block={c.embBlock} hint={`Zastaví obchod se surovinami oběma směry (smlouvy se zruší) a nákup výzbroje na trhu; vztahy klesnou o ${DIP.EMB_REL}.`} />}
             <Act icon="flag" n="Pozvat do bloku" cost={c.vote ? `hlasy pro ${Math.round((100 * c.vote.yes) / Math.max(0.1, c.vote.yes + c.vote.no))} %` : ''} onClick={() => inviteBloc(c.tag)} block={c.inviteBlock}
               hint={c.vote ? `Hlasování členů (váha podle továren, vedoucí dvojnásob): ${c.vote.list.map((v) => `${getWorld().owners[v.o].name} ${v.y ? 'pro' : 'proti'} (${v.w})`).join(', ')}` : ''} />
+            {c.join ? <Act icon="flag" n={`Požádat o vstup: ${c.join.nm}`} cost={`${DIP.JOIN_PP} PM`} onClick={() => joinBlocOf(c.tag)} block={c.join.block}
+              hint="Vedoucí bloku přijme podle vztahů, ideologie a společného nepřítele; o přijetí hlasují i členové." /> : null}
             {c.kick ? <Act icon="close" n="Vyloučit z bloku" tone="danger" onClick={() => kickBloc(c.tag)} block={c.kick.block} hint="O vyloučení hlasují ostatní členové podle vztahů k vylučovanému." /> : null}
             {!c.access && <Act icon="road" n="Požádat o přístup" cost={`${DIP.ACC_PP} PM`} onClick={() => requestAccessFrom(c.tag)} block={c.accBlock} />}
             {c.accMine ? <Act icon="road" n="Odvolat přístup" onClick={() => revokeAccessFrom(c.tag)} />
@@ -306,6 +310,12 @@ export function DiplomacyPanel() {
             )}
             <section aria-label="Blok" className="dip-bloc">
               <h4>Váš blok</h4>
+              {d.threats.length > 0 && (
+                <div className="dip-threats" title="Kdo vás nejvíc ohrožuje. Země ohrožené stejným nepřítelem ochotněji přijmou pozvání do bloku a vedoucí bloků vaši žádost o vstup.">
+                  <span className="muted">Hrozby:</span>
+                  {d.threats.map((x) => <span key={x.o} className="dip-threat"><Flag tag={x.tag} width={26} /><b>{x.name}</b><i>{x.v} %</i></span>)}
+                </div>
+              )}
               {f ? (
                 <>
                   <div className="q-top"><Icon name="flag" size={18} /><b>{f.nm}</b><button className="sbtn" onClick={leaveBloc} title="Opustit blok">Opustit</button></div>

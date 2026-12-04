@@ -27,6 +27,7 @@ export {
   leadBlock, contestLeadership, surrenderProgress, condBlock, condSurrender,
 } from './requests.js';   // P19
 export { CONF_ACTS, rightsOf, actCost, confActs, confGov, confReparations, lootOnFall, peaceDay } from './peace.js';   // P19
+export { threatOf, topThreat, commonFoe, neighborsOf } from './threat.js';   // P24: hrozby a společný nepřítel
 export { WARGOALS, WARGOAL_IDS } from '../../data/dip/wargoals.js';
 export { pactOf, pactBlock, pactAccepts, proposePact, answerPact, breakBlock, breakPact, voidPacts, pactDay, improveBlock, improveRelations, pactOffers } from './pact.js';
 export { HIST_PACTS } from '../../data/dip/pacts.js';

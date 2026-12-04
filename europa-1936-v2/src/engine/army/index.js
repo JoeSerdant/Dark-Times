@@ -7,6 +7,7 @@ export { C as ARMY, xpLevel, XP_NAMES } from './constants.js';
 export { PLAN_MODES, MODE_NAMES } from './plans.js';
 export { genLevel, xpForLevel, genMods, traitProgress, traitToEarn } from './leaders.js';
 export { supplyFlow } from './supply.js';
+export { freeMap, inPocket, surrenders } from './pockets.js';   // P24: obklíčení
 export { logNeed, logRatios, builtRailEdges, nearTrack, divCount } from './logistics.js';   // S6
 export { geo, adjacency } from './geo.js';
 export { marchEta, marchPreview } from './march.js';

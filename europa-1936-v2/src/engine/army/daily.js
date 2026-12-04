@@ -2,6 +2,7 @@
 import { dailyLogistics } from './logistics.js';
 import { C } from './constants.js';
 import { dailySupply } from './supply.js';
+import { dailyEncircle } from './pockets.js';
 import { plansSteps } from './plans.js';
 import { editDiv, editStock, addMan, editGen, editArmy, rnd } from './ctx.js';
 import { statsOf, modsOf } from './unit.js';
@@ -25,7 +26,7 @@ function dailyReinforce(ctx) {
   for (let i = 0; i < n; i++) {
     const id = order ? order[i] : i + 1;
     const d = ctx.divs[id];
-    if (!d || d.b !== 0 || d.sup < C.MIN_HP_FOR_REINF_SUP) continue;
+    if (!d || d.b !== 0 || d.sup < C.MIN_HP_FOR_REINF_SUP || d.enc) continue;   // P24: do kotle doplňky nedojdou
     const st = statsOf(mil, d);
     if (d.hp >= st.hp - 1e-6) continue;
     const want = Math.min(st.hp - d.hp, st.hp * C.REINF_PER_DAY * (1 + st.healing));
@@ -132,6 +133,7 @@ function dailyPrep(ctx) {
 export function* dailySteps(ctx) {
   dailySupply(ctx);
   dailyLogistics(ctx);   // S6: opotřebení lokomotiv a aut za války
+  dailyEncircle(ctx);    // P24: obklíčení a kapitulace kotlů
   yield;
   dailyReinforce(ctx);
   dailyDigIn(ctx);

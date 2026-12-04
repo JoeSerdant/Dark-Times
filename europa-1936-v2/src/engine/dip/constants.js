@@ -87,6 +87,14 @@ export const DIP = {
   KICK_REL: -30,          // S10: vztah vyloučeného k vedoucímu po vyloučení
   INVITE_ENEMY: 30,       // bonus skóre za společného nepřítele
   INVITE_IDEO: 15,
+  // ---- P24: spojenectví proti společnému nepříteli ----
+  THREAT_WAR: 100,        // hrozba od země, se kterou je válka
+  THREAT_JUST: 70,        // … která proti zemi ospravedlňuje válku
+  THREAT_ULT: 60,         // … která zemi poslala ultimátum (do roka)
+  THREAT_NEAR_WAR: 50,    // … která vede útočnou válku proti sousedovi, spojenci nebo zaručené zemi
+  THREAT_NEAR: 20,        // … agresivní velmoc jiné ideologie za hranicí (+ až tolik podle napětí ve světě)
+  INVITE_THREAT: 0.4,     // bonus skóre pozvání a žádosti = podíl společné hrozby (bez války)
+  JOIN_PP: 25,            // cena žádosti o vstup do bloku
   AU_START: 30,           // autonomie nové loutky (0–100)
   AU_GROW: 0.06,          // denní růst autonomie (loutka touží po samostatnosti)
   AU_TIGHT: 15,           // o kolik utažení kontroly sníží autonomii

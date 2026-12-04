@@ -178,6 +178,7 @@ export function SelectionBar() {
             {sum.moving > 0 && <Chip icon="speed" title="Na pochodu">{sum.moving}</Chip>}
             {sum.retreat > 0 && <Chip icon="back" title="Ustupují" bad>{sum.retreat}</Chip>}
             {sum.lack > 0 && <Chip icon="supply" title="Bez zásob" bad>{sum.lack}</Chip>}
+            {sum.enc > 0 && <Chip icon="target" title="V obklíčení: slábnou, nedoplňují se a po čase se vzdají" bad>{sum.enc}</Chip>}
           </div>
           <div className="mdivs">
             {ids.slice(0, MINI_MAX).map((id) => <MiniDiv key={id} id={id} state={state} />)}

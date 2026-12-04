@@ -30,6 +30,7 @@ function UnitLines({ ids, state }) {
       {view && first.vo ? <span><Flag tag={w.owners[first.vo].tag} width={18} /> Dobrovolníci země {w.owners[first.vo].name}</span> : null}
       <span>Síla {pct(sum.hp)} · Organizace {pct(sum.org)}</span>
       <span>{view ? STATUS_NAMES[view.status] : Object.entries(sum.classes).map(([k, n]) => `${CLS_NAMES[k]} ${n}`).join(', ')}</span>
+      {sum.enc ? <span className="tip-enc">V obklíčení{ids.length > 1 ? `: ${sum.enc}` : ''} · nejdéle {Math.max(...ids.map((i) => state.mil.divs[i]?.enc || 0))} d</span> : null}
       {march && march.hours >= 0 ? <span className="tip-march">Pochod do {w.provName(march.dest)} · příjezd asi za {fmtEta(march.hours)}</span> : null}
       <i className="tip-sep" />
     </>

@@ -24,6 +24,7 @@ export function upkeepStep(ctx) {
       let f = share >= C.ORG_REGEN_SLOW_AT ? C.ORG_REGEN_SLOW : share <= C.ORG_REGEN_FAST_AT ? C.ORG_REGEN_FAST : 1;
       const m = modsOf(ctx, d), wx = weatherAt(ctx.tick, d.p);
       f *= 1 + m.orgRegen;
+      if (d.enc) f *= 1 - C.ENC_ORG;   // P24: v kotli se organizace obnovuje pomaleji
       f *= 1 - C.ORG_INFRA * (1 - ctx.infra[d.p] / 5);
       f *= 1 - (wx.org - (m.winter || 0) * wx.worg);   // M43; P17: zimní specialista
       org = Math.min(cap, org + st.org * C.ORG_REGEN * f);

@@ -18,7 +18,8 @@ import { pactOf, pactBlock, pactAccepts, breakBlock, improveBlock, pactOffers } 
 
 /** Pakt o neútočení se zemí `t` pro rozhraní: { days (jak dlouho platí), breakBlock } nebo null. */
 const pactView = (state, o, t) => { const p = pactOf(state, o, t); return p ? { days: Math.floor((state.tick - p.t) / 24), breakBlock: breakBlock(state, o, t) } : null; };
-import { warBlock, justReady, peaceBlock, inviteBlock, justTensionBlock } from './commands.js';
+import { warBlock, justReady, peaceBlock, inviteBlock, justTensionBlock, joinFactionBlock } from './commands.js';
+import { threatOf } from './threat.js';   // P24
 import { volKind, volCap, coBelligerent, volAway } from './volunteers.js';
 import { attBlock } from './attache.js';
 import { licOffers } from './licence.js';
@@ -37,6 +38,15 @@ export function diplomacyOf(state, o) {
   const away = new Map();   // F4: vlastní divize sloužící u jiných zemí (příjemce → počet)
   let awayAll = 0;
   for (const d of state.mil.divs) if (d && d.vo === o) { away.set(d.o, (away.get(d.o) || 0) + 1); awayAll++; }
+  // P24: hrozby pro hráče (země → 0–100) a společný nepřítel s každou zemí (jen přes země, které hráče ohrožují)
+  const thr = [];
+  for (let x = 1; x < w.owners.length; x++) { const v = threatOf(state, o, x); if (v > 0) thr.push([x, v]); }
+  thr.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  const foeWith = (t) => {
+    let x = 0, v = 0;
+    for (const [c, mv] of thr) { if (c === t || mv <= v) continue; const k = Math.min(mv, threatOf(state, t, c)); if (k > v) { v = k; x = c; } }
+    return x ? { o: x, name: w.owners[x].name, v } : null;
+  };
   const cap = volCap(state, o), att = state.dip.att || [];
   for (let t = 1; t < w.owners.length; t++) {
     if (t === o || isDormant(state, t)) continue;
@@ -65,6 +75,8 @@ export function diplomacyOf(state, o) {
       inviteBlock: fac ? inviteBlock(state, o, t) : 'Nejste v žádném bloku.',
       vote: fac && fac.ldr === o && !state.dip.fac[t] ? facVote(state, o, t, 'join') : null,   // S10: předpověď hlasování o přijetí
       kick: fac && fac.ldr === o && fac.mem.includes(t) && t !== o ? { block: kickBlock(state, o, t) } : null,   // S10: vyloučení z bloku (jen vedoucí)
+      foe: foeWith(t), threat: threatOf(state, o, t),   // P24: společný nepřítel a hrozba od této země
+      join: !fac && state.dip.fac[t] ? { nm: state.dip.facs[state.dip.fac[t]].nm, block: joinFactionBlock(state, o, state.dip.fac[t]) } : null,   // P24: žádost o vstup do jejího bloku
       score: war ? warScore(state, o, t) : 0,
       overlord: overlordOf(state, t), mine: overlordOf(state, t) === o,
       au: autonomyOf(state, t), auLevel: autonomyLevel(autonomyOf(state, t)), tightBlock: autonomyBlock(state, o, t, true), looseBlock: autonomyBlock(state, o, t, false),
@@ -81,7 +93,8 @@ export function diplomacyOf(state, o) {
     });
   }
   const goals = fac ? { act: (fac.g || []).map((g) => ({ id: g, ...facProgress(state, fac, g) })), done: fac.gd || [], open: FAC_GOAL_IDS.map((g) => ({ id: g, block: facGoalBlock(state, o, g), ...facProgress(state, fac, g) })) } : null;   // S10
-  return { o, offers: pactOffers(state, o).map((x) => ({ ...x, tag: w.owners[x.a].tag, name: w.owners[x.a].name })), faction: fac, goals, canFound: !fac && !hasCapitulated(state, o) && state.pol.own[o].pp >= DIP.FAC_PP, capitulated: hasCapitulated(state, o), held: vpHeld(state, o), list,
+  const threats = thr.slice(0, 3).map(([x, v]) => ({ o: x, tag: w.owners[x].tag, name: w.owners[x].name, v }));   // P24
+  return { o, threats, offers: pactOffers(state, o).map((x) => ({ ...x, tag: w.owners[x.a].tag, name: w.owners[x.a].name })), faction: fac, goals, canFound: !fac && !hasCapitulated(state, o) && state.pol.own[o].pp >= DIP.FAC_PP, capitulated: hasCapitulated(state, o), held: vpHeld(state, o), list,
     lead: fac && fac.ldr !== o ? { block: leadBlock(state, o) } : null,   // P19: zpochybnění vedení bloku
     cond: hasWar(state.mil, o) && !hasCapitulated(state, o) ? { block: condBlock(state, o), p: surrenderProgress(state, o) } : null };   // P19: podmíněná kapitulace
 }

@@ -110,6 +110,8 @@ export const AI = {
   TRADE_MIN: 1,                     // menší smlouvu neuzavírá
   TRADE_DEAD: 0.3,                  // smlouvu, ze které chodí méně než tento podíl, při příštím přehodnocení zruší
   TRADE_SPARE: 6,                   // vývozce s méně než tolika volnými místy na smlouvy AI nežádá
+  ALLY_THREAT: 50,                  // P24: volná historie – od této hrozby hledá AI spojence proti společnému nepříteli
+  ALLY_DAYS: 30,                    // P24: jak často (dní) to zkouší
   GOAL_DAYS: 365,                   // bez historické AI: po tolika dnech války si velmoc vyhlásí válečný cíl proti nepřátelské velmoci
   TRADE_CIV_SHARE: 0.25,            // nejvýš tento podíl civilních továren smí dovoz spotřebovat
   STOCK_KEEP: 0.12,                 // rezerva výzbroje (M88): po odvodu nové divize musí ve skladu zůstat tento podíl výzbroje divizí v poli (v míru)

@@ -26,7 +26,7 @@ export function buildCounters(game, world) {
     const key = (d.o * 4096 + d.p) * 4096 + next;
     let c = map.get(key);
     if (!c) {
-      c = { key, o: d.o, p: d.p, next, ids: [], n: 0, hp: 0, org: 0, prog: 0, fight: 0, lack: 0, retreat: 0, kinds: {}, cls: 'inf', x: 0, y: 0 };
+      c = { key, o: d.o, p: d.p, next, ids: [], n: 0, hp: 0, org: 0, prog: 0, fight: 0, lack: 0, retreat: 0, enc: 0, kinds: {}, cls: 'inf', x: 0, y: 0 };
       map.set(key, c);
     }
     const st = deriveStats(mil.tpl[d.tpl]);
@@ -37,6 +37,7 @@ export function buildCounters(game, world) {
     c.prog += d.prog;
     if (d.b) c.fight++;
     if (d.rt > 0) c.retreat++;
+    if (d.enc) c.enc++;   // P24: v obklíčení
     if (d.sup < 0.999 && d.sg < SUP_WARN_HOURS) c.lack++;
     c.kinds[st.cls] = (c.kinds[st.cls] || 0) + 1;
   }
@@ -90,15 +91,15 @@ export function clusterCounters(counters, cell) {
   const out = [];
   for (const { list: arr } of groups) {
     if (arr.length === 1) { out.push(arr[0]); continue; }
-    let n = 0, x = 0, y = 0, hp = 0, org = 0, fight = 0, lack = 0, retreat = 0;
+    let n = 0, x = 0, y = 0, hp = 0, org = 0, fight = 0, lack = 0, retreat = 0, enc = 0;
     const ids = [], kinds = {};
     for (const c of arr) {
       n += c.n; x += c.x * c.n; y += c.y * c.n; hp += c.hp * c.n; org += c.org * c.n;
-      fight += c.fight; lack += c.lack; retreat += c.retreat;
+      fight += c.fight; lack += c.lack; retreat += c.retreat; enc += c.enc || 0;
       for (const id of c.ids) ids.push(id);
       for (const k in c.kinds) kinds[k] = (kinds[k] || 0) + c.kinds[k];
     }
-    out.push({ key: arr[0].key, o: arr[0].o, p: arr[0].p, next: 0, ids, n, hp: hp / n, org: org / n, prog: 0, fight, lack, retreat, kinds, cls: dominant(kinds), x: x / n, y: y / n, merged: arr.length });
+    out.push({ key: arr[0].key, o: arr[0].o, p: arr[0].p, next: 0, ids, n, hp: hp / n, org: org / n, prog: 0, fight, lack, retreat, enc, kinds, cls: dominant(kinds), x: x / n, y: y / n, merged: arr.length });
   }
   return out;
 }
