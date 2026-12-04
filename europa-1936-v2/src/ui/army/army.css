@@ -115,6 +115,7 @@
 .army-panel .fl { display: inline-grid; place-items: center; min-width: 18px; height: 16px; padding: 0 4px; font-size: 11.5px; font-weight: 600; color: #17120a; }
 .army-panel .fl.fight { background: var(--hp-low); }
 .army-panel .fl.lack { background: var(--amber); }
+.army-panel .fl.enc { background: #7a1420; }   /* P24: obklíčení */
 .fold { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; color: var(--text-3); }
 .fold:hover { color: var(--brass-hi); }
 .fold:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--brass); }
@@ -415,6 +416,7 @@
 .ast.plan.attack { color: #ffb36b; }
 .ast.fight { color: #ff9c86; }
 .ast.lack { color: #ffcf6b; }
+.ast.enc { color: #ff8a7a; }   /* P24 */
 .acard.free, .acard.add { width: 50px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--text-2); }
 .free-n { font: 700 16px/1 var(--display); color: var(--paper); }
 .acard.add { color: var(--brass-hi); border: 1px dashed var(--brass-lo); background: transparent; box-shadow: none; }
@@ -443,6 +445,7 @@
 .sel-march b { color: var(--text); font-weight: 600; }
 .sel-march em { margin-left: auto; font-style: normal; color: #ff9c86; white-space: nowrap; }
 .tooltip .tip-march { color: #ffe39a; }
+.tooltip .tip-enc { color: #ff9a86; }   /* P24: obklíčení */
 
 /* F4g: nábor jako v HOI4 – složení šablony, výzbroj ikonami, výcvik jako karty */
 .eq-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 4px; background: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule); font: 600 12.5px/1 var(--display); color: var(--text); }

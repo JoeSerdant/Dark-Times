@@ -14,6 +14,7 @@ import { pactOf, voidPacts } from './pact.js';
 import { joiningGuarantors, breakGuarantees } from './guarantee.js';
 import { heldBack, skipsWar } from './entry.js';
 import { facVote } from './facgoals.js';
+import { threatBonus, joinBlock, askJoin } from './threat.js';   // P24
 import { relOf, setRel, sameFaction, campOf, factionId, hasCapitulated, warScore, pairKey, formerAlly } from './core.js';
 
 const ok = (o) => Number.isInteger(o) && o >= 1 && o < getWorld().owners.length;
@@ -161,6 +162,7 @@ export function inviteScore(state, o, target) {
   let sc = relOf(state, o, target);
   const e1 = new Set(enemiesOf(state.mil, o));
   if (enemiesOf(state.mil, target).some((x) => e1.has(x))) sc += DIP.INVITE_ENEMY;
+  else sc += threatBonus(state, o, target);   // P24: společná hrozba (ospravedlňování, ultimáta, útočné války u hranic)
   if (ideologyOf(state, o) === ideologyOf(state, target)) sc += DIP.INVITE_IDEO;
   void tier;
   return sc;
@@ -205,6 +207,11 @@ export function inviteToFaction(state, o, target, hist = false) {
   fac[target] = id;
   return logAdd(patch(state, { facs, fac }), { k: 'join', o: target, x: facs[id].nm });
 }
+
+/** P24: proč země `o` nemůže požádat o vstup do bloku `fid` (český text), nebo null. */
+export const joinFactionBlock = (state, o, fid) => joinBlock(state, o, fid, inviteScore);
+/** P24: žádost o vstup do bloku `fid`; vedoucí (AI) přijme podle skóre (vztah, ideologie, společný nepřítel) a hlasování členů. */
+export const askToJoinFaction = (state, o, fid) => askJoin(state, o, fid, inviteScore);
 
 /** Opustí blok; vedoucí předá vedení dalšímu členu, poslední člen blok zruší. */
 export function leaveFaction(state, o) {

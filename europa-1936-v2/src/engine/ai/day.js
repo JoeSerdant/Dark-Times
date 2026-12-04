@@ -13,6 +13,7 @@ import { aiDesign } from './design.js';
 import { aiDecisions } from './decisions.js';
 import { aiOccupation } from './occ.js';
 import { aiFacGoals } from './faction.js';
+import { aiAlliances } from './alliance.js';
 import { aiBureaus } from './bureau.js';
 import { aiHireGenerals } from '../army/hire.js';
 import { aiMarket } from './market.js';
@@ -63,6 +64,7 @@ export function* aiDaySteps(state) {
     state = aiDecisions(state, o);
     state = aiOccupation(state, o);   // S7: okupační zákony a kolaborantské vlády
     state = aiFacGoals(state, o);   // S10: společné cíle bloku
+    state = aiAlliances(state, o);   // P24: spojenectví proti společnému nepříteli (volná historie)
     state = aiBureaus(state, o);   // S5a: konstrukční kanceláře
     state = aiHireGenerals(state, o);   // P12: velitelé pro armády bez velitele
     state = aiMarket(state, o);   // S5b: mezinárodní trh

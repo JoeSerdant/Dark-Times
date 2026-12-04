@@ -142,6 +142,17 @@ export const C = {
   SUP_ATTRITION: 0.0005,    // ztráta síly za hodinu (podíl maxima) při úplném nedostatku (M66: zmírněno, divize dřív umíraly hladem za týdny)
   SUP_ATTR_TERRAIN: 4,      // násobek terénní složky úbytku (dřív 10)
 
+  // ---- P24: obklíčení (kotle) ----
+  ENC_RAMP: 4,              // za kolik dní obklíčení plně dolehnou postihy
+  ENC_ATK: 0.2,             // útok obklíčené divize (při plném postihu)
+  ENC_DEF: 0.15,            // obrana obklíčené divize
+  ENC_ORG: 0.5,             // zpomalení obnovy organizace v kotli
+  ENC_SURR_DAYS: 10,        // nejkratší doba v kotli, po které se oslabená divize vzdá
+  ENC_SURR_ORG: 0.3,        // … má-li méně než tento podíl organizace
+  ENC_SURR_HP: 0.5,         // … nebo méně než tento podíl síly
+  ENC_MAX_DAYS: 45,         // po této době v kotli se vzdá každá divize, u které stojí nepřítel
+  ENC_LOOT: 0.3,            // podíl výzbroje vzdané divize, který ukořistí přemožitel
+
   // ---- doplňování, lidská síla ----
   REINF_PER_DAY: 0.05,      // podíl maximální síly, který se denně doplní
   MAN_GROWTH_MONTH: 0.0004, // měsíční přírůstek lidské síly (podíl obyvatel)

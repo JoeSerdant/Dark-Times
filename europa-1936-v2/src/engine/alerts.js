@@ -30,6 +30,9 @@ export function alertsOf(state, o) {
   let loose = 0;
   for (let d = 1; d < state.mil.divs.length; d++) { const dv = state.mil.divs[d]; if (dv && dv.o === o && !dv.army) loose++; }
   if (loose) out.push({ id: 'divs', panel: 'army', tone: 'warn', n: loose, text: loose === 1 ? 'Jedna divize nemá přidělenou armádu.' : `${loose} divizí nemá přidělenou armádu.`, lines: ['Divize bez armády nemají velitele ani plán. Přiřaďte je v panelu Armáda.'] });
+  let enc = 0, encMax = 0;   // P24: vlastní divize v obklíčení
+  for (const dv of state.mil.divs) if (dv && dv.o === o && dv.enc) { enc++; encMax = Math.max(encMax, dv.enc); }
+  if (enc) out.push({ id: 'pocket', panel: 'army', tone: 'warn', n: enc, text: enc === 1 ? 'Divize v obklíčení.' : `${enc} divizí v obklíčení.`, lines: [`Nejdéle ${encMax} ${encMax === 1 ? 'den' : encMax < 5 ? 'dny' : 'dní'} v kotli. Odříznuté divize slábnou, nedoplňují se a po čase se vzdají.`, 'Proražte k nim cestu, nebo se probijte ven.'] });
   const offers = pactOffers(state, o);
   if (offers.length) out.push({ id: 'offer', panel: 'dip', tone: 'info', n: offers.length, text: offers.length === 1 ? 'Čeká na vás diplomatická nabídka.' : `Čeká na vás ${offers.length} diplomatických nabídek.`, lines: offers.map((x) => `${w.owners[x.a].name}: pakt o neútočení (ještě ${x.left} dní)`) });
   const fu = fuelOf(state, o);

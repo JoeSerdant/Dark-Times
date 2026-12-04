@@ -97,6 +97,7 @@ export function logLine(e, me = 0) {
     case 'navcrit': return { icon: 'navy', tone: e.o === me ? 'bad' : 'good', world: false, mine: e.o === me || e.x === me, text: e.o === me ? `Kritický zásah: naše flotila v oblasti ${w.seaName(e.s)} utrpěla těžké poškození${e.y ? ` a přišla o loď (${SHIPS[e.y]?.n || e.y})` : ''}.` : `Kritický zásah: flotila země ${nm(e.o)} v oblasti ${w.seaName(e.s)} utrpěla těžké poškození${e.y ? ` a přišla o loď (${SHIPS[e.y]?.n || e.y})` : ''}.` };   // P19
     case 'admup': return { icon: 'general', tone: 'good', world: false, mine: true, text: `Admirál ${e.x} dosáhl úrovně ${e.y}.` };   // P19
     case 'trainlost': return { icon: 'army', tone: e.o === me ? 'bad' : e.x === me ? 'good' : 'info', world: false, mine: e.o === me || e.x === me, text: `${nm(e.o)} přišla o vlak (${TRAINS[e.y]?.n.toLowerCase() || 'vlak'}) v provincii ${w.land[e.p]?.n || ''}, kterou obsadila země ${nm(e.x)}.` };
+    case 'pocket': return { icon: 'army', tone: e.o === me ? 'bad' : e.a === me ? 'good' : 'info', world: e.y >= 5, mine: e.o === me || e.a === me, text: `V obklíčení se ${e.y === 1 ? 'vzdala divize' : e.y < 5 ? `vzdaly ${e.y} divize` : `vzdalo ${e.y} divizí`} země ${nm(e.o)}; ${e.y === 1 ? 'zajala ji' : 'zajala je'} ${nm(e.a)}.` };   // P24
     case 'loot': return { icon: 'army', tone: e.o === me ? 'good' : 'info', world: false, mine: e.o === me || e.x === me, text: `${nm(e.o)} ukořistila část skladů výzbroje a paliva země ${nm(e.x)}.` };
     case 'remil': return { icon: 'army', tone: e.o === me ? 'info' : 'bad', world: true, mine: e.o === me, text: `${nm(e.o)} remilitarizovala demilitarizované pásmo (${e.x} ${e.x === 1 ? 'stát' : e.x < 5 ? 'státy' : 'států'}).` };
     case 'tribute': return { icon: 'flag', tone: 'info', world: true, mine: true, text: `${nm(e.x)} musela zaplatit zemi ${nm(e.o)} válečné odškodné.` };
@@ -122,6 +123,7 @@ export function logImportant(e, me) {
   if (e.k === 'vol') return e.b === me;   // F4: hráč dostal dobrovolníky
   if (e.k === 'elect') return e.o === me;
   if (e.k === 'emb') return e.b === me;   // P18: embargo proti hráči
+  if (e.k === 'pocket') return e.o === me || e.a === me;   // P24: kapitulace kotle
   if (e.k === 'gtrait') return true;   // P17: hráčův velitel se naučil vlastnost (zapisuje se jen hráčova)
   return e.k === 'cap' || e.k === 'cede' || e.k === 'tech' || e.k === 'focus' || e.k === 'sunk' || e.k === 'landing' || e.k === 'lands' || e.k === 'drop' || e.k === 'built' || e.k === 'doctrine' || e.k === 'free';
 }

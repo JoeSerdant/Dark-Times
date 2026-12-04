@@ -57,6 +57,7 @@ export function validateState(s) {
   if (!optObj(s.ind.rr) || (s.ind.rep !== undefined && !isArr(s.ind.rep))) return 'Uložená hra je poškozená (těžební práva nebo reparace).';
   if ((s.mil.trains !== undefined && (!isArr(s.mil.trains) || s.mil.trains.some((t) => !t || !Number.isInteger(t.id) || !Number.isInteger(t.p) || !TRAINS[t.k])))
     || s.mil.divs.some((d) => d && d.rp !== undefined && d.rp !== 1 && d.rp !== 2)) return 'Uložená hra je poškozená (vlaky nebo priorita doplňování).';
+  if (s.mil.divs.some((d) => d && d.enc !== undefined && !(Number.isInteger(d.enc) && d.enc > 0))) return 'Uložená hra je poškozená (obklíčení divizí).';   // P24
   if (!optObj(s.air.ls) || !optObj(s.air.drop) || !optObj(s.air.rec) || s.air.wings.some((g) => g && g.dn !== undefined && ![0, 1, 2].includes(g.dn))) return 'Uložená hra je poškozená (letecké zásobování, průzkum nebo denní doba křídel).';
   if (s.nav.adm !== undefined && (!isArr(s.nav.adm) || s.nav.adm.some((a) => !a || !Number.isInteger(a.id) || !Number.isInteger(a.o) || typeof a.nm !== 'string' || !(a.sk >= 1 && a.sk <= 5) || typeof a.xp !== 'number' || !Number.isInteger(a.f)))) return 'Uložená hra je poškozená (admirálové).';
   if (s.pol.own.some((x) => x && x.mob !== undefined && (!x.mob || typeof x.mob.d !== 'number' || !Number.isInteger(x.mob.t)))) return 'Uložená hra je poškozená (mobilizace).';

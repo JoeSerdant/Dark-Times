@@ -82,6 +82,12 @@ function badge(ctx, kind, x, y, r) {
     ctx.fillStyle = '#2d1c04';
     ctx.fillRect(-r * 0.12, -r * 0.45, r * 0.24, r * 0.6);
     ctx.fillRect(-r * 0.12, r * 0.3, r * 0.24, r * 0.26);
+  } else if (kind === 'enc') {   // P24: obklíčení – tmavě rudý kruh s uzavřeným prstencem
+    ctx.fillStyle = '#7a1420'; ctx.strokeStyle = '#1c0306';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ffd9d0'; ctx.lineWidth = Math.max(1, r * 0.24);
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ffd9d0'; ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
   } else if (kind === 'retreat') {
     ctx.fillStyle = '#8b97a3'; ctx.strokeStyle = '#161b20';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -105,7 +111,7 @@ function countPill(ctx, n, x, y, s) {
 
 /**
  * Nakreslí jeden žeton se středem (x, y).
- * @param c       { cls, n, hp, org, fight, lack, retreat }  (hp a org jako podíl 0–1)
+ * @param c       { cls, n, hp, org, fight, lack, retreat, enc }  (hp a org jako podíl 0–1)
  * @param look    { fill, top, sym } z counterLook
  * @param opts    { s, rel: 'own'|'enemy'|'other', sel: 0|1|2 (0 nic, 1 část, 2 celý), hover }
  */
@@ -150,6 +156,7 @@ export function drawCounter(ctx, c, x, y, look, opts) {
   const r = 5.2 * Math.max(0.85, s);
   let bx = x0 + 1, by = y0 - 1;
   if (c.fight) { badge(ctx, 'fight', bx, by, r); bx += r * 2 + 1; }
+  if (c.enc) { badge(ctx, 'enc', bx, by, r); bx += r * 2 + 1; }   // P24
   if (c.lack) { badge(ctx, 'lack', bx, by, r); bx += r * 2 + 1; }
   if (c.retreat && !c.fight) badge(ctx, 'retreat', bx, by, r);
 }

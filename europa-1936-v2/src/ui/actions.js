@@ -7,7 +7,7 @@ import {
   createArmy, renameArmy, disbandArmy, assignDivisions, createGroup, renameGroup, disbandGroup, assignArmies, assignCommander, hireGeneral, hireBlock, hireCost, promoteGeneral, promoteBlock,
   setPlan, clearPlan, setPlanMode, suggestFront, takeCommand, marchPreview,
   recruit, cancelRecruit, createTemplate, editTemplate, deleteTemplate, validateTemplate,
-  justifyWar, startWar, proposePeace, createFaction, inviteToFaction, leaveFaction, setFacGoal, dropFacGoal, facGoalBlock, kickBlock, kickFromFaction, warBlock, peaceBlock, inviteBlock, justReady,
+  justifyWar, startWar, proposePeace, createFaction, inviteToFaction, leaveFaction, joinFactionBlock, askToJoinFaction, setFacGoal, dropFacGoal, facGoalBlock, kickBlock, kickFromFaction, warBlock, peaceBlock, inviteBlock, justReady,
   formFleet, disbandFleet, orderFleet, stopFleet, renameFleet, setFleetMission, refitFleet, orderSail, sailBlock, navyOf, SHIPS,
   startFocus, cancelFocus, chooseEvent, FOCUS_BY_ID, setContinuous, contBlock,
   setLaw, hireAdvisor, fireAdvisor, advBlock, lawBlock, lawCtx, LAWS, ADVISORS, supportParty, supportBlock,
@@ -554,6 +554,17 @@ export function inviteBloc(tag) {
   if (why) { toast(why); return false; }
   if (!run(inviteToFaction, me, t)) return false;
   toast(`${countryName(tag)} přijala pozvání do bloku.`);
+  return true;
+}
+/** P24: požádá o vstup do bloku, jehož členem je země `tag`. */
+export function joinBlocOf(tag) {
+  const s = gameStore.getState(), me = playerIdx(s), t = getWorld().ownerIdx[tag];
+  const fid = t ? s.dip.fac[t] : 0;
+  if (!me || !fid) return false;
+  const why = joinFactionBlock(s, me, fid);
+  if (why) { toast(why); return false; }
+  if (!run(askToJoinFaction, me, fid)) return false;
+  toast(`Vstoupili jste do bloku „${s.dip.facs[fid].nm}“.`);
   return true;
 }
 export const leaveBloc = () => { const me = playerIdx(); return !!me && run(leaveFaction, me); };

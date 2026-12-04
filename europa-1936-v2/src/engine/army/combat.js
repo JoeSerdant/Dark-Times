@@ -81,6 +81,7 @@ function profile(ctx, id, role, info) {
   a -= C.NIGHT_ATK * info.dark * (1 - (m.night || 0));   // P19: noc tlumí útok obou stran (Noční útočník postih půlí)
   a -= info.wx.atk - (m.winter || 0) * info.wx.watk;   // M43: počasí v bojové provincii; P17: zimní specialista tlumí zimní část
   if (st.mech) { const fl = st.mech * (1 - fuelRatio(ctx.state, d.o)); a -= FUEL.ATK * fl; f -= FUEL.DEF * fl; }   // M73: nedostatek paliva
+  if (d.enc) { const k = Math.min(1, d.enc / C.ENC_RAMP); a -= C.ENC_ATK * k; f -= C.ENC_DEF * k; }   // P24: obklíčení
   const side = att ? info.attSide : info.depSide;
   const asup = ctx.state.air && ctx.state.air.sup;   // M30: podpora z letadel (klíč `vlastník:stát`)
   if (asup) a += (asup[`${d.o}:${getWorld().provState[d.p]}`] || 0) * (1 - Math.min(C.AA_CUT_MAX, C.AA_CUT * (att ? info.depSide : info.attSide).aa));   // P19: protiletadlová palba soupeře

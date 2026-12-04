@@ -200,7 +200,7 @@ function ArmyNode({ node, army, state, selSet, open, focus, gens }) {
         <EditableName value={army.nm} onCommit={(t) => renameArmyTo(id, t)} />
         <span className="count" title="Počet divizí">{node.divs.length}</span>
         <span className="meters"><Bar v={sum.hp} kind="hp" title={`Průměrná síla ${pct(sum.hp)}`} /><Bar v={sum.org} kind="org" title={`Průměrná organizace ${pct(sum.org)}`} /></span>
-        <span className="flags">{sum.fight > 0 && <i className="fl fight" title={`${sum.fight} v boji`}>{sum.fight}</i>}{sum.lack > 0 && <i className="fl lack" title={`${sum.lack} bez zásob`}>{sum.lack}</i>}</span>
+        <span className="flags">{sum.fight > 0 && <i className="fl fight" title={`${sum.fight} v boji`}>{sum.fight}</i>}{sum.lack > 0 && <i className="fl lack" title={`${sum.lack} bez zásob`}>{sum.lack}</i>}{sum.enc > 0 && <i className="fl enc" title={`${sum.enc} v obklíčení`}>{sum.enc}</i>}</span>
         <span className="sub">{cmd ? `${RANK_NAMES[cmd.gen.r]} ${cmd.gen.nm}` : 'bez velitele'} · {planText(army.plan)}</span>
       </div>
       {isOpen && (
@@ -286,6 +286,7 @@ export function ArmyPanel() {
         <span><b>{sum.n}</b> divizí</span><span><b>{nArmies}</b> armád</span>
         <span className={sum.fight ? 'hot' : ''}><b>{sum.fight}</b> v boji</span>
         <span className={sum.lack ? 'warn' : ''}><b>{sum.lack}</b> bez zásob</span>
+        {sum.enc ? <span className="hot" title="Divize odříznuté od hlavního města, spojenců i přístavů: slábnou, nedoplňují se a po čase se vzdají."><b>{sum.enc}</b> v obklíčení</span> : null}
       </div>
       <div className="army-actions">
         <button className="sbtn" onClick={() => newArmy(true)} title="Vytvoří armádu z vybraných divizí (nebo prázdnou)"><Icon name="plus" size={14} />Armáda</button>

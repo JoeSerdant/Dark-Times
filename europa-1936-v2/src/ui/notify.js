@@ -8,7 +8,7 @@ export const NOTIFY_GROUPS = {
   research: { n: 'Výzkum a doktríny', info: 'Dokončené technologie a přijaté doktríny.', kinds: ['tech', 'doctrine'] },
   focus: { n: 'Národní cíle a události', info: 'Splněné národní cíle, rozhodnutí v událostech a výsledky misí.', kinds: ['focus', 'focusby', 'event', 'mission'] },
   build: { n: 'Stavby', info: 'Dokončené budovy a pevnosti.', kinds: ['built'] },
-  military: { n: 'Vojenské operace', info: 'Vylodění, výsadky, potopené lodě, konvoje, bombardování, letecká esa, nové vlastnosti velitelů a jaderné zbraně.', kinds: ['navcrit', 'admup', 'landing', 'lands', 'inv', 'drop', 'sunk', 'convoy', 'bombed', 'ace', 'gtrait', 'nuke', 'nukeready', 'refit', 'raid', 'loot', 'trainlost'] },
+  military: { n: 'Vojenské operace', info: 'Vylodění, výsadky, potopené lodě, konvoje, bombardování, letecká esa, nové vlastnosti velitelů, kapitulace kotlů a jaderné zbraně.', kinds: ['navcrit', 'admup', 'landing', 'lands', 'inv', 'drop', 'sunk', 'convoy', 'bombed', 'ace', 'gtrait', 'nuke', 'nukeready', 'refit', 'raid', 'loot', 'trainlost', 'pocket'] },
   other: { n: 'Ostatní', info: 'Ostatní zprávy.', kinds: [] },
 };
 export const NOTIFY_IDS = Object.keys(NOTIFY_GROUPS);

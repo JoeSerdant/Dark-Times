@@ -33,7 +33,7 @@ export function armyCards(state, me) {
     const a = mil.armies[node.id], s = summarize(state, node.divs);
     return {
       id: node.id, nm: a.nm, short: shortName(a.nm), n: node.divs.length, divs: node.divs, hp: s.n ? s.hp : 0, org: s.n ? s.org : 0,
-      fight: s.fight, lack: s.lack, moving: s.moving, cls: mainCls(s.classes), plan: planState(a.plan), mode: a.plan && a.plan.mode, gen: gen(a.cmd),
+      fight: s.fight, lack: s.lack, enc: s.enc, moving: s.moving, cls: mainCls(s.classes), plan: planState(a.plan), mode: a.plan && a.plan.mode, gen: gen(a.cmd),
     };
   };
   return {
