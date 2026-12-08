@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 /** Soubory, bez kterých projekt nejde sestavit (cesty s lomítky, relativně ke kořeni projektu). */
 export const REQUIRED = [
   'index.html', 'package.json', 'vite.config.js',
-  'src/main.jsx', 'src/App.jsx', 'src/data/world.json', 'src/data/countries.js',
+  'src/main.jsx', 'src/App.jsx', 'src/data/world.json', 'src/data/countries.js', 'src/pwa/sw.js',
 ];
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.vercel']);
@@ -89,14 +89,16 @@ export function lookup(root, rel) {
   return { ok: true };
 }
 
-/** Zkontroluje povinné soubory a všechny místní odkazy z index.html. */
+/** Zkontroluje povinné soubory a všechny místní odkazy z index.html (odkaz smí vést i do `public/` – Vite ji servíruje z kořene webu). */
 export function checkInputs(root, { required = REQUIRED } = {}) {
   let html = '';
   try { html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); } catch { /* index.html se ohlásí jako chybějící níže */ }
   const wanted = [...new Set([...required, ...localRefs(html)])];
   const problems = [];
+  const fromHtml = new Set(localRefs(html));
   for (const rel of wanted) {
     const r = lookup(root, rel);
+    if (!r.ok && fromHtml.has(rel) && lookup(root, `public/${rel}`).ok) continue;
     if (!r.ok) problems.push({ file: rel, reason: r.reason, near: r.near });
   }
   return { ok: problems.length === 0, problems, wanted };

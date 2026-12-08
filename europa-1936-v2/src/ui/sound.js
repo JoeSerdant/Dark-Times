@@ -16,6 +16,9 @@ const audio = () => {
   return ctx;
 };
 
+/** Sdílený zvukový kontext (1.0: hudba hraje přes stejný kontext jako efekty); null bez Web Audio. */
+export const audioContext = () => { try { return audio(); } catch { return null; } };
+
 /** Jeden tón: frekvence, délka (s), vlna, hlasitost, zpoždění (s) a klouzání frekvence. */
 function tone(freq, dur, type = 'sine', vol = 0.04, delay = 0, slide = 0) {
   vol *= volume / 0.8;   // F2 C2: 80 % = původní hlasitost
@@ -54,7 +57,7 @@ export const SFX = {
 };
 
 export const soundOn = () => on;
-/** Hlasitost efektů 0–1 (F2 C2). Hra nemá hudbu – jen syntetizované zvuky rozhraní. */
+/** Hlasitost efektů 0–1 (F2 C2). Hudba má vlastní hlasitost (`music.js`). */
 export const soundVolume = () => volume;
 export function setVolume(v) {
   volume = Math.max(0, Math.min(1, Number(v) || 0));

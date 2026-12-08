@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useUi, useGame } from '../store.js';
 import { RULES, RULE_IDS, ruleOf } from '../../engine/index.js';
 import { soundOn, setSound, soundVolume, setVolume, play } from '../sound.js';
+import { musicOn, setMusic, musicVolume, setMusicVolume } from '../music.js';
 import { tutorialOn, setTutorial } from '../tutorial/prefs.js';
 import { setUi } from '../store.js';
 import { edgeScrollOn, setEdgeScroll } from '../edge.js';
@@ -22,6 +23,8 @@ export function GameMenu() {
   const [fx, setFx] = useState(mapEffectsOn());
   const [news, setNews] = useState(newsEnabled());
   const [vol, setVol] = useState(Math.round(soundVolume() * 100));
+  const [mus, setMus] = useState(musicOn());
+  const [mvol, setMvol] = useState(Math.round(musicVolume() * 100));
   const [auto, setAuto] = useState(autoSaveEvery());
   const [ui, setUiPref] = useState(uiScalePref());   // UI: velikost rozhraní   // F3: interval automatického ukládání
   useEffect(() => { if (open) setNews(newsEnabled()); }, [open]);
@@ -29,7 +32,7 @@ export function GameMenu() {
   if (!open) return null;
   return (
     <div className="scrim" onClick={() => setMenuOpen(false)}>
-      <div className="panel dialog" role="dialog" aria-label="Nabídka" onClick={(e) => e.stopPropagation()}>
+      <div className="panel dialog game-menu" role="dialog" aria-label="Nabídka" onClick={(e) => e.stopPropagation()}>
         <h2>Nabídka</h2>
         <div className="stack">
           <button className="btn primary" onClick={() => setMenuOpen(false)} autoFocus>Pokračovat ve hře</button>
@@ -46,11 +49,18 @@ export function GameMenu() {
           <button className="btn" aria-pressed={tut} onClick={() => { setTutorial(!tut); setTut(!tut); }}>Průvodce: {tut ? 'zapnutý' : 'vypnutý'}</button>
           <button className="btn" aria-pressed={edge} onClick={() => { setEdgeScroll(!edge); setEdge(!edge); setUi({ edgeScroll: !edge }); }}>Posun okrajem: {edge ? 'zapnutý' : 'vypnutý'}</button>
           <button className="btn" aria-pressed={snd} onClick={() => { setSound(!snd); setSnd(!snd); }}>Zvuk: {snd ? 'zapnutý' : 'vypnutý'}</button>
-          <label className="menu-slider" title="Hlasitost zvukových efektů (hra nemá hudbu)">
+          <label className="menu-slider" title="Hlasitost zvukových efektů">
             <span>Hlasitost efektů</span>
             <input type="range" min="0" max="100" step="5" value={vol} disabled={!snd} aria-label="Hlasitost efektů"
               onChange={(e) => { const v = +e.target.value; setVol(v); setVolume(v / 100); }} onPointerUp={() => play('notify')} onKeyUp={() => play('click')} />
             <b>{vol} %</b>
+          </label>
+          <button className="btn" aria-pressed={mus} title="Vlastní syntetizovaná hudba – v míru klidná, za války temnější" onClick={() => { setMusic(!mus); setMus(!mus); }}>Hudba: {mus ? 'zapnutá' : 'vypnutá'}</button>
+          <label className="menu-slider" title="Hlasitost hudby">
+            <span>Hlasitost hudby</span>
+            <input type="range" min="0" max="100" step="5" value={mvol} disabled={!mus} aria-label="Hlasitost hudby"
+              onChange={(e) => { const v = +e.target.value; setMvol(v); setMusicVolume(v / 100); }} />
+            <b>{mvol} %</b>
           </label>
           <button className="btn" title="U každé skupiny zpráv: jen deník, oznámit, nebo oznámit a pozastavit hru" onClick={() => setNotifyOpen(true)}>Nastavení upozornění…</button>
           <button className="btn" aria-pressed={news} title="Noviny ze světa (válka, kapitulace, změny vlád) – hra se při nich zastaví" onClick={() => { setNewsEnabled(!news); setNews(!news); }}>Noviny ze světa: {news ? 'zapnuté' : 'vypnuté'}</button>

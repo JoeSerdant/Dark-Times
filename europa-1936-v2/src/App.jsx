@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
-import { useUi } from './ui/store.js';
+import { useUi, uiStore, gameStore } from './ui/store.js';
 import { play } from './ui/sound.js';
+import { initMusic, moodOf } from './ui/music.js';
+import { getWorld, hasWar } from './engine/index.js';
 import { MapView } from './ui/map/MapView.jsx';
 import { MainMenu } from './ui/menu/MainMenu.jsx';
 import { CountrySelect } from './ui/menu/CountrySelect.jsx';
@@ -8,6 +10,8 @@ import { Hud } from './ui/hud/Hud.jsx';
 import { Tooltip } from './ui/hud/Tooltip.jsx';
 import { Help } from './ui/common/Help.jsx';
 import { SaveDialog } from './ui/saves/SaveDialog.jsx';
+import { CrashDialog } from './ui/common/Crash.jsx';
+import { AboutDialog } from './ui/menu/About.jsx';
 import { useGameLoop, useHotkeys } from './ui/hooks.js';
 import { openBattle, mapClick, contextClick, clickCounter, clickFleet, boxSelect, pickCountry, ownerTagAt } from './ui/actions.js';
 
@@ -16,6 +20,10 @@ export default function App() {
   const screen = useUi((s) => s.screen);
   useGameLoop(screen === 'game');
   useHotkeys();
+  useEffect(() => initMusic(() => {   // 1.0: hudba – nálada podle obrazovky a toho, zda hráč válčí
+    const g = gameStore.getState(), me = g && g.player ? getWorld().ownerIdx[g.player] : 0;
+    return moodOf(uiStore.getState().screen, g, !!me && hasWar(g.mil, me));
+  }), []);
   useEffect(() => {
     // zvuk kliknutí na tlačítka a záložky (delegace; zvuk se spustí až po první akci uživatele)
     const down = (e) => {
@@ -41,6 +49,8 @@ export default function App() {
       {screen !== 'menu' && <Tooltip />}
       <Help />
       <SaveDialog />
+      <AboutDialog />
+      <CrashDialog />
     </div>
   );
 }

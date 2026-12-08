@@ -34,7 +34,7 @@ export function SaveDialog() {
         <ul className="sv-list" aria-busy={!saves}>
           {SLOTS.map((slot) => {
             const m = saves ? saves.get(slot) : null;
-            const writable = mode === 'save' && !AUTO_SLOTS.includes(slot);
+            const writable = mode === 'save' && !AUTO_SLOTS.includes(slot) && slot !== 'rescue';   // záchranné uložení zapisuje jen okno chyby
             return (
               <li key={slot} className={m ? 'full' : 'empty'}>
                 <div className="sv-info">

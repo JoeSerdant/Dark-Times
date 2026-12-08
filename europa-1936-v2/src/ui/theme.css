@@ -564,3 +564,41 @@ kbd {
 .train-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
 .train-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 3px 0; font-size: 13px; }
 .train-row .sbtn { padding: 2px 8px; }
+
+/* ------------------------------------------------------------------ 1.0: telefon, O hře, okno chyby */
+.menu.menu-phone { padding: 20px; align-items: flex-start; overflow-y: auto; background: rgba(7, 12, 18, 0.9); }
+.menu.menu-phone .menu-col { width: 100%; min-width: 0; }
+.menu.menu-phone .menu-buttons .btn { width: 100%; }
+.menu.menu-phone h1 { font-size: 44px; }
+.menu.menu-phone .cartouche { margin-bottom: 22px; padding: 18px 0 16px; }
+.menu-mobile { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--brass-lo); background: rgba(16, 24, 33, 0.92); }
+.menu-mobile b { font: 600 20px/1.2 var(--display); color: var(--paper); }
+.menu-mobile p { color: var(--text-2); font-size: 16px; line-height: 1.45; }
+.menu-mobile .btn { width: 100%; justify-content: center; text-decoration: none; box-sizing: border-box; }
+.about { max-height: calc(94 * var(--uvh)); overflow-y: auto; width: 720px; gap: 14px; }
+.about-lead { color: var(--text-2); line-height: 1.45; }
+.about p.muted { margin: 0; }
+.about-lead b { color: var(--paper); }
+.about-stats { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; list-style: none; margin: 0; padding: 0; }
+.about-stats li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 1px solid var(--rule); background: rgba(255, 255, 255, 0.03); }
+.about-stats b { font: 600 18px/1 var(--display); color: var(--brass-hi); font-variant-numeric: tabular-nums; }
+.about-stats span { color: var(--text-3); font-size: 12px; text-align: center; }
+.about-credits { display: grid; gap: 0; margin: 0; }
+.about-credits > div { display: grid; grid-template-columns: 100px 1fr; gap: 14px; padding: 6px 0; font-size: 14px; border-bottom: 1px dotted var(--rule); }
+.about-credits dt { color: var(--brass); font-weight: 600; }
+.about-credits dd { margin: 0; color: var(--text-2); line-height: 1.45; }
+.about a { color: var(--brass-hi); }
+.about-ver { font-size: 13px; }
+.crash-scrim { z-index: 200; }
+.crash { width: 620px; }
+.crash-detail { max-height: 180px; overflow: auto; margin: 0; padding: 10px 12px; white-space: pre-wrap; word-break: break-word;
+  font: 12px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: #e8c6b8; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--rule); }
+.crash-msg { color: var(--brass-hi); }
+.menu footer { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.menu-music { padding: 4px 10px; border: 1px solid var(--rule); background: transparent; color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
+.menu-music:hover { color: var(--paper); border-color: var(--brass-lo); }
+.menu-music[aria-pressed='false'] { color: var(--text-3); }
+
+/* 1.0: nabídka ve hře se na nízké obrazovce posouvá (nic se neusekne) */
+.game-menu { max-height: calc(96 * var(--uvh)); overflow-y: auto; }
+.game-menu > * { flex-shrink: 0; }

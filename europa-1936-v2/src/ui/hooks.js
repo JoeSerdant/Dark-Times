@@ -13,6 +13,7 @@ import { bannerFor, newsFor } from './juice.js';
 import { formatDate } from '../engine/time.js';
 import { autoSaveHours } from './saves.js';
 import { notifyMode } from './notify.js';
+import { reportCrash } from './crash.js';
 const BANNER_ONLY = new Set(['focus', 'tech', 'doctrine']);   // M101: tyhle ohlásí jen velký pruh
 
 const FRAME_BUDGET_MS = [0, 10, 10, 12, 14, 16];   // F2: kolik ms ze snímku smí počítat engine podle rychlosti (zbytek patří mapě a rozhraní)
@@ -36,7 +37,14 @@ export function useGameLoop(active) {
       if (hours > 0) clock.add(hours, backlogMax(SPEEDS[prev.speed] || 0));
       if (!clock.pending) return;
       const t0 = performance.now();
-      const cur = clock.run(prev, () => performance.now(), t + (FRAME_BUDGET_MS[prev.speed] || 12));
+      let cur;
+      try {
+        cur = clock.run(prev, () => performance.now(), t + (FRAME_BUDGET_MS[prev.speed] || 12));
+      } catch (err) {   // 1.0: chyba v kroku hry – čas se zastaví a otevře se okno chyby se záchranným uložením
+        clock.reset(); carry = 0;
+        reportCrash(err, 'krok hry');
+        return;
+      }
       const dbg = globalThis.__e1936;   // ladicí režim (?debug): čas enginu ve snímcích pro měření plynulosti
       if (dbg) { const a = dbg.loopMs || (dbg.loopMs = []); a.push(performance.now() - t0); if (a.length > 5000) a.splice(0, 1000); }
       if (cur === prev) return;
