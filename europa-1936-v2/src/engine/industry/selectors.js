@@ -27,15 +27,38 @@ export function industryOf(state, o) {
   return r;
 }
 
+/** O1: položky pole (linky, stavby) seskupené podle země `o` jednou pro každé pole (stejné pořadí jako `filter`). */
+const byOwnerMemo = new WeakMap();
+function byOwner(list) {
+  let m = byOwnerMemo.get(list);
+  if (!m) {
+    m = new Map();
+    for (const x of list) { const k = x.o; const a = m.get(k); if (a) a.push(x); else m.set(k, [x]); }
+    byOwnerMemo.set(list, m);
+  }
+  return m;
+}
+/** O1: smlouvy, ve kterých je země vývozcem nebo dovozcem (stejné pořadí jako `filter`). */
+const tradeMemo = new WeakMap();
+function tradeOf(list, o) {
+  let m = tradeMemo.get(list);
+  if (!m) {
+    m = new Map();
+    list.forEach((d, i) => { for (const k of d.from === d.to ? [d.from] : [d.from, d.to]) { const a = m.get(k); if (a) a.push(i); else m.set(k, [i]); } });
+    tradeMemo.set(list, m);
+  }
+  return (m.get(o) || []).map((i) => list[i]);
+}
+
 function industrySummary(state, o) {
   const ind = state.ind;
   const t = tallyOwners(state)[o];
   const use = factoryUse(t, consOf(state, o));
-  const lines = trimAllLines(ind.lines.filter((l) => l.o === o), use.milAvail, t.dok);
+  const lines = trimAllLines((byOwner(ind.lines).get(o) || []).slice(), use.milAvail, t.dok);
   const mods = modsOf(state, o), pm = polModsOf(state, o), out = outMult(state, o), lv = state.mil.lv[o];
   const dem = demandOf(lines, lv);
   const res = resFlows(t, dem, ind.trade, o, mods.extract + pm.extract);
-  let imports = 0;
+  let imports = 0, linesOut = null;
   for (const r in res) imports += res[r].imp;
   const tradeCiv = imports * I.TRADE_CIV * (1 + pm.imp) - marketFac(state, o);   // S5b: platby za výzbroj z trhu (+ prodej přidává)
   const used = lines.filter((l) => !isShip(l.eq)).reduce((a, l) => a + l.fac, 0);
@@ -46,10 +69,14 @@ function industrySummary(state, o) {
     civAvail: Math.max(0, use.civAfterCons - tradeCiv), milAvail: use.milAvail, milUsed: used, milFree: Math.max(0, Math.floor(use.milAvail - used + 1e-9)),
     points: Math.max(0, use.civAfterCons - tradeCiv) * I.IC_PER_FAC * (1 + mods.build + pm.build) * out,
     effCap: I.EFF_CAP + mods.effCap,
-    lines: lines.map((l) => ({ ...l, rate: lineRate(l, lv), perDay: lineRate(l, lv) * l.f * out * (l.cv && (state.mil.stock[o][l.cv] || 0) >= 1 ? 1 / CONV.COST : 1), conv: CONVERSIONS[l.eq] || null, need: PROD[l.eq].res, cost: itemCost(l.eq, lv), naval: isShip(l.eq), air: isAir(l.eq) })),
+    // O1: rozpis linek se spočítá až při prvním čtení (AI se často ptá jen na suroviny a továrny)
+    get lines() {
+      if (!linesOut) linesOut = lines.map((l) => ({ ...l, rate: lineRate(l, lv), perDay: lineRate(l, lv) * l.f * out * (l.cv && (state.mil.stock[o][l.cv] || 0) >= 1 ? 1 / CONV.COST : 1), conv: CONVERSIONS[l.eq] || null, need: PROD[l.eq].res, cost: itemCost(l.eq, lv), naval: isShip(l.eq), air: isAir(l.eq) }));
+      return linesOut;
+    },
     res,
-    build: ind.build.filter((b) => b.o === o),
-    trade: ind.trade.filter((d) => d.from === o || d.to === o),
+    build: (byOwner(ind.build).get(o) || []).slice(),
+    trade: tradeOf(ind.trade, o),
   };
 }
 

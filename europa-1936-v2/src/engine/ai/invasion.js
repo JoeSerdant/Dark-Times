@@ -82,7 +82,7 @@ function seaDists(from, blocked, maxKm) {
   const g = seaGraph(), heap = new Heap();
   dist.set(from, 0); heap.push(0, from);
   while (heap.size) {
-    const [d, l] = heap.pop();
+    const l = heap.take(), d = heap.key;
     if (d > dist.get(l)) continue;
     for (const e of g.get(l) || []) {
       if (blocked(e.to)) continue;

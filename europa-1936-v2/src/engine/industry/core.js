@@ -85,8 +85,9 @@ export function demandOf(lines, lv = null) {
 
 /** Linky země zkrácené zvlášť pro výzbroj (vojenské továrny) a lodě (loděnice); pořadí linek zůstává. */
 export function trimAllLines(lines, milAvail, dockAvail) {
-  const land = trimLines(lines.filter((l) => !isShip(l.eq)), milAvail), sea = trimLines(lines.filter((l) => isShip(l.eq)), dockAvail);
-  if (land.length + sea.length === lines.length && land.every((l, i) => l === lines.filter((x) => !isShip(x.eq))[i]) && sea.every((l, i) => l === lines.filter((x) => isShip(x.eq))[i])) return lines;
+  const landIn = lines.filter((l) => !isShip(l.eq)), seaIn = lines.filter((l) => isShip(l.eq));   // O1: rozdělení jednou (dřív znovu pro každou linku)
+  const land = trimLines(landIn, milAvail), sea = trimLines(seaIn, dockAvail);
+  if (land.length + sea.length === lines.length && land.every((l, i) => l === landIn[i]) && sea.every((l, i) => l === seaIn[i])) return lines;
   const keep = new Map([...land, ...sea].map((l) => [l.id, l]));
   return lines.filter((l) => keep.has(l.id)).map((l) => keep.get(l.id));
 }

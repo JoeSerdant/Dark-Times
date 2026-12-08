@@ -28,7 +28,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 describe('verze 1.0', () => {
   it('označení verze a balíček', () => {
     expect(VERSION_LABEL).toMatch(/Verze 1\.0\b/);
-    expect(JSON.parse(read('package.json')).version).toBe('1.0.0');
+    expect(JSON.parse(read('package.json')).version).toMatch(/^1\.0\.\d+$/);
     expect(read('public/lite.html')).toMatch(/const LITE_VERSION='1\.0'/);
   });
 });

@@ -11,6 +11,9 @@ import { FONT_DISPLAY, FONT_TEXT } from './fonts.js';
 import { UnitLayer } from './units.js';
 import { frontEdges, fogOn, visibleLand, visibleSeas, builtRailEdges } from '../../engine/index.js';
 import { buildRelief } from './relief.js';
+
+// O1: reliéf závisí jen na neměnném světě – postaví se jednou a sdílí ho menu, výběr země i hra
+const reliefCache = new WeakMap();
 import { ShadeLayer, FOG_RES, NIGHT_RES } from './shade.js';
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -114,10 +117,11 @@ export class MapRenderer {
   /** Obrázky reliéfu a moře (M91): postaví se jednou při prvním kreslení dlaždice (desítky až stovky ms), vypnutý reliéf = null. */
   reliefReady() {
     if (!this.options.relief) return null;
+    if (!this.relief && reliefCache.has(this.world)) this.relief = reliefCache.get(this.world);
     if (!this.relief && !this.reliefJob && typeof document !== 'undefined') {
       // staví se mimo snímek (první snímky jsou bez reliéfu), potom se dlaždice překreslí
       this.reliefJob = setTimeout(() => {
-        try { this.relief = buildRelief(this.world, this.geo); this.stats.reliefMs = this.relief.ms; } catch { this.relief = null; this.options.relief = false; }
+        try { this.relief = buildRelief(this.world, this.geo); this.stats.reliefMs = this.relief.ms; reliefCache.set(this.world, this.relief); } catch { this.relief = null; this.options.relief = false; }
         this.invalidate();
       }, 30);
     }

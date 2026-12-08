@@ -20,8 +20,10 @@ export function templateUnits(tpl) {
   return { line, sup };
 }
 
+const isEmpty = (o) => { for (const k in o) if (Object.prototype.hasOwnProperty.call(o, k)) return false; return true; };
+
 export function deriveStats(tpl, lvl = null) {
-  if (lvl && !Object.keys(lvl).length) lvl = null;
+  if (lvl && isEmpty(lvl)) lvl = null;   // O1: bez vytváření pole klíčů (volá se pro každou divizi každou hodinu)
   let perTpl = null;
   if (!lvl) { const hit = cache.get(tpl); if (hit) return hit; }
   else {

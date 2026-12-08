@@ -1,7 +1,7 @@
 // Konvoje a obchodní válka (M31): obchodní smlouvy mezi zeměmi bez společné hranice jedou po moři a potřebují transportní lodě („konvoje“) dovozce.
 // Nedostatek lodí zmenšuje dodávky, nepřátelské lodě na trase je ruší a potápějí konvoje, vlastní a spojenecké válečné lodě na trase je kryjí.
 // Čisté funkce nad stavem; trasy se cachují podle pole `ctrl`.
-import { routeBlock } from './canals.js';
+import { routeBlock, closedKey } from './canals.js';
 import { getWorld } from '../world.js';
 import { NAV } from './constants.js';
 import { seaRoute, homeSea, powerOf, fleetPower } from './core.js';
@@ -11,6 +11,7 @@ import { docMods } from '../doc/core.js';
 import { SHIPS } from '../../data/navy/index.js';
 
 const routeCache = new WeakMap();   // ctrl → Map(klíč → trasa)
+const seaMemo = new Map();          // O1: 'moře:moře:průplavy' → nalezená trasa (nebo null); svět je neměnný
 let landComp = null;                // souvislé pevniny světa (nezávisle na vlastnících): provincie → číslo pevniny
 
 /** Číslo souvislé pevniny každé provincie (BFS po sousedství bez průlivů); počítá se jednou za svět. */
@@ -47,7 +48,17 @@ export function tradeRoute(state, from, to) {
   if (comp[w.owners[from].cap] !== comp[w.owners[to].cap]) {
     const a = homeSea(state, from), b = homeSea(state, to);
     if (a && b) {
-      const found = a.sea === b.sea ? { path: [], km: 0 } : seaRoute(a.sea, new Set([b.sea]), routeBlock(state, [from, to]), NAV.TRADE_MAX_KM);   // P19: průplav uzavřený pro vývozce i dovozce
+      let found;
+      if (a.sea === b.sea) found = { path: [], km: 0 };
+      else {   // O1: trasa po moři závisí jen na obou oblastech a uzavřených průplavech – pamatuje se napříč stavy (stejný výsledek)
+        const sk = `${a.sea}:${b.sea}:${closedKey(state, [from, to])}`;
+        found = seaMemo.get(sk);
+        if (found === undefined) {
+          found = seaRoute(a.sea, new Set([b.sea]), routeBlock(state, [from, to]), NAV.TRADE_MAX_KM);   // P19: průplav uzavřený pro vývozce i dovozce
+          if (seaMemo.size > 20000) seaMemo.clear();
+          seaMemo.set(sk, found);
+        }
+      }
       if (found) r = { sea: true, ok: true, km: found.km, seas: [a.sea, ...found.path] };
     }
   }

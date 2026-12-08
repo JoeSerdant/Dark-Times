@@ -45,7 +45,7 @@ export function railDistances(state, o, from, goal = 0) {
     if (nd < (dist.has(q) ? dist.get(q) : Infinity)) { dist.set(q, nd); heap.push(nd, q); }
   };
   while (heap.size) {
-    const [d, p] = heap.pop();
+    const p = heap.take(), d = heap.key;
     if (d > dist.get(p)) continue;
     if (p === goal) break;
     for (let k = w.rails.start[p]; k < w.rails.start[p + 1]; k++) relax(p, w.rails.to[k], d);
