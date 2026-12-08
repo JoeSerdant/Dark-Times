@@ -23,6 +23,16 @@ import { weatherOverState } from '../weather.js';
 import { darkShareState } from '../night.js';
 
 const key = (o, s) => `${o}:${s}`;
+/** O1: položky mapy `${o}:${s}` → síla seskupené podle státu `s` (ve stejném pořadí jako mapa – součty vyjdou stejně). */
+function byState(m) {
+  const out = new Map();
+  for (const [k, v] of m) {
+    const [p, z] = k.split(':').map(Number);
+    const a = out.get(z);
+    if (a) a.push(p, v); else out.set(z, [p, v]);
+  }
+  return out;
+}
 const STRIKE19 = new Set(['log', 'kam', 'sup', 'rec', 'npat']);   // P19: další mise, na které útočí nepřátelské stíhání
 const navField = (t) => (PLANES[t].nav ? 'nav' : 'cas');   // P19: námořní letouny útočí na lodě svou námořní silou
 
@@ -70,7 +80,7 @@ export function airDay(state) {
   for (const wg of wings) if (wg && (wg.m === 'cas' || wg.m === 'bomb' || wg.m === 'nav' || wg.m === 'port' || STRIKE19.has(wg.m))) strikers.add(key(wg.o, wg.to));
   const enemyStrikes = (o, s) => { for (const k of strikers) { const [p, z] = k.split(':').map(Number); if (z === s && p !== o && atWar(state.mil, o, p)) return true; } return false; };
   // P19: protiletadlová palba divizí – součet `aa` podle státu a vlastníka (jen když létají bitevní letouny)
-  let divAA = null;
+  let divAA = null, aaBy = null;
   const enemyAA = (o, s) => {
     if (!divAA) {
       divAA = new Map();
@@ -83,7 +93,9 @@ export function airDay(state) {
       }
     }
     let e = 0;
-    for (const [k, v] of divAA) { const [p, z] = k.split(':').map(Number); if (z === s && p !== o && atWar(state.mil, o, p)) e += v; }
+    if (!aaBy) aaBy = byState(divAA);
+    const a = aaBy.get(s);
+    if (a) for (let i = 0; i < a.length; i += 2) { const p = a[i]; if (p !== o && atWar(state.mil, o, p)) e += a[i + 1]; }
     return e;
   };
   // P19: námořní hlídky – síla hlídkových letounů nad pobřežním státem (zesílí vlastní údery na lodě u něj)
@@ -94,9 +106,12 @@ export function airDay(state) {
   const fleetsNear = (o, s) => (state.nav ? state.nav.fleets.map((f, i) => (f && atWar(state.mil, o, f.o) && seasOfState(s).includes(f.p) ? i : 0)).filter(Boolean) : []);
   const navStrikes = [];
   const portSeas = (s) => new Set(w.states[s].v.filter((p) => w.portLevel[p] > 0).map((p) => w.portSea[p]));   // S9: moře přístavů státu
+  let patrolBy = null;
   const foesPatrol = (o, s) => {
     let e = 0;
-    for (const [k, v] of patrol) { const [p, z] = k.split(':').map(Number); if (z === s && p !== o && atWar(state.mil, o, p)) e += v; }
+    if (!patrolBy) patrolBy = byState(patrol);
+    const a = patrolBy.get(s);
+    if (a) for (let i = 0; i < a.length; i += 2) { const p = a[i]; if (p !== o && atWar(state.mil, o, p)) e += a[i + 1]; }
     const t = state.stateOwner[s];   // M50: radar státu nad kterým nepřítel operuje
     if (t && t !== o && atWar(state.mil, o, t)) e += radarOf(state.ind, s) * AIR.RADAR_K;
     return e;

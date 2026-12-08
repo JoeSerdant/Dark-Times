@@ -37,6 +37,14 @@ export function canalClosed(state, o, c) {
   return atWar(state.mil, o, h) || (!!lord && lord !== o && atWar(state.mil, o, lord));
 }
 
+/** O1: klíč uzavřených průplavů pro země `owners` (pořadí průplavů; prázdný = žádný) – trasa bez `extra` závisí jen na něm. */
+export function closedKey(state, owners) {
+  const list = Array.isArray(owners) ? owners : [owners];
+  let k = '';
+  canalsOf().forEach((c, i) => { if (list.some((o) => canalClosed(state, o, c))) k += `${i},`; });
+  return k;
+}
+
 /**
  * Predikát pro `seaRoute` (štítek cíle, štítek odkud): zakáže průplavy uzavřené pro kteroukoli ze zemí `owners`
  * a přidá blokaci `extra(to, from)`. Vrací `extra` (nebo null), když žádný průplav uzavřený není.

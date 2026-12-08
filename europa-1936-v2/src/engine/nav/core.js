@@ -133,7 +133,7 @@ export function seaRoute(from, goals, blocked = null, maxKm = NAV.ROUTE_MAX_KM) 
   const heap = new Heap();
   heap.push(0, from);
   while (heap.size) {
-    const [d, l] = heap.pop();
+    const l = heap.take(), d = heap.key;
     if (d > dist.get(l)) continue;
     if (goals.has(l)) {
       const path = [];
@@ -153,7 +153,7 @@ export function seaRoute(from, goals, blocked = null, maxKm = NAV.ROUTE_MAX_KM) 
 /** Přístavy země: provincie s přístavem, které země ovládá a vlastní. */
 export function portsOf(state, o) {
   const w = getWorld(), out = [];
-  for (let p = 1; p <= w.L; p++) if (w.portLevel[p] && state.ctrl[p] === o && state.stateOwner[w.provState[p]] === o) out.push(p);
+  for (const p of allPorts(w)) if (state.ctrl[p] === o && state.stateOwner[w.provState[p]] === o) out.push(p);   // O1: jen provincie s přístavem (stejné pořadí)
   return out;
 }
 

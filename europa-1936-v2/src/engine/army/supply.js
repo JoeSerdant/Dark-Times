@@ -67,6 +67,20 @@ export function flowDrop(w, g, infra, p, q, kind) {
   return (t.flow * (1 - C.SUP_INFRA_RELIEF * infra[q] / 5) + (rk === 2 ? RIVER_BIG.flow : rk === 1 ? RIVER.flow : 0)) * dist;
 }
 
+/** O1: neměnné části `flowDrop` pro každou hranu sousedství (terén cíle, řeka, vzdálenost) – stejný vzorec, jen bez opakovaného hledání. */
+const dropMemo = new WeakMap();
+function dropTable(w, g, adj) {
+  let t = dropMemo.get(adj);
+  if (!t) {
+    t = adj.map((es, p) => (es ? es.map((e) => {
+      const q = e.to, rk = riverKind(p, q, e.kind);
+      return { tf: TERRAIN_RULES[w.terrain[q]].flow, rf: rk === 2 ? RIVER_BIG.flow : rk === 1 ? RIVER.flow : 0, dist: Math.max(0.5, Math.min(1.6, g.distKm(p, q) / C.PROV_KM)) };
+    }) : es));
+    dropMemo.set(adj, t);
+  }
+  return t;
+}
+
 function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null, railBuilt = null) {
   const extra = new Map();   // S6: spoje postavené železnice (oběma směry)
   for (const [a, b, lv] of builtRailEdges(w, railBuilt)) {
@@ -78,7 +92,7 @@ function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null
   const built = hubs ? new Set(hubs) : null;   // F4c: postavené zásobovací uzly se chovají jako uzly železnice
   const fset = friends ? new Set(friends) : null;
   const mine = (c) => c === o || (fset !== null && fset.has(c));   // vlastní nebo přátelské území
-  const g = geo(w), adj = adjacency(w);
+  const g = geo(w), adj = adjacency(w), drops = dropTable(w, g, adj);
   const L = w.L;
   const reach = new Float32Array(L + 1);
   const cap = w.owners[o].cap;
@@ -91,7 +105,7 @@ function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null
     const heap = new Heap();
     dist[cap] = 0; heap.push(0, cap);
     while (heap.size) {
-      const [d, p] = heap.pop();
+      const p = heap.take(), d = heap.key;
       if (d > dist[p]) continue;
       for (let k = w.rails.start[p]; k < w.rails.start[p + 1]; k++) {
         const q = w.rails.to[k];
@@ -128,13 +142,15 @@ function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null
   }
   const spread = () => {
     while (heap.size) {
-      const [nk, p] = heap.pop();
+      const p = heap.take(), nk = heap.key;
       const v = -nk;
       if (v < reach[p]) continue;
-      for (const e of adj[p]) {
-        const q = e.to;
+      const es = adj[p], ds = drops[p];
+      for (let i = 0; i < es.length; i++) {
+        const e = es[i], q = e.to;
         if (!mine(ctrl[q]) || e.kind === 2) continue;
-        push(q, v - flowDrop(w, g, infra, p, q, e.kind) * truckK);
+        const dd = ds[i];
+        push(q, v - (dd.tf * (1 - C.SUP_INFRA_RELIEF * infra[q] / 5) + dd.rf) * dd.dist * truckK);   // = flowDrop(w, g, infra, p, q, e.kind)
       }
     }
   };

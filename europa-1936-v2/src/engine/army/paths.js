@@ -77,7 +77,7 @@ export function findPath(mil, ctrl, o, from, to, opts = {}) {
   dist[from] = 0;
   heap.push(0, from);
   while (heap.size) {
-    const [d, p] = heap.pop();
+    const p = heap.take(), d = heap.key;
     if (d > dist[p]) continue;
     if (p === to) break;
     const own = ctrl[p] === o;
@@ -134,7 +134,7 @@ export function pathSearch(mil, ctrl, o, from, dip) {
     if (done[to]) return build(to);
     if (pending) { expand(pending, dist[pending]); pending = 0; }   // cíl minulého dotazu: jeho sousedé se teprve rozšíří (jako by hledání pokračovalo)
     while (heap.size) {
-      const [d, p] = heap.pop();
+      const p = heap.take(), d = heap.key;
       if (d > dist[p]) continue;
       done[p] = 1;
       if (p === to) { pending = p; return build(to); }

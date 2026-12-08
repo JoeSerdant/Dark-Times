@@ -1,6 +1,6 @@
 // Binární halda pro Dijkstru: dvojice (klíč, hodnota); pop vrací nejmenší klíč.
 export class Heap {
-  constructor() { this.k = []; this.v = []; }
+  constructor() { this.k = []; this.v = []; this.key = 0; }
   get size() { return this.k.length; }
   push(key, val) {
     const k = this.k, v = this.v;
@@ -15,6 +15,11 @@ export class Heap {
   }
   /** Vrátí [klíč, hodnota] s nejmenším klíčem. */
   pop() {
+    const v = this.take();
+    return [this.key, v];
+  }
+  /** O1: odebere prvek s nejmenším klíčem bez vytvoření pole – vrací hodnotu, klíč je v `this.key`. */
+  take() {
     const k = this.k, v = this.v;
     const topK = k[0], topV = v[0];
     const lastK = k.pop(), lastV = v.pop();
@@ -30,6 +35,7 @@ export class Heap {
       }
       k[i] = lastK; v[i] = lastV;
     }
-    return [topK, topV];
+    this.key = topK;
+    return topV;
   }
 }

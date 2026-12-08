@@ -57,12 +57,14 @@ export function boxBlur(src, w, h, r) {
       acc += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)];
     }
   }
-  for (let x = 0; x < w; x++) {
-    let acc = 0;
-    for (let i = -r; i <= r; i++) acc += tmp[Math.min(h - 1, Math.max(0, i)) * w + x];
-    for (let y = 0; y < h; y++) {
-      out[y * w + x] = acc * k;
-      acc += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x];
+  // svislý průchod po řádcích (O1: souvislý přístup do paměti); součty ve float64 ve stejném pořadí jako dřív → stejný výsledek
+  const acc = new Float64Array(w);
+  for (let i = -r; i <= r; i++) { const row = Math.min(h - 1, Math.max(0, i)) * w; for (let x = 0; x < w; x++) acc[x] += tmp[row + x]; }
+  for (let y = 0; y < h; y++) {
+    const row = y * w, add = Math.min(h - 1, y + r + 1) * w, sub = Math.max(0, y - r) * w;
+    for (let x = 0; x < w; x++) {
+      out[row + x] = acc[x] * k;
+      acc[x] += tmp[add + x] - tmp[sub + x];
     }
   }
   return out;
@@ -123,8 +125,8 @@ export function seaColor(km, n = 0.5) {
   let a = SEA_STOPS[0], b = SEA_STOPS[SEA_STOPS.length - 1];
   for (let i = 1; i < SEA_STOPS.length; i++) if (km <= SEA_STOPS[i][0]) { a = SEA_STOPS[i - 1]; b = SEA_STOPS[i]; break; }
   const t = km >= b[0] ? 1 : fade(Math.max(0, (km - a[0]) / Math.max(1e-6, b[0] - a[0])));
-  const v = 1 + (n - 0.5) * 0.08;
-  return [0, 1, 2].map((k) => Math.round((a[1][k] + (b[1][k] - a[1][k]) * t) * v));
+  const v = 1 + (n - 0.5) * 0.08, A = a[1], B = b[1];
+  return [Math.round((A[0] + (B[0] - A[0]) * t) * v), Math.round((A[1] + (B[1] - A[1]) * t) * v), Math.round((A[2] + (B[2] - A[2]) * t) * v)];
 }
 
 /**

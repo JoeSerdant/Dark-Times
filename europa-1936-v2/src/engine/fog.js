@@ -18,6 +18,20 @@ export const fogOn = (state) => !!state.player && !(state.rules && state.rules.f
 
 const cache = new WeakMap();   // mil.divs → { ctrl, o, dip, air, spy, land, sea }
 
+/** O1: provincie v dosahu radaru úrovně `lvl` u hlavní provincie `cap` (pamatuje se – stejné jako procházet všechny provincie). */
+const radarMemo = new Map();
+export function radarCover(w, g, cap, lvl) {
+  const key = cap * 16 + lvl;
+  let a = radarMemo.get(key);
+  if (!a) {
+    const r = FOG.RADAR_KM * lvl, out = [];
+    for (let p = 1; p <= w.L; p++) if (g.distKm(cap, p) <= r) out.push(p);
+    a = Int32Array.from(out);
+    radarMemo.set(key, a);
+  }
+  return a;
+}
+
 function compute(state, o) {
   const w = getWorld(), g = geo(w), adj = adjacency(w), ctrl = state.ctrl;
   const land = new Uint8Array(w.L + 1), sea = new Set();
@@ -39,8 +53,7 @@ function compute(state, o) {
   for (let s = 1; s < st.length; s++) {
     const lvl = st[s] && st[s].radar;
     if (!lvl || state.stateOwner[s] !== o) continue;
-    const cap = w.states[s].cap, r = FOG.RADAR_KM * lvl;
-    for (let p = 1; p <= w.L; p++) if (!land[p] && g.distKm(cap, p) <= r) land[p] = 1;
+    for (const p of radarCover(w, g, w.states[s].cap, lvl)) land[p] = 1;   // O1: dosah se pamatuje (svět je neměnný)
   }
   // letectvo na misi: stát, nad kterým křídlo operuje
   if (state.air) for (const wg of state.air.wings) if (wg && wg.o === o && wg.m && wg.to && w.states[wg.to]) for (const p of w.states[wg.to].v) land[p] = 1;

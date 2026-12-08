@@ -2,7 +2,8 @@
 // Obě vrstvy jsou malé obrázky přes celý mapový list, které se přepočítají jen při změně (dohled, herní hodina) a každý snímek se jen jednou
 // zvětšeně vykreslí (`drawImage` s vyhlazením) – snímek tak nestojí žádné nové vektory (pravidlo 13). Výpočty jsou v čistých funkcích (`fogMask`,
 // `nightGrid`) testovatelných v Node; kreslení potřebuje prohlížeč.
-import { lonLatOf, sunElevation, nightOf } from './sun.js';
+import { lonLatOf, sunElevation, nightOf, utcOf } from './sun.js';
+import { rasterLabels } from './geometry.js';
 
 export const FOG_RES = 8;          // pixelů světa na buňku masky mlhy
 export const FOG_ALPHA = 0.32;     // ztmavení oblastí mimo dohled
@@ -10,9 +11,14 @@ export const NIGHT_RES = 28;       // pixelů světa na buňku mřížky noci
 export const NIGHT_ALPHA = 0.5;    // nejtmavší noc
 export const NIGHT_RGB = [8, 14, 34];
 
-/** Štítky oblastí pro střed každé buňky mřížky (`pick(x, y)` = štítek pod bodem světa). Vrací { w, h, cells }. */
-export function labelGrid(frame, pick, res = FOG_RES) {
-  const w = Math.ceil(frame.w / res), h = Math.ceil(frame.h / res), cells = new Int32Array(w * h);
+/**
+ * Štítky oblastí pro střed každé buňky mřížky (`pick(x, y)` = štítek pod bodem světa). Vrací { w, h, cells }.
+ * S geometrií (`geo`) se mřížka rasterizuje po řádcích (`rasterLabels`, O1) – stejný výsledek, desítky ms místo vteřiny.
+ */
+export function labelGrid(frame, pick, res = FOG_RES, geo = null) {
+  const w = Math.ceil(frame.w / res), h = Math.ceil(frame.h / res);
+  if (geo) return { w, h, cells: rasterLabels(geo, w, h, res) };
+  const cells = new Int32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells[y * w + x] = pick((x + 0.5) * res, (y + 0.5) * res);
   return { w, h, cells };
 }
@@ -34,6 +40,22 @@ export function fogMask(grid, land, seas, L, S, alpha = FOG_ALPHA) {
 /** Tma 0–1 v buňkách mřížky noci přes mapový list v herní hodině `tick` (střed buňky → zeměpisné souřadnice → výška Slunce). */
 export function nightGrid(frame, tick, res = NIGHT_RES) {
   const w = Math.ceil(frame.w / res), h = Math.ceil(frame.h / res), out = new Float32Array(w * h);
+  // O1: zeměpisná délka závisí jen na sloupci a šířka jen na řádku (Mercator) – goniometrie se spočítá po sloupcích a řádcích,
+  // v buňce zbývá jen součin a arkussinus; výsledek je stejný jako `sunElevation(tick, lon, lat)` buňku po buňce.
+  const { day, utc } = utcOf(tick), RAD = Math.PI / 180;
+  const dec = -23.44 * Math.cos((2 * Math.PI * (day + 10)) / 365) * RAD, sd = Math.sin(dec), cd = Math.cos(dec);
+  const cha = new Float64Array(w);
+  for (let x = 0; x < w; x++) { const lon = lonLatOf((x + 0.5) * res, 0.5 * res)[0]; cha[x] = Math.cos(((utc + lon / 15 - 12) * 15) * RAD); }
+  for (let y = 0; y < h; y++) {
+    const f = lonLatOf(0.5 * res, (y + 0.5) * res)[1] * RAD, a = Math.sin(f) * sd, b = Math.cos(f) * cd, row = y * w;
+    for (let x = 0; x < w; x++) out[row + x] = nightOf(Math.asin(a + b * cha[x]) / RAD);
+  }
+  return { w, h, night: out };
+}
+
+/** Původní výpočet noci buňku po buňce (pro test shody s `nightGrid`). */
+export function nightGridSlow(frame, tick, res = NIGHT_RES) {
+  const w = Math.ceil(frame.w / res), h = Math.ceil(frame.h / res), out = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const [lon, lat] = lonLatOf((x + 0.5) * res, (y + 0.5) * res);
     out[y * w + x] = nightOf(sunElevation(tick, lon, lat));
@@ -46,7 +68,7 @@ export class ShadeLayer {
   constructor(world, geo) {
     this.world = world;
     this.geo = geo;
-    this.grid = null;          // štítky buněk mlhy (líně, ~30 ms)
+    this.grid = null;          // štítky buněk mlhy (líně, rasterizace po řádcích)
     this.fogCanvas = null;
     this.fogKey = null;        // poslední maska dohledu (objekt z `visibleLand`)
     this.fogAt = 0;            // kdy se maska naposledy přepočítala (ms) – nejvýš dvakrát za sekundu
@@ -62,7 +84,7 @@ export class ShadeLayer {
   updateFog(land, seas, now) {
     if (land === this.fogKey && this.fogCanvas) return false;
     if (this.fogCanvas && now - this.fogAt < 500) return false;
-    if (!this.grid) this.grid = labelGrid(this.world.frame, this.geo.pick, FOG_RES);
+    if (!this.grid) this.grid = labelGrid(this.world.frame, this.geo.pick, FOG_RES, this.geo);
     const { w, h } = this.grid;
     const mask = fogMask(this.grid, land, seas, this.world.L, this.world.S);
     if (!this.fogCanvas) { this.fogCanvas = document.createElement('canvas'); this.fogCanvas.width = w; this.fogCanvas.height = h; }
