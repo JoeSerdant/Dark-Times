@@ -5,8 +5,8 @@
 import { packGame, unpackGame, formatDate, getWorld } from '../engine/index.js';
 
 export const AUTO_SLOTS = ['auto', 'auto2', 'auto3'];   // F3: automatická uložení na střídačku (přepisuje se nejstarší)
-export const SLOTS = [...AUTO_SLOTS, 'quick', 1, 2, 3, 4, 5];
-export const SLOT_NAMES = { auto: 'Automatické uložení 1', auto2: 'Automatické uložení 2', auto3: 'Automatické uložení 3', quick: 'Rychlé uložení' };
+export const SLOTS = [...AUTO_SLOTS, 'quick', 1, 2, 3, 4, 5, 'rescue'];   // 1.0: 'rescue' = záchranné uložení po chybě hry
+export const SLOT_NAMES = { auto: 'Automatické uložení 1', auto2: 'Automatické uložení 2', auto3: 'Automatické uložení 3', quick: 'Rychlé uložení', rescue: 'Záchranné uložení' };
 export const slotName = (s) => SLOT_NAMES[s] || `Slot ${s}`;
 const key = (slot, kind) => `e1936:${kind}:${slot}`;
 const GZ = 'gz1:';   // předpona komprimovaného slotu v localStorage

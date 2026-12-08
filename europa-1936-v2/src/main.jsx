@@ -13,9 +13,13 @@ import './ui/industry/industry.css';
 import './ui/cursors.css';
 import './ui/juice.css';
 import App from './App.jsx';
+import { CrashBoundary } from './ui/common/Crash.jsx';
+import { watchGlobalErrors } from './ui/crash.js';
+import { toast } from './ui/actions.js';
 import { mapController } from './ui/map/controller.js';
 import { gameStore, uiStore } from './ui/store.js';
 import * as engine from './engine/index.js';
+import { registerSW } from './pwa/register.js';
 
 // ladicí přístup z konzole a z automatických kontrol: otevřít s ?debug
 if (new URLSearchParams(window.location.search).has('debug')) window.__e1936 = { map: mapController, gameStore, uiStore, engine };
@@ -41,9 +45,13 @@ function makeGrain() {
 }
 makeGrain();
 watchUiScale();   // UI: responzivní měřítko rozhraní podle okna
+if (import.meta.env.PROD) registerSW();
+watchGlobalErrors(window, (text) => toast(text, 'error'));   // 1.0: chyby mimo hru jen oznámí, hra běží dál   // 1.0: hra bez internetu a instalace jako aplikace (jen sestavená hra)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <CrashBoundary>
+      <App />
+    </CrashBoundary>
   </StrictMode>,
 );

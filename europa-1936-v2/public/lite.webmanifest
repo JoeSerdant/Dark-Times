@@ -1,0 +1,20 @@
+{
+  "id": "./lite.html",
+  "name": "Dark Times lite",
+  "short_name": "DT lite",
+  "description": "Zjednodušená válečná strategie pro telefon a tablet: rozděl armádu mezi fronty, vyráběj divize a dobyj celý kontinent.",
+  "lang": "cs",
+  "dir": "ltr",
+  "start_url": "./lite.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1322",
+  "theme_color": "#0d1420",
+  "categories": ["games", "strategy"],
+  "icons": [
+    { "src": "lite-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "lite-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "lite-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

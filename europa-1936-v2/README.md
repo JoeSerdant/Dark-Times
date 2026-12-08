@@ -1,25 +1,49 @@
 # Dark Times
 
 Velká strategie 1936–1945 na celém světě ve stylu **Hearts of Iron IV** (dříve „Evropa 1936 – 2. generace“).
-Nová hra od základů: vlastní kód, vlastní mapa (generovaná z veřejných geodat Natural Earth), vlastní texty a grafika.
+Vlastní kód, vlastní mapa (z veřejných geodat Natural Earth), vlastní texty, ikony, vlajky a hudba. Hraje se v prohlížeči na počítači,
+na telefon a tablet je zjednodušená **Dark Times lite**.
 
-**Stav: milník M105 – výzkum s kreslenými ikonami a sedm oken jako panel vlevo nad mapou (vláda, diplomacie, rozhodnutí, zpravodajství, doktríny, logistika, letectvo); předtím M104 – výroba jako v HOI4: kreslené ikony výzbroje, řada továren u linky a zásobník volných továren s přetahováním; předtím M103 – stavby jako v HOI4 (volba budovy a klikání na státy na mapě), barevné linie front a šípy útoku armád na mapě, přiblížení stromu cílů; předtím M102 – armády jako v HOI4: lišta karet armád s portréty velitelů, rozkazy ikonami a výběr divizí jako mřížka mini karet; předtím M101 – odezva hry: velký pruh při splnění cíle a výzkumu, noviny ze světa s ilustracemi, ilustrované události, bliknutí hodnot a přehlednější lišta oken; předtím M100 – 2319 národních cílů s alternativními politickými cestami pro všechny země (návrat koruny, rudá revoluce, nový řád…) a větví modernizace; předtím M99 – sovětské ofenzivy 1943–1945 dojdou do Berlína (soustředění záloh, střídání armád, stálý druhý sled); předtím M98 – 1066 národních cílů (velmoci 73–88), návrhář tanků, lodí a letadel (13 typů, 41 modulů, okno Konstrukční kancelář), 149 technologií v osmi oborech a konec války v Evropě kapitulací Německa v roce 1945; předtím M95 mírová konference ve stylu HOI4.** Hotové je: mapa (2895 provincií, 393 moří, 527 států, 35 zemí), čas a vlastnictví, hlavní menu, výběr země, horní lišta, mapové režimy (včetně zásobování),
-minimapa a panel s údaji o oblasti (M17) a **pozemní armáda**: divize ze šablon (vlastní návrhář), výzbroj a lidská síla, výcvik, velitelé, armády a skupiny armád, plány (Hájit oblast, Linie fronty),
-rozkazy, zásobování, boj s šířkou fronty, terénem a organizací a počáteční rozmístění všech zemí. Války se zatím vyhlašují z karty oblasti (dočasně).
-A od M19 **průmysl**: státy se sloty podle velikosti, civilní a vojenské továrny, fronta staveb, výrobní linky výzbroje s efektivitou, suroviny (ocel, hliník, ropa, wolfram, chrom, guma), obchodní smlouvy, spotřební zboží a vylepšování infrastruktury (zlepšuje pochod i zásobování). Výroba plní sklady výzbroje, ze kterých se nabírají divize.
-A od M20 **výzkum**: 39 technologií v pěti oborech, sloty, předstih před historickým rokem, úrovně výzbroje (silnější divize za dražší výrobu), odemykání jednotek (mechanizovaná pěchota, střední a těžké tanky, spojovací a logistické roty, nemocnice) a bonusy průmyslu.
-Rozhodnutí a diplomacie přicházejí v dalších milnících (viz `SPEC.md`, § 8).
+**Verze 1.0 – hotová hra.** Povedete jednu z 88 zemí od 1. ledna 1936 do konce války:
+
+- **Svět 1936** – 5 060 provincií, 1 132 států, moře, řeky, průplavy a hranice roku 1936 po skutečných provinciích; počasí, den a noc, mlha války.
+- **Armáda** – divize ze šablon, velitelé, armády a skupiny armád, fronty a plány útoku, zásobování a logistika, obklíčení, pevnosti.
+- **Průmysl a výzkum** – továrny a stavby, výrobní linky, suroviny a obchod, 159 technologií, doktríny a konstrukční kancelář (tanky, lodě, letadla).
+- **Politika** – zákony, poradci, ideologie, 272 rozhodnutí, 344 událostí a stromy národních cílů s alternativními cestami (69 603 cílů).
+- **Diplomacie** – bloky, garance, vyhlášení války, kapitulace, mírová konference a loutky; námořnictvo, konvoje a letectvo.
+- **AI** hraje stejnými příkazy jako hráč a drží se historie (Polsko 1939, Francie 1940, Barbarossa 1941 … Japonsko 1945), dokud do ní nezasáhnete.
+- **Pohodlí** – ukládání (ruční sloty, rychlé, automatické a záchranné po chybě), průvodce, úspěchy, noviny ze světa, zvuky a hudba,
+  instalace jako aplikace a hra **bez internetu** po prvním načtení. Okno **O hře** v hlavním menu ukáže obsah v číslech, zdroje a licence.
+
+### Jak začít
+
+**Nová hra** → vyberte zemi → **Začít hru**. Čas spustíte mezerníkem (rychlost + a −), okna otevírají ikony v horní liště nebo klávesy (viz Ovládání).
+Na začátku vede **průvodce** (10 kroků: čas, mapa, stavby, výroba, výzkum, národní cíl, nábor, armáda, diplomacie a doktríny). Nápověda je pod F1.
 
 ## Spuštění
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 478 testů
+npm test           # celá sada testů (vitest)
 npm run build      # kontrola vstupů (check-build.mjs) + produkční build do dist/
 ```
 
 `src/data/world.json` je hotový svět. Přegenerovat ho (≈ 20 s) jde příkazy `npm run world:fetch` (jednou, stáhne geodata) a `npm run world`.
+Ikony aplikace (`public/icon*.png`, `public/lite-*.png`, `icon.svg`) kreslí `npm run icons` (`tools/icons.mjs`).
+
+## Instalace a hra bez internetu
+
+Hotový web obsahuje manifest (`manifest.webmanifest`, pro lite `lite.webmanifest`) a service worker `sw.js`, který build vyrobí ze šablony `src/pwa/sw.js`.
+Po prvním načtení se hra uloží do prohlížeče a běží i bez připojení. V Chromu a Edgi ji nainstalujete ikonou v adresním řádku, na iPhonu
+**Sdílet → Přidat na plochu**. Stránky se načítají ze sítě napřed, takže po nasazení nové verze ji hráč dostane při dalším otevření.
+Service worker funguje jen přes `https://` (nebo `localhost`); otevřený soubor `index.html` z disku hru spustí bez něj.
+
+## Dark Times lite
+
+Zjednodušená verze pro telefon a tablet v jediném souboru `public/lite.html` (bez buildu, bez knihoven): fronty, výroba, dobývání,
+aliance a obklíčení na jedno klepnutí. Otevře se tlačítkem **Verze pro mobil** v hlavním menu; na telefonu ji hlavní menu nabídne samo.
+Lite má vlastní ikonu a dá se nainstalovat zvlášť; z jejího menu vede odkaz zpět na plnou verzi.
 
 ## Nasazení na web
 
@@ -30,6 +54,7 @@ Hra je statický web, žádný server k ní není potřeba. Dvě cesty:
    `src/main.jsx` jako soubor `src\main.jsx` v kořeni – a ověří, že jsou všechny potřebné soubory. Chybí-li něco, log vypíše, co v adresáři skutečně je (`npm run check:inputs` totéž udělá lokálně).
 2. **Nahrát hotový web** – `npm run build` vytvoří **plochou** složku `dist/` (žádné podsložky, relativní cesty), takže běží v kořeni domény i v podsložce a přežije i poškozené vnořené cesty.
    Její obsah nahraj na libovolný statický hosting (Vercel: `npx vercel --prod` uvnitř složky `dist`; Netlify Drop; GitHub Pages). Server pak nic nesestavuje.
+   Ve složce je i `lite.html`, `sw.js`, oba manifesty a ikony – nahrávej ji celou, jinak nebude fungovat instalace a hra bez internetu.
 
 Hláška `Failed to resolve /src/main.jsx from …/index.html` znamená, že v nasazení chybí `src/main.jsx` (nebo celá složka `src`) – u Vercelu to ukáže záložka **Source** u nasazení.
 Nejspolehlivěji se nahrává oficiálním nástrojem (`npx vercel --prod`), který cesty převádí správně.
@@ -111,7 +136,9 @@ nebo – nejjednodušeji – obsah hotové složky `web/` z balíčku s přípon
 
 Mapa má reliéf terénu, moře podle hloubky, zlatou záři hranic vaší země, ztmavení oblastí mimo dohled a střídání dne a noci (v noci svítí města); vše vypnete v nabídce (Esc) přepínačem **Efekty mapy**.
 
-Nabídka (Esc) → **Uložit hru** / **Načíst hru**, nebo **Načíst hru** v hlavním menu. K dispozici je pět ručních slotů, **rychlé uložení** (F6, načtení F9) a **automatické uložení** jednou za herní měsíc. Uložené hry žijí v úložišti prohlížeče (`localStorage`) a platí jen pro stejnou verzi hry.
+Nabídka (Esc) → **Uložit hru** / **Načíst hru**, nebo **Načíst hru** v hlavním menu. K dispozici je pět ručních slotů, **rychlé uložení** (F6, načtení F9) a **automatické uložení** jednou za herní měsíc. Uložené hry žijí v úložišti prohlížeče (IndexedDB) a platí jen pro stejnou verzi hry.
+
+Kdyby hra narazila na chybu, čas se zastaví a otevře se okno, ze kterého rozehranou hru uložíte do slotu **Záchranné uložení**, zkusíte pokračovat nebo zkopírujete hlášení chyby.
 
 ### Jak na letectvo
 
@@ -143,7 +170,8 @@ Okupované státy mají **odboj** a **poddajnost** (mapové režimy 9 a 0). Podd
 
 ### Kurzory a zvuky
 
-Hra má vlastní kurzory (šipka, ruka na tlačítkách, dlaň při posunu mapy, zaměřovač na minimapě) a krátké syntetizované zvuky (kliknutí, oznámení, událost, válka, konec hry). Zvuk vypnete v nabídce (Esc).
+Hra má vlastní kurzory (šipka, ruka na tlačítkách, dlaň při posunu mapy, zaměřovač na minimapě), krátké syntetizované zvuky (kliknutí, oznámení, událost, válka, konec hry)
+a vlastní generativní **hudbu** (smyčcové plochy, lesní roh, za války tympány; mění se s válkou a mírem). Zvuk i hudbu a jejich hlasitost nastavíte v nabídce (Esc), hudbu i v hlavním menu.
 
 ### Cíl hry a konec
 
@@ -182,5 +210,6 @@ Panel **Zprávy** (L) ukazuje války, mír, kapitulace, bloky a tvoje dokončen�
 
 ## Licence dat a písem
 
-Hranice a města vycházejí z veřejných dat **Natural Earth** (public domain). Písma Jost a Barlow Semi Condensed jsou pod licencí SIL OFL (balíčky `@fontsource`).
+Hranice a města vycházejí z veřejných dat **Natural Earth** (public domain). Písma Jost a Barlow Semi Condensed jsou pod licencí SIL OFL (balíčky `@fontsource`),
+React a Vite pod licencí MIT. Zvuky a hudba se syntetizují v prohlížeči. Hra je fanouškovská a není spojena s autory ani vydavateli jiných her.
 Z Hearts of Iron IV se nepoužívá žádná mapa, text ani data; jeho soubory posloužily jen jako technická dokumentace mechanik.

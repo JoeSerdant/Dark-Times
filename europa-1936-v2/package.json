@@ -1,7 +1,7 @@
 {
   "name": "dark-times",
   "private": true,
-  "version": "0.3.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "world:fetch": "node tools/fetchGeodata.js",
     "world": "node tools/generateWorld.js",
     "world:preview": "node tools/previewWorld.js",
+    "icons": "node tools/icons.mjs",
     "sim": "vitest run --config sim/vitest.config.js"
   },
   "dependencies": {

@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Dark Times lite</title>
+<meta name="description" content="Dark Times lite – zjednodušená válečná strategie pro telefon a tablet: rozděl armádu mezi fronty, vyráběj divize a dobyj celý kontinent.">
+<link rel="manifest" href="lite.webmanifest">
+<link rel="icon" href="lite-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="lite-apple-touch-icon.png">
 <style>
 /* ===== ZÁKLADNÍ VZHLED ===== */
 :root{--bg:#0b1322;--panel:rgba(14,22,36,.94);--line:rgba(255,255,255,.12);--txt:#eef2f7;--muted:#9fb0c6;--acc:#f2c14e;--blue:#3d7ef5;--red:#ff5a4a;--green:#4ad07a}
@@ -83,6 +87,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .title{font-size:34px;font-weight:900;letter-spacing:1px;text-align:center;margin:4px 0 2px;background:linear-gradient(#ffe08a,#e08a1e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4a2a00)}
 .tag{text-align:center;color:var(--muted);margin-bottom:16px;font-size:14px}
 .mcard .bigbtn{display:block;width:100%;max-width:none;margin:10px 0}
+.mcard a.bigbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.mver{text-align:center;margin-top:12px;font-size:12px;color:var(--muted)}
 .seg{display:flex;gap:6px;margin:6px 0 12px}
 .seg button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:13px;padding:4px}
 .seg button.sel{border-color:var(--acc);background:rgba(242,193,78,.16)}
@@ -1024,7 +1030,11 @@ function drawBadge(E,b,st,f,pulse){
     ctx.setLineDash(war?[]:[4,3]);ctx.lineWidth=2;ctx.strokeStyle=war?'#ff6a5a':'rgba(255,255,255,.85)';ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#fff';ctx.font='900 18px system-ui,sans-serif';ctx.fillText('+',x,y+1);
     ctx.font='800 10px system-ui,sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
-    const lb=war?'VÁLKA':'mír';ctx.strokeText(lb,x,y-24);ctx.fillText(lb,x,y-24);
+    // štítek s podkladem (1.0): čitelný i přes název země
+    const lb=war?'VÁLKA':'mír',tw=ctx.measureText(lb).width+10;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x-tw/2,y-31,tw,14,7);else ctx.rect(x-tw/2,y-31,tw,14);
+    ctx.fillStyle=war?'rgba(90,16,14,.94)':'rgba(20,27,40,.9)';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=war?'#ff6a5a':'rgba(255,255,255,.45)';ctx.stroke();
+    ctx.fillStyle='#fff';ctx.fillText(lb,x,y-24);
     hits.push({x,y,r:28,E,f:null});
   }
 }
@@ -1645,6 +1655,13 @@ function fsUpdate(){const on=fsActive();$('bFs').textContent=on?'🗗':'⛶';$('
 document.addEventListener('fullscreenchange',fsUpdate);document.addEventListener('webkitfullscreenchange',fsUpdate);
 window.addEventListener('orientationchange',()=>setTimeout(resize,250));
 
+/* ---------- INSTALACE A HRA BEZ INTERNETU (1.0) ---------- */
+// Service worker vzniká při sestavení plné hry (dist/sw.js); registruje se, jen když opravdu existuje (při vývoji ne).
+const LITE_VERSION='1.0';
+// vlastní registrace s rozsahem lite.html: service worker si pak uloží jen soubory lite, ne celou plnou hru (~6 MB)
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>{
+  fetch('./sw.js',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok&&/javascript/.test(r.headers.get('content-type')||''))navigator.serviceWorker.register('./sw.js',{scope:'./lite.html'}).catch(()=>{})}).catch(()=>{})});
+
 /* ---------- UKLÁDÁNÍ ---------- */
 const SAVE='darktimes_lite_save_v1'; // v2: války mezi všemi státy
 function saveGame(silent){if(!G||G.over)return;try{
@@ -1696,7 +1713,9 @@ function renderMenu(){
   <div class="row" style="margin-top:4px"><input id="mName" maxlength="28" placeholder="Tvá republika" style="flex:1;min-width:0;height:50px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font:700 16px system-ui;padding:0 12px;user-select:text;-webkit-user-select:text"><button class="ibtn" id="mDice" style="width:50px;height:50px" title="Náhodný název">🎲</button></div>
   <button class="bigbtn gold" id="mNew">⚔️ Nová hra</button>
   <div class="row"><button class="bigbtn gray" id="mHelp">❓ Jak hrát</button><button class="bigbtn gray" id="mSnd"></button></div>
-  <button class="bigbtn gray" id="mFs"></button>`;
+  <button class="bigbtn gray" id="mFs"></button>
+  <a class="bigbtn gray" id="mFull" href="./">🖥️ Plná verze Dark Times<small>velká strategie 1936–1945 pro počítač</small></a>
+  <div class="mver">Dark Times lite ${LITE_VERSION}</div>`;
   const sc=$('mScen');for(const k in SCEN){const b=document.createElement('button');b.innerHTML=`${SCEN[k].label}<br><span class="muted" style="font-size:11px">${SCEN[k].desc}</span>`;b.classList.toggle('sel',k===selScen);b.onclick=()=>{selScen=k;sfx('click');renderMenu()};sc.appendChild(b)}
   const dc=$('mDiff');for(const k in DIFF){const b=document.createElement('button');b.textContent=DIFF[k].label;b.classList.toggle('sel',k===selDiff);b.onclick=()=>{selDiff=k;sfx('click');renderMenu()};dc.appendChild(b)}
   const cg=$('mCls');for(const k in PCLS){const b=document.createElement('button');b.innerHTML=`<b>${PCLS_ICON(k)}</b>${PCLS_NAME(k)}`;b.classList.toggle('sel',k===selCls);b.onclick=()=>{selCls=k;try{localStorage.setItem('zf_cls',k)}catch(_){}sfx('click');renderMenu()};cg.appendChild(b)}
