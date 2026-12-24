@@ -1,6 +1,6 @@
 // Háčky pro hlavní smyčku hry a klávesové zkratky.
 import { useEffect } from 'react';
-import { hoursForElapsed, togglePause, changeSpeed, getWorld, confFor, SPEEDS } from '../engine/index.js';
+import { hoursForElapsed, togglePause, changeSpeed, getWorld, getRawWorld, confFor, SPEEDS } from '../engine/index.js';
 import { createClock, backlogMax } from './clock.js';
 import { gameStore, uiStore } from './store.js';
 import {
@@ -15,6 +15,7 @@ import { autoSaveHours } from './saves.js';
 import { notifyMode } from './notify.js';
 import { reportCrash } from './crash.js';
 import { frameGate, budgetScale } from './pace.js';
+import { createHost, workerAllowed } from './engineHost.js';
 const BANNER_ONLY = new Set(['focus', 'tech', 'doctrine']);   // M101: tyhle ohlásí jen velký pruh
 
 const FRAME_BUDGET_MS = [0, 10, 10, 12, 14, 16];   // F2: kolik ms ze snímku smí počítat engine podle rychlosti (zbytek patří mapě a rozhraní)
@@ -22,43 +23,83 @@ const FRAME_BUDGET_MS = [0, 10, 10, 12, 14, 16];   // F2: kolik ms ze snímku sm
 const whenIdle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => fn(), { timeout: 2000 }) : setTimeout(fn, 0));
 
 /** Smyčka času: z reálného času počítá herní hodiny podle rychlosti a posouvá stav. Běží jen na obrazovce hry. */
+/** Po převzetí nového stavu (z vlákna enginu i ze smyčky hlavního vlákna): úspěchy a automatické uložení jednou za herní den. */
+function afterStep(prev, cur) {
+  if (!cur.player || Math.floor(cur.tick / 24) === Math.floor(prev.tick / 24)) return;
+  checkAchievements(cur);   // M86: úspěchy jednou za herní den
+  const every = autoSaveHours();   // F3: interval podle volby hráče (týden / měsíc / rok / vypnuto)
+  if (every && Math.floor(cur.tick / every) !== Math.floor(prev.tick / every)) whenIdle(() => autoSave(cur));   // F2: na pozadí, chyba se ohlásí
+}
+
+/**
+ * O3: jedno vlákno enginu pro celou aplikaci (Web Worker), nebo null, když ho prostředí nedovolí.
+ * Při selhání vlákna se zavolá `onWorkerFail` (smyčka hry přejde na výpočet v hlavním vlákně).
+ */
+let host = null, onWorkerFail = null;
+function engineHost() {
+  if (host || !workerAllowed()) return host;
+  host = createHost({
+    store: gameStore,
+    makeWorker: () => new Worker(new URL('../worker/engine.worker.js', import.meta.url), { type: 'module' }),
+    world: import.meta.env.PROD ? getRawWorld() : null,   // vývojový server dá vláknu svět sám; sestavený balíček vlákna ho nemá
+    onState: afterStep,
+    onCrash: (err) => reportCrash(err, 'krok hry'),
+    onFail: (why) => { if (onWorkerFail) onWorkerFail(why); },
+    stats: { push: (ms, ops) => { const d = globalThis.__e1936; if (d) { (d.applyMs ||= []).push(ms); (d.applyOps ||= []).push(ops); } } },   // ladicí režim: převzetí stavů
+  });
+  return host;
+}
+
+/** Smyčka hry v hlavním vlákně (bez vlákna enginu): hodiny s rozpočtem času na snímek. Vrací funkci, která ji zastaví. */
+function mainLoop() {
+  let raf = 0, last = performance.now(), carry = 0;
+  const clock = createClock();   // F2: hodiny se počítají s rozpočtem času na snímek (půlnoc se rozloží do více snímků)
+  const gate = frameGate();      // O2: omezení snímků (testovací mód, volba Výkon) – engine pak dostane úměrně delší rozpočet
+  const frame = (t) => {
+    raf = requestAnimationFrame(frame);
+    if (!gate(t)) return;
+    const dt = Math.min(250, Math.max(0, t - last));      // po uspání karty se čas nepřeskakuje
+    last = t;
+    const prev = gameStore.getState();
+    if (prev.paused) { clock.reset(); carry = 0; return; }   // pauza zastaví i rozpracovanou hodinu
+    const { hours, carry: c } = hoursForElapsed(prev, dt, carry);
+    carry = c;
+    if (hours > 0) clock.add(hours, backlogMax(SPEEDS[prev.speed] || 0));
+    if (!clock.pending) return;
+    const t0 = performance.now();
+    let cur;
+    try {
+      cur = clock.run(prev, () => performance.now(), t + (FRAME_BUDGET_MS[prev.speed] || 12) * budgetScale());
+    } catch (err) {   // 1.0: chyba v kroku hry – čas se zastaví a otevře se okno chyby se záchranným uložením
+      clock.reset(); carry = 0;
+      reportCrash(err, 'krok hry');
+      return;
+    }
+    const dbg = globalThis.__e1936;   // ladicí režim (?debug): čas enginu ve snímcích pro měření plynulosti
+    if (dbg) { const a = dbg.loopMs || (dbg.loopMs = []); a.push(performance.now() - t0); if (a.length > 5000) a.splice(0, 1000); }
+    if (cur === prev) return;
+    gameStore.setState(cur);
+    afterStep(prev, cur);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(raf);
+}
+
 export function useGameLoop(active) {
   useEffect(() => {
     if (!active) return undefined;
-    let raf = 0, last = performance.now(), carry = 0;
-    const clock = createClock();   // F2: hodiny se počítají s rozpočtem času na snímek (půlnoc se rozloží do více snímků)
-    const gate = frameGate();      // O2: omezení snímků (testovací mód, volba Výkon) – engine pak dostane úměrně delší rozpočet
-    const frame = (t) => {
-      raf = requestAnimationFrame(frame);
-      if (!gate(t)) return;
-      const dt = Math.min(250, Math.max(0, t - last));      // po uspání karty se čas nepřeskakuje
-      last = t;
-      const prev = gameStore.getState();
-      if (prev.paused) { clock.reset(); carry = 0; return; }   // pauza zastaví i rozpracovanou hodinu
-      const { hours, carry: c } = hoursForElapsed(prev, dt, carry);
-      carry = c;
-      if (hours > 0) clock.add(hours, backlogMax(SPEEDS[prev.speed] || 0));
-      if (!clock.pending) return;
-      const t0 = performance.now();
-      let cur;
-      try {
-        cur = clock.run(prev, () => performance.now(), t + (FRAME_BUDGET_MS[prev.speed] || 12) * budgetScale());
-      } catch (err) {   // 1.0: chyba v kroku hry – čas se zastaví a otevře se okno chyby se záchranným uložením
-        clock.reset(); carry = 0;
-        reportCrash(err, 'krok hry');
-        return;
-      }
-      const dbg = globalThis.__e1936;   // ladicí režim (?debug): čas enginu ve snímcích pro měření plynulosti
-      if (dbg) { const a = dbg.loopMs || (dbg.loopMs = []); a.push(performance.now() - t0); if (a.length > 5000) a.splice(0, 1000); }
-      if (cur === prev) return;
-      gameStore.setState(cur);
-      if (cur.player && Math.floor(cur.tick / 24) !== Math.floor(prev.tick / 24)) checkAchievements(cur);   // M86: úspěchy jednou za herní den
-      if (cur.player && Math.floor(cur.tick / 24) !== Math.floor(prev.tick / 24)) {   // F3: interval podle volby hráče (týden / měsíc / rok / vypnuto)
-        const every = autoSaveHours();
-        if (every && Math.floor(cur.tick / every) !== Math.floor(prev.tick / every)) whenIdle(() => autoSave(cur));   // F2: na pozadí, chyba se ohlásí
-      }
-    };
-    raf = requestAnimationFrame(frame);
+    let stopMain = null, stopWorker = null;
+    const dbg = globalThis.__e1936;
+    const useMain = () => { if (!stopMain) stopMain = mainLoop(); if (dbg) dbg.engineMode = 'main'; };
+    const h = engineHost();
+    if (h && h.start()) {   // O3: herní čas počítá vlákno enginu, hlavní vlákno jen kreslí
+      if (dbg) { dbg.engineMode = 'worker'; dbg.worker = h; }
+      const vis = () => h.hold(typeof document !== 'undefined' && document.hidden);
+      document.addEventListener('visibilitychange', vis);
+      vis();
+      onWorkerFail = () => { stopWorker && stopWorker(); stopWorker = null; useMain(); };
+      stopWorker = () => { document.removeEventListener('visibilitychange', vis); h.stop(); onWorkerFail = null; };
+    } else useMain();
     // M101: oznámení z deníku – po každé změně stavu (běh času i akce hráče, např. vyhlášení války) se ohlásí nové záznamy;
     // po načtení hry nebo skoku v čase se jen srovná ukazatel (staré záznamy se znovu neohlašují)
     let seen = gameStore.getState().log.n, lastTick = gameStore.getState().tick;
@@ -73,7 +114,7 @@ export function useGameLoop(active) {
       announceLog(cur, cur.log.items.filter((e) => e.id > from));
     };
     const off = gameStore.subscribe(announce);
-    return () => { cancelAnimationFrame(raf); off(); };
+    return () => { if (stopWorker) stopWorker(); if (stopMain) stopMain(); off(); };
   }, [active]);
 }
 

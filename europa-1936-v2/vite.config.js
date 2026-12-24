@@ -39,9 +39,30 @@ function serviceWorker() {
   };
 }
 
+/**
+ * O3: v balíčku vlákna enginu se data světa nahradí objektem, který vlákno naplní daty od hlavního vlákna (zpráva `init`),
+ * aby se 4 MB světa nestahovaly a neukládaly dvakrát. Engine se ve vlákně načítá až potom (dynamický import).
+ */
+export function worldStub() {
+  const ID = '\0dt-world-stub';
+  return {
+    name: 'dark-times-world-stub',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!importer || !/[\\/]data[\\/]world\.json$/.test(path.resolve(path.dirname(importer), source))) return null;
+      return ID;
+    },
+    load(id) { return id === ID ? 'export default (globalThis.__DT_RAW_WORLD__ ||= {});' : null; },
+  };
+}
+
 export default defineConfig({
   base: './',                                   // relativní cesty k souborům: web funguje v kořeni domény i v podsložce (Vercel, GitHub Pages, jakýkoli statický hosting)
   plugins: [react(), serviceWorker()],
+  worker: {
+    format: 'es',                       // O3: vlákno enginu je modul (engine se v něm načte až s daty světa)
+    plugins: () => [worldStub()],
+  },
   build: {
     assetsDir: '',                      // plochý výstup: všechno vedle index.html, bez podsložek – hotový web přežije i nahrávací nástroj, který poškozuje vnořené cesty
     chunkSizeWarningLimit: 8000,        // svět (provincie, státy, hranice) je jeden velký JSON v balíčku

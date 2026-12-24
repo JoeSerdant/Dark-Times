@@ -17,6 +17,8 @@ export function testUrl(base, opts = {}) {
     if (fps !== undefined && fps !== '') u.searchParams.set('fps', String(fps));
     if (res !== undefined && res !== '') u.searchParams.set('res', String(res));
   }
+  const worker = opts.worker ?? process.env.WORKER;   // O3: WORKER=0 → hra bez vlákna enginu (smyčka v hlavním vlákně)
+  if (worker === '0' || worker === false) u.searchParams.set('worker', '0');
   return u.href;
 }
 
