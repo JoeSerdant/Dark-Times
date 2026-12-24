@@ -1,7 +1,7 @@
 // Měření plynulosti v prohlížeči (F2 A2): načte válečný stav (snímek ze `sim/out/`, viz `npm run sim -- perf`), nechá běžet čas při rychlosti 3 a 5
 // a vypíše herní dny za sekundu a délky snímků (medián, p95, nejdelší, počet nad 50 ms). Potřebuje běžící `npm run dev` (URL, výchozí :5173).
 // Použití: SNAP=sim/out/snap-7-2160.json URL=http://localhost:5179/ node tools/perf-browser.mjs [sekund]   (PROF=soubor.cpuprofile uloží profil CPU rychlosti 5)
-// O2: TEST=1 změří hru v testovacím módu (?test; FPS=…, RES=… jako v tools/testmode.mjs), jinak běžnou hru.
+// O2: TEST=1 změří hru v testovacím módu (?test; FPS=…, RES=… jako v tools/testmode.mjs), jinak běžnou hru. O3: WORKER=0 bez vlákna enginu.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { testUrl } from './testmode.mjs';
@@ -41,7 +41,7 @@ await page.evaluate(() => {
 });
 
 async function run(speed) {
-  await page.evaluate((sp) => { const { gameStore, engine } = window.__e1936; gameStore.setState(engine.setSpeed({ ...gameStore.getState(), paused: false }, sp)); window.__fr = []; window.__map = []; window.__units = []; window.__set = []; window.__e1936.loopMs = []; window.__t0 = gameStore.getState().tick; }, speed);
+  await page.evaluate((sp) => { const { gameStore, engine } = window.__e1936; gameStore.setState(engine.setSpeed({ ...gameStore.getState(), paused: false }, sp)); window.__fr = []; window.__map = []; window.__units = []; window.__set = []; window.__e1936.loopMs = []; window.__e1936.applyMs = []; window.__e1936.applyOps = []; window.__t0 = gameStore.getState().tick; }, speed);
   const t0 = Date.now();
   while (Date.now() - t0 < SECS * 1000) {
     await page.waitForTimeout(400);
@@ -62,7 +62,9 @@ async function run(speed) {
     const fr = window.__fr.slice(3), s = fr.slice().sort((a, b) => a - b), g = window.__e1936.gameStore.getState();
     const q = (a, k) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(b.length * k))] : 0; };
     return { dps: (g.tick - window.__t0) / 24 / secs, n: fr.length, med: s[s.length >> 1], p95: s[Math.floor(s.length * 0.95)], max: s[s.length - 1], over50: fr.filter((x) => x > 50).length, date: window.__e1936.engine.formatDate(g.tick),
-      eng: `engine ve snímku p95 ${q(window.__e1936.loopMs || [], 0.95).toFixed(0)} ms, nejvíc ${q(window.__e1936.loopMs || [], 1).toFixed(0)} ms`,
+      eng: window.__e1936.engineMode === 'worker'   // O3: hlavní vlákno engine nepočítá, jen přebírá rozdíly stavu
+        ? `engine ve vlákně; převzetí stavu ${(window.__e1936.applyMs || []).length}× p95 ${q(window.__e1936.applyMs || [], 0.95).toFixed(0)} ms (operací p95 ${q(window.__e1936.applyOps || [], 0.95).toFixed(0)})`
+        : `engine ve snímku p95 ${q(window.__e1936.loopMs || [], 0.95).toFixed(0)} ms, nejvíc ${q(window.__e1936.loopMs || [], 1).toFixed(0)} ms`,
       map: `mapa ${window.__map.length}× p95 ${q(window.__map, 0.95).toFixed(0)} ms (z toho jednotky p95 ${q(window.__units, 0.95).toFixed(0)} ms), nejvíc ${q(window.__map, 1).toFixed(0)} ms`, set: `změna stavu (React) p95 ${q(window.__set, 0.95).toFixed(0)} ms, nejvíc ${q(window.__set, 1).toFixed(0)} ms` };
   }, SECS);
 }
