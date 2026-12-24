@@ -9,9 +9,11 @@ import {
   createCamera, resizeCamera, zoomAt, panBy, screenToWorld, clampCamera, lerpView, fitZoom, MAX_ZOOM, nearX,
 } from './camera.js';
 import { pxOf } from './sun.js';
+import { pace, onPace, frameGate } from '../pace.js';
 
 const CZ_SAMPLE = 'ěščřžýáíéúůňťďĚŠČŘŽÝÁÍÉÚŮŇŤĎ';
 const GAME_REDRAW_MS = 100;   // F2: změny ve hře (jednotky, dobytí) překreslí mapu nejvýš 10× za sekundu; pohyb kamery hned
+const NIGHT_REDRAW_MS = 160;  // M91: den a noc se s postupem hodin překreslí nejvýš asi šestkrát za sekundu
 
 export class MapController {
   constructor() {
@@ -25,6 +27,7 @@ export class MapController {
     this.raf = 0;
     this.listeners = new Set();
     this.dpr = 1;
+    this.dprBase = 1;                             // hustota pixelů obrazovky (bez O2: podílu rozlišení z testovacího módu / volby Výkon)
     this.drift = null;
     this.pending = null;
     this.insets = { l: 0, r: 0, t: 0, b: 0 };     // plochy zakryté panely (v CSS pixelech) – pohledy se středí do zbytku
@@ -38,11 +41,14 @@ export class MapController {
     if (!mapEffectsOn()) this.renderer.setEffects(false);   // M91: uložená volba efektů mapy
     if (this.pending) this.applyPending();
     this.dirty = true;
+    const gate = frameGate();   // O2: omezení snímků (testovací mód, volba Výkon)
     const frame = (t) => {
       this.raf = requestAnimationFrame(frame);
-      this.step(t);
+      if (gate(t)) this.step(t);
     };
     this.raf = requestAnimationFrame(frame);
+    const offPace = onPace(() => this.applyPace());
+    this.applyPace();
     // písma se načítají líně; popisky v plátně se po načtení přemalují
     if (typeof document !== 'undefined' && document.fonts && document.fonts.load) {
       const wanted = [`600 20px ${FONT_DISPLAY}`, `500 20px ${FONT_DISPLAY}`, `500 14px ${FONT_TEXT}`, `600 14px ${FONT_TEXT}`];
@@ -51,7 +57,29 @@ export class MapController {
         this.dirty = true;
       });
     }
-    return () => { cancelAnimationFrame(this.raf); this.renderer = null; this.canvas = null; };
+    return () => { cancelAnimationFrame(this.raf); offPace(); this.renderer = null; this.canvas = null; };
+  }
+
+  /** O2: rozlišení mapy podle tempa kreslení (podíl hustoty pixelů); změna překreslí všechny dlaždice. */
+  applyPace() {
+    const dpr = this.dprBase * pace().res;
+    if (dpr !== this.dpr) { this.dpr = dpr; this.dirty = true; }
+  }
+
+  /** O2: slib, který se splní, až je mapa dokreslená (žádné čekající dlaždice ani rozpracovaný reliéf); nejdéle `maxMs`. */
+  whenDrawn(maxMs = 4000) {
+    return new Promise((resolve) => {
+      const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+      let calm = 0;
+      const check = () => {
+        const r = this.renderer;
+        const busy = !!r && (this.dirty || r.pending > 0 || (r.reliefJob && !r.relief && r.options.relief));
+        calm = busy ? 0 : calm + 1;
+        if (calm >= 2 || !r || performance.now() - t0 > maxMs) resolve(!busy);
+        else requestAnimationFrame(check);
+      };
+      requestAnimationFrame(check);
+    });
   }
 
   applyPending() {
@@ -66,7 +94,8 @@ export class MapController {
   }
 
   resize(cssW, cssH, dpr = 1) {
-    this.dpr = Math.min(2, dpr);
+    this.dprBase = Math.min(2, dpr);
+    this.dpr = this.dprBase * pace().res;
     resizeCamera(this.cam, cssW, cssH);
     this.dirty = true;
     this.emit();
@@ -88,8 +117,13 @@ export class MapController {
     }
     if (this.drift) this.stepDrift(t);
     if (this.gameDue && t - (this.gameAt || 0) >= GAME_REDRAW_MS) { this.gameDue = false; this.gameAt = t; this.dirty = true; }
+    if (this.nightDue && t - (this.nightAt || 0) > NIGHT_REDRAW_MS) { this.nightAt = t; this.dirty = true; }
     if (this.dirty && this.renderer) {
       this.dirty = false;
+      // kreslí se vždy s aktuálním stavem hry i hodinou: O2 – každé překreslení (i kamerou) splní čekající změny a posune oba intervaly,
+      // takže změna jednotek a změna hodiny těsně po sobě nevyvolají dvě překreslení
+      this.gameDue = false; this.nightDue = false;
+      this.gameAt = t; this.nightAt = t;
       this.renderer.draw(this.cam, this.dpr);
       if (this.renderer.pending) this.dirty = true;       // dlaždice, které se do rozpočtu snímku nevešly, se dokreslí v dalších
     }
@@ -107,7 +141,7 @@ export class MapController {
     else if (prev.ctrl !== game.ctrl) this.later();   // F2: dobytí provincie – nejvýš ~10× za sekundu (ve válce se mění skoro každou hodinu)
     else if (prev.tick !== game.tick && this.renderer.options.daynight) {   // M91: den a noc – překreslit s postupem hodin, nejvýš asi šestkrát za sekundu
       const now = typeof performance !== 'undefined' ? performance.now() : 0;
-      if (now - (this.nightAt || 0) > 160) { this.nightAt = now; this.dirty = true; }
+      if (now - (this.nightAt || 0) > NIGHT_REDRAW_MS) { this.nightAt = now; this.dirty = true; } else this.nightDue = true;   // O2: poslední hodina se dokreslí i po zastavení času
     }
     else if (this.renderer.showUnits && (prev.mil.divs !== game.mil.divs || prev.mil.battles !== game.mil.battles || prev.mil.wars !== game.mil.wars || prev.nav.fleets !== game.nav.fleets || prev.air.wings !== game.air.wings)) this.later();
   }

@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { testUrl, shot as shotOf, withFullQuality, TEST } from './testmode.mjs';   // O2: testovací mód (nízké FPS a rozlišení, snímky v plné kvalitě); TEST=0 vypne
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -31,10 +32,11 @@ const page = await browser.newPage({ viewport: { width: W, height: H } });
 const problems = [];
 page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
 page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-const shot = (n) => page.screenshot({ path: path.join(OUT, `smoke-${n}-${W}.png`) });
+const shot = (n) => shotOf(page, { path: path.join(OUT, `smoke-${n}-${W}.png`) });
 
 try {
-  await page.goto(`${BASE}/?debug=1`, { timeout: 15000 });
+  await page.goto(testUrl(BASE), { timeout: 15000 });
+  if (TEST) check('testovací mód: nízké FPS a rozlišení mapy', await page.evaluate(() => { const t = window.__e1936.test; return t.active && t.pace.fps > 0 && t.pace.res < 1; }));
   await page.waitForSelector('h1', { timeout: 15000 });
   check('hlavní menu se zobrazí', (await page.locator('h1').innerText()).toLowerCase().includes('dark times'));
   await page.waitForTimeout(1500);
@@ -138,7 +140,7 @@ try {
   await page.keyboard.press('1');
 
   // výkon: posun kamery přes mapu při průběžném kreslení (s vynuceným dokončením snímku)
-  const perf = await page.evaluate(() => {
+  const perf = await withFullQuality(page, () => page.evaluate(() => {   // O2: měří se v plné kvalitě (jako běžná hra)
     const m = window.__e1936.map; const r = m.renderer;
     const flush = () => r.ctx.getImageData(0, 0, 1, 1);
     m.cam.zoom = 1; m.cam.x = 900; m.cam.y = 900;
@@ -146,7 +148,7 @@ try {
     const t = []; for (let i = 0; i < 40; i++) { m.cam.x += 14; const t0 = performance.now(); r.draw(m.cam, m.dpr); flush(); t.push(performance.now() - t0); }
     t.sort((a, b) => a - b);
     return { median: t[20], worst: t[39] };
-  });
+  }));
   check('snímek při posunu', perf.median <= MAX_FRAME_MS, `medián ${perf.median.toFixed(1)} ms, nejhorší ${perf.worst.toFixed(1)} ms (limit ${MAX_FRAME_MS})`);
 
   await page.keyboard.press('Escape');
@@ -788,7 +790,7 @@ try {
   await page.waitForTimeout(150);
 
   // výkon vrstvy žetonů (čas příkazů v jednom snímku)
-  const unitsMs = await E(() => {
+  const unitsMs = await withFullQuality(page, () => E(() => {   // O2: v plné kvalitě
     const m = window.__e1936.map, r = m.renderer;
     const c0 = r.units.counters[0] || { x: 5100, y: 1950 };   // ZM1: zblízka nad žetony (v dálce se skrývají, měření by bylo prázdné)
     m.cam.zoom = 2; m.cam.x = c0.x; m.cam.y = c0.y;
@@ -796,7 +798,7 @@ try {
     const t = []; for (let i = 0; i < 30; i++) { r.draw(m.cam, m.dpr); t.push(r.stats.unitsMs); }
     t.sort((a, b) => a - b);
     return { median: t[15], shown: r.units.stats.shown, counters: r.units.stats.counters };
-  });
+  }));
   check('vrstva žetonů: čas kreslení', unitsMs.median <= 12, `${unitsMs.median.toFixed(1)} ms, zobrazeno ${unitsMs.shown} z ${unitsMs.counters} žetonů (limit 12)`);
 
   // řetěz Esc: úprava plánu → panel → výběr → herní menu

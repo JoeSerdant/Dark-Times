@@ -115,29 +115,29 @@ function supplyOf(ctx, o) {
   return r;
 }
 
-/** Kolik divizí jiných armád (a divizí bez armády) země `o` stojí v provinciích nebo do nich míří: Map(provincie → počet). Mezipaměť po armádách v kontextu. */
-function othersAt(ctx, o, armyId) {
+/**
+ * Kolik divizí jiných armád (a divizí bez armády) země `o` stojí v provinciích nebo do nich míří: `{ has(p), get(p) }` jako u Map(provincie → počet).
+ * Mezipaměť po zemích v kontextu (O2: součty po provinciích a armádách, pohled jen odečte vlastní armádu).
+ */
+export function othersAt(ctx, o, armyId) {
   if (!ctx.destMemo) ctx.destMemo = new Map();
   let all = ctx.destMemo.get(o);
-  if (!all) {   // provincie → Map(armáda → počet)
+  if (!all) {   // provincie → { n: celkem, by: Map(armáda → počet) }
     all = new Map();
     for (let id = 1; id < ctx.divs.length; id++) {
       const d = ctx.divs[id];
       if (!d || d.o !== o) continue;
       const p = d.path.length ? d.path[d.path.length - 1] : d.p;
       let m = all.get(p);
-      if (!m) { m = new Map(); all.set(p, m); }
-      m.set(d.army, (m.get(d.army) || 0) + 1);
+      if (!m) { m = { n: 0, by: new Map() }; all.set(p, m); }
+      m.n++;
+      m.by.set(d.army, (m.by.get(d.army) || 0) + 1);
     }
     ctx.destMemo.set(o, all);
   }
-  const out = new Map();
-  for (const [p, m] of all) {
-    let n = 0;
-    for (const [a, c] of m) if (a !== armyId) n += c;
-    if (n) out.set(p, n);
-  }
-  return out;
+  // O2: místo nové mapy pro každou armádu jen pohled – divize jiných armád = všechny − této armády (stejné počty)
+  const others = (p) => { const m = all.get(p); return m ? m.n - (m.by.get(armyId) || 0) : 0; };
+  return { has: (p) => others(p) > 0, get: (p) => others(p) || undefined };
 }
 
 function postsOf(ctx, army) {

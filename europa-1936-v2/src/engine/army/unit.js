@@ -42,7 +42,20 @@ function spiritTechMods(state, o) {
 /** Odvozené statistiky šablony divize. */
 /** Statistiky šablony včetně úrovně výzbroje jejího vlastníka (M20). */
 export const tplStats = (mil, tplId) => { const t = mil.tpl[tplId]; return deriveStats(t, mil.lv ? mil.lv[t.o] : null); };
-export const statsOf = (mil, d) => tplStats(mil, d.tpl);
+/**
+ * O2: rychlá cesta pro nejčastější dotaz (každá divize každou hodinu): poslední výsledek pro id šablony, platný jen pro tentýž objekt šablony
+ * i tutéž úroveň výzbroje – vrací přesně tentýž objekt jako `deriveStats` (ta se pamatuje podle týchž objektů).
+ */
+let fastMil = null, fast = [];
+export const statsOf = (mil, d) => {
+  if (mil !== fastMil) { fastMil = mil; fast = []; }
+  const id = d.tpl, t = mil.tpl[id], lv = mil.lv ? mil.lv[t.o] : null;
+  const e = fast[id];
+  if (e !== undefined && e.t === t && e.lv === lv) return e.s;
+  const s = deriveStats(t, lv);
+  fast[id] = { t, lv, s };
+  return s;
+};
 
 /** Postih zásobování 0–1 (po vyčerpání zásoby v batohu). */
 export const lackOf = (d) => (d.sg > 0 ? 0 : 1 - d.sup);

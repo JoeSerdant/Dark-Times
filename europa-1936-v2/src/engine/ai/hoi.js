@@ -9,7 +9,7 @@ import { hasWar, atWar, enemiesOf } from '../army/war.js';
 import { orderFleet, setFleetMission } from '../nav/commands.js';
 import { coastStatesOf, enemyMines, homeSeas, powerOf } from '../nav/core.js';
 import { setMission } from '../air/commands.js';
-import { stateKm, seasOfState } from '../air/core.js';
+import { stateKm, seasOfState, wingsOf } from '../air/core.js';
 import { orderRail, railBlock } from '../army/commands.js';
 import { isUnlocked } from '../research/core.js';
 import { build, buildFort, hasRail, provLevel } from '../industry/commands.js';
@@ -47,16 +47,30 @@ export function aiMines(state, o) {
   return setFleetMission(state.nav.fleets[i].p === sea ? state : orderFleet(state, i, sea), i, 'mine');
 }
 
+/** O2: cíle úderu na lodě země `o` v pořadí flotil (vlastní pobřežní státy u moří s nepřátelskou válečnou flotilou) – paměť podle flotil, válek a vlastníků států. */
+const navMemo = new WeakMap();
+function navTargets(state, o) {
+  const fleets = state.nav.fleets;
+  let m = navMemo.get(fleets);
+  if (!m || m.wars !== state.mil.wars || m.so !== state.stateOwner) { m = { wars: state.mil.wars, so: state.stateOwner, by: new Map() }; navMemo.set(fleets, m); }
+  let list = m.by.get(o);
+  if (!list) {
+    list = [];
+    for (const f of fleets) {
+      if (!f || !atWar(state.mil, o, f.o) || !powerOf(f.ships).atk) continue;
+      for (const s of coastStatesOf(f.p)) if (state.stateOwner[s] === o) list.push(s);
+    }
+    m.by.set(o, list);
+  }
+  return list;
+}
+
 /** Vlastní pobřežní stát v doletu z `base`, u jehož moře stojí nepřátelská flotila (cíl úderu na lodě); 0 = žádný. */
 export function navStrikeTarget(state, o, base, range) {
   let best = 0, bk = Infinity;
-  for (const f of state.nav.fleets) {
-    if (!f || !atWar(state.mil, o, f.o) || !powerOf(f.ships).atk) continue;
-    for (const s of coastStatesOf(f.p)) {
-      if (state.stateOwner[s] !== o) continue;
-      const km = stateKm(base, s);
-      if (km <= range && km < bk) { bk = km; best = s; }
-    }
+  for (const s of navTargets(state, o)) {
+    const km = stateKm(base, s);
+    if (km <= range && km < bk) { bk = km; best = s; }
   }
   return best;
 }
@@ -76,13 +90,30 @@ export function portStrikeTarget(state, o, base, range) {
   return best;
 }
 
+/** O2: vlastní státy země `o`, nad nimiž nepřítel létá údernou misi, v pořadí křídel – paměť podle křídel, válek a vlastníků států. */
+const intMemo = new WeakMap();
+function intTargets(state, o) {
+  const wings = state.air.wings;
+  let m = intMemo.get(wings);
+  if (!m || m.wars !== state.mil.wars || m.so !== state.stateOwner) { m = { wars: state.mil.wars, so: state.stateOwner, by: new Map() }; intMemo.set(wings, m); }
+  let list = m.by.get(o);
+  if (!list) {
+    list = [];
+    for (const wg of wings) {
+      if (!wg || !atWar(state.mil, o, wg.o) || !(wg.m === 'cas' || wg.m === 'bomb' || wg.m === 'nav' || wg.m === 'port') || state.stateOwner[wg.to] !== o) continue;
+      list.push(wg.to);
+    }
+    m.by.set(o, list);
+  }
+  return list;
+}
+
 /** Vlastní stát, nad kterým nepřítel létá údernou misi (cíl stíhání), nejbližší k základně `base` v doletu; 0 = žádný. */
 export function interceptTarget(state, o, base, range) {
   let best = 0, bk = Infinity;
-  for (const wg of state.air.wings) {
-    if (!wg || !atWar(state.mil, o, wg.o) || !(wg.m === 'cas' || wg.m === 'bomb' || wg.m === 'nav' || wg.m === 'port') || state.stateOwner[wg.to] !== o) continue;
-    const km = stateKm(base, wg.to);
-    if (km <= range && km < bk) { bk = km; best = wg.to; }
+  for (const s of intTargets(state, o)) {
+    const km = stateKm(base, s);
+    if (km <= range && km < bk) { bk = km; best = s; }
   }
   return best;
 }
@@ -91,8 +122,7 @@ export function interceptTarget(state, o, base, range) {
 export function aiAirMissions(state, o) {
   if (!hasWar(state.mil, o)) return state;
   let k = 0;
-  for (const wg of state.air.wings) {
-    if (!wg || wg.o !== o) continue;
+  for (const wg of wingsOf(state.air.wings, o)) {
     const range = PLANES[wg.t].range;
     if ((wg.m === 'nav' || wg.m === 'npat' || wg.m === 'kam') && !navStrikeTarget(state, o, wg.s, range)) { state = setMission(state, wg.id, null); continue; }   // cíl odplul – křídlo se vrátí k běžným misím (P19: i hlídky a sebeobětní útok)
     if (wg.t === 'nhl' || wg.t === 'nbo') {   // P19: námořní letouny (jen volná hra je vyrábí): hlídky a údery na lodě vždy, když je cíl

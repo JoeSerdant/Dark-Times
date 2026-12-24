@@ -20,9 +20,12 @@ import { mapController } from './ui/map/controller.js';
 import { gameStore, uiStore } from './ui/store.js';
 import * as engine from './engine/index.js';
 import { registerSW } from './pwa/register.js';
+import { testMode, testApi } from './ui/pace.js';
 
-// ladicí přístup z konzole a z automatických kontrol: otevřít s ?debug
-if (new URLSearchParams(window.location.search).has('debug')) window.__e1936 = { map: mapController, gameStore, uiStore, engine };
+// ladicí přístup z konzole a z automatických kontrol: otevřít s ?debug (O2: i v testovacím módu ?test – nízké FPS a rozlišení mapy, viz ui/pace.js)
+if (testMode() || new URLSearchParams(window.location.search).has('debug')) {
+  window.__e1936 = { map: mapController, gameStore, uiStore, engine, test: testApi(() => mapController.whenDrawn()) };
+}
 
 // zrnění mapy: jedna malá dlaždice šumu (bílé a černé tečky s nízkou průhledností) jako CSS proměnná; kreslí ji prohlížeč, ne plátno
 function makeGrain() {

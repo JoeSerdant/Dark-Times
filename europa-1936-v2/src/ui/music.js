@@ -2,6 +2,7 @@
 // občas melodie lesního rohu, za války tvrdší akordy, kratší takty a tympány. Nálada se volí před každým akordem (`getMood`),
 // takže se hudba po vyhlášení války nebo míru plynule změní. Zapnutí a hlasitost se pamatují v `localStorage`.
 import { audioContext } from './sound.js';
+import { testMode } from './pace.js';
 
 const KEY = 'e1936.music';
 const VOL_KEY = 'e1936.musicVol';
@@ -173,7 +174,7 @@ function tick() {
 
 /** Spustí hudbu po první akci uživatele (prohlížeče jinak zvuk nepustí). `mood` = funkce vracející 'menu' | 'peace' | 'war'. */
 export function initMusic(moodFn, win = typeof window === 'undefined' ? null : window) {
-  if (!win || !win.addEventListener) return () => {};
+  if (!win || !win.addEventListener || testMode()) return () => {};   // O2: testovací mód je bez zvuku (šetří procesor automatických kontrol)
   getMood = moodFn || getMood;
   const start = () => {
     if (!ctx) {

@@ -3,10 +3,11 @@
 // reach[p] · SUP_CAPACITY = zásoby za hodinu v provincii; divize dostanou poměr kapacity a spotřeby všech jednotek tamtéž.
 import { getWorld } from '../world.js';
 import { C } from './constants.js';
-import { geo, adjacency } from './geo.js';
+import { geo } from './geo.js';
 import { TERRAIN_RULES, RIVER, RIVER_BIG } from '../../data/army/terrain.js';
 import { riverKind } from '../rivers.js';
 import { Heap } from './heap.js';
+import { pathGraph } from './paths.js';
 import { editDiv } from './ctx.js';
 import { statsOf, modsOf } from './unit.js';
 import { friendsOf } from '../dip/accessCore.js';
@@ -67,18 +68,28 @@ export function flowDrop(w, g, infra, p, q, kind) {
   return (t.flow * (1 - C.SUP_INFRA_RELIEF * infra[q] / 5) + (rk === 2 ? RIVER_BIG.flow : rk === 1 ? RIVER.flow : 0)) * dist;
 }
 
-/** O1: neměnné části `flowDrop` pro každou hranu sousedství (terén cíle, řeka, vzdálenost) – stejný vzorec, jen bez opakovaného hledání. */
+/**
+ * O1/O2: neměnné části `flowDrop` (terén cíle, řeka, vzdálenost) pro každou hranu v typovaných polích souběžných s `pathGraph`
+ * (stejné hrany ve stejném pořadí, bez průlivů) – stejný vzorec, jen bez opakovaného hledání.
+ */
 const dropMemo = new WeakMap();
-function dropTable(w, g, adj) {
-  let t = dropMemo.get(adj);
-  if (!t) {
-    t = adj.map((es, p) => (es ? es.map((e) => {
-      const q = e.to, rk = riverKind(p, q, e.kind);
-      return { tf: TERRAIN_RULES[w.terrain[q]].flow, rf: rk === 2 ? RIVER_BIG.flow : rk === 1 ? RIVER.flow : 0, dist: Math.max(0.5, Math.min(1.6, g.distKm(p, q) / C.PROV_KM)) };
-    }) : es));
-    dropMemo.set(adj, t);
+export function dropGraph(w, g) {
+  const G = pathGraph(w);
+  let D = dropMemo.get(G);
+  if (!D) {
+    const n = G.to.length, tf = new Float64Array(n), rf = new Float64Array(n), dist = new Float64Array(n);
+    for (let p = 1; p <= w.L; p++) {
+      for (let k = G.start[p]; k < G.start[p + 1]; k++) {
+        const q = G.to[k], rk = riverKind(p, q, G.kind[k]);
+        tf[k] = TERRAIN_RULES[w.terrain[q]].flow;
+        rf[k] = rk === 2 ? RIVER_BIG.flow : rk === 1 ? RIVER.flow : 0;
+        dist[k] = Math.max(0.5, Math.min(1.6, g.distKm(p, q) / C.PROV_KM));
+      }
+    }
+    D = { start: G.start, to: G.to, tf, rf, dist };
+    dropMemo.set(G, D);
   }
-  return t;
+  return D;
 }
 
 function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null, railBuilt = null) {
@@ -91,8 +102,11 @@ function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null
   const truckK = log ? 1 + C.SUP_TRUCK_PEN * (1 - log.tk) : 1;               // S6: bez aut zásoby slábnou rychleji
   const built = hubs ? new Set(hubs) : null;   // F4c: postavené zásobovací uzly se chovají jako uzly železnice
   const fset = friends ? new Set(friends) : null;
-  const mine = (c) => c === o || (fset !== null && fset.has(c));   // vlastní nebo přátelské území
-  const g = geo(w), adj = adjacency(w), drops = dropTable(w, g, adj);
+  const mineArr = new Uint8Array(w.owners.length + 1);   // O2: vlastní nebo přátelské území jako pole podle země
+  mineArr[o] = 1;
+  if (fset) for (const f of fset) mineArr[f] = 1;
+  const mine = (c) => mineArr[c] === 1;
+  const g = geo(w), D = dropGraph(w, g), { start: eStart, to: eTo, tf: eTf, rf: eRf, dist: eDist } = D;
   const L = w.L;
   const reach = new Float32Array(L + 1);
   const cap = w.owners[o].cap;
@@ -145,12 +159,10 @@ function computeReach(ctrl, o, w, infra, friends, ports, hubs = null, log = null
       const p = heap.take(), nk = heap.key;
       const v = -nk;
       if (v < reach[p]) continue;
-      const es = adj[p], ds = drops[p];
-      for (let i = 0; i < es.length; i++) {
-        const e = es[i], q = e.to;
-        if (!mine(ctrl[q]) || e.kind === 2) continue;
-        const dd = ds[i];
-        push(q, v - (dd.tf * (1 - C.SUP_INFRA_RELIEF * infra[q] / 5) + dd.rf) * dd.dist * truckK);   // = flowDrop(w, g, infra, p, q, e.kind)
+      for (let k = eStart[p], k1 = eStart[p + 1]; k < k1; k++) {
+        const q = eTo[k];
+        if (mineArr[ctrl[q]] !== 1) continue;
+        push(q, v - (eTf[k] * (1 - C.SUP_INFRA_RELIEF * infra[q] / 5) + eRf[k]) * eDist[k] * truckK);   // = flowDrop(w, g, infra, p, q, kind)
       }
     }
   };

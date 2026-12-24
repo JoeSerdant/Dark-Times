@@ -1,5 +1,6 @@
 // Zvuky rozhraní (M37): vlastní syntetizované zvuky přes Web Audio (žádné nahrávky). Zapnuto lze přepnout v nabídce; volba se pamatuje v `localStorage`.
 // Vše je v try/catch a bez Web Audio nebo před první akcí uživatele se nic nestane.
+import { testMode } from './pace.js';
 const KEY = 'e1936.sound';
 const VOL_KEY = 'e1936.volume';   // F2 C2: hlasitost efektů 0–1
 let ctx = null;
@@ -11,7 +12,7 @@ try { const v = typeof localStorage === 'undefined' ? null : localStorage.getIte
 const audio = () => {
   if (ctx) return ctx;
   const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
-  if (!AC) return null;
+  if (!AC || testMode()) return null;   // O2: testovací mód je bez zvuku
   ctx = new AC();
   return ctx;
 };
