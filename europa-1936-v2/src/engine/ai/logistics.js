@@ -4,6 +4,7 @@ import { embargoed } from '../dip/embargo.js';   // P18
 import { getWorld } from '../world.js';
 import { fuelOf } from '../fuel/index.js';
 import { industryOf } from '../industry/selectors.js';
+import { tallyOwners } from '../industry/core.js';
 import { addTrade, cancelTrade } from '../industry/commands.js';
 import { I } from '../industry/constants.js';
 import { atWar, hasWar } from '../army/war.js';
@@ -22,12 +23,16 @@ export function fuelShort(state, o) {
  * ani země, se kterou už smlouvu na tuto surovinu má; { from, surplus } nebo null.
  */
 export function resSupplier(state, o, res, min = AI.FUEL_SURPLUS_MIN) {
-  const w = getWorld(), player = playerOf(state);
+  const w = getWorld(), player = playerOf(state), tal = tallyOwners(state);
+  // O2: smlouvy se projdou jednou (počet smluv každé země; kdo už zemi `o` tuto surovinu vyváží) místo znovu pro každého kandidáta
+  const cnt = new Int32Array(w.owners.length + 1), dup = new Uint8Array(w.owners.length + 1);
+  for (const d of state.ind.trade) { cnt[d.from]++; if (d.to !== d.from) cnt[d.to]++; if (d.to === o && d.res === res) dup[d.from] = 1; }
   let best = null, bk = -Infinity;
   for (let x = 1; x < w.owners.length; x++) {
     if (x === o || x === player || state.dip.cap[x] || atWar(state.mil, o, x) || relOf(state, o, x) < AI.FUEL_REL_MIN || embargoed(state, o, x)) continue;   // P18: embargo
-    if (state.ind.trade.some((d) => d.from === x && d.to === o && d.res === res)) continue;
-    if (state.ind.trade.filter((d) => d.from === x || d.to === x).length >= I.TRADE_MAX - AI.TRADE_SPARE) continue;   // vývozce zahlcený smlouvami
+    if (dup[x]) continue;
+    if (cnt[x] >= I.TRADE_MAX - AI.TRADE_SPARE) continue;   // vývozce zahlcený smlouvami
+    if (min > 0 && !(tal[x] && tal[x].res[res] > 0)) continue;   // O2: kdo surovinu netěží, nemá přebytek (těžba 0) – souhrn průmyslu se nepočítá
     const r = industryOf(state, x).res[res];
     if (!r) continue;
     const surplus = r.ext - r.exp - r.dem;

@@ -1,8 +1,10 @@
 // Měření plynulosti v prohlížeči (F2 A2): načte válečný stav (snímek ze `sim/out/`, viz `npm run sim -- perf`), nechá běžet čas při rychlosti 3 a 5
 // a vypíše herní dny za sekundu a délky snímků (medián, p95, nejdelší, počet nad 50 ms). Potřebuje běžící `npm run dev` (URL, výchozí :5173).
 // Použití: SNAP=sim/out/snap-7-2160.json URL=http://localhost:5179/ node tools/perf-browser.mjs [sekund]   (PROF=soubor.cpuprofile uloží profil CPU rychlosti 5)
+// O2: TEST=1 změří hru v testovacím módu (?test; FPS=…, RES=… jako v tools/testmode.mjs), jinak běžnou hru.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { testUrl } from './testmode.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const URL = process.env.URL || 'http://localhost:5173/';
@@ -16,7 +18,7 @@ const errs = [];
 page.on('pageerror', (e) => errs.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
 await page.addInitScript(() => { try { localStorage.setItem('e1936.tutorial', '0'); } catch { /* nic */ } });
-await page.goto(`${URL}${URL.includes('?') ? '&' : '?'}debug=1`);
+await page.goto(testUrl(URL, { test: process.env.TEST === '1' }));
 await page.waitForSelector('h1');
 await page.getByRole('button', { name: 'Nová hra' }).click();
 await page.waitForSelector('.select-list li button');

@@ -14,6 +14,7 @@ import { formatDate } from '../engine/time.js';
 import { autoSaveHours } from './saves.js';
 import { notifyMode } from './notify.js';
 import { reportCrash } from './crash.js';
+import { frameGate, budgetScale } from './pace.js';
 const BANNER_ONLY = new Set(['focus', 'tech', 'doctrine']);   // M101: tyhle ohlásí jen velký pruh
 
 const FRAME_BUDGET_MS = [0, 10, 10, 12, 14, 16];   // F2: kolik ms ze snímku smí počítat engine podle rychlosti (zbytek patří mapě a rozhraní)
@@ -26,8 +27,10 @@ export function useGameLoop(active) {
     if (!active) return undefined;
     let raf = 0, last = performance.now(), carry = 0;
     const clock = createClock();   // F2: hodiny se počítají s rozpočtem času na snímek (půlnoc se rozloží do více snímků)
+    const gate = frameGate();      // O2: omezení snímků (testovací mód, volba Výkon) – engine pak dostane úměrně delší rozpočet
     const frame = (t) => {
       raf = requestAnimationFrame(frame);
+      if (!gate(t)) return;
       const dt = Math.min(250, Math.max(0, t - last));      // po uspání karty se čas nepřeskakuje
       last = t;
       const prev = gameStore.getState();
@@ -39,7 +42,7 @@ export function useGameLoop(active) {
       const t0 = performance.now();
       let cur;
       try {
-        cur = clock.run(prev, () => performance.now(), t + (FRAME_BUDGET_MS[prev.speed] || 12));
+        cur = clock.run(prev, () => performance.now(), t + (FRAME_BUDGET_MS[prev.speed] || 12) * budgetScale());
       } catch (err) {   // 1.0: chyba v kroku hry – čas se zastaví a otevře se okno chyby se záchranným uložením
         clock.reset(); carry = 0;
         reportCrash(err, 'krok hry');

@@ -9,7 +9,7 @@ import { slotsOf, slotsUsed } from '../industry/core.js';
 import { I } from '../industry/constants.js';
 import { hasWar, enemiesOf } from '../army/war.js';
 import { formWing, setMission } from '../air/commands.js';
-import { basesOf, afbOf, radarOf, stateKm } from '../air/core.js';
+import { basesOf, afbOf, radarOf, stateKm, wingsOf } from '../air/core.js';
 import { frontEdges } from '../army/selectors.js';
 import { AIR } from '../air/constants.js';
 import { nukeView, dropNuke } from '../air/nuke.js';
@@ -54,26 +54,60 @@ function lowSupplyState(state, o, from, range) {
   return best;
 }
 
-function frontState(state, o, from, range) {
-  const w = getWorld(), foes = new Set(enemiesOf(state.mil, o));
+/**
+ * O2: státy s frontou země `o` (vlastní provincie u nepřítele) v pořadí hran fronty, bez opakování – paměť podle hran fronty, kontroly a válek
+ * (opakovaný stát nemůže být blíž než poprvé, výsledek hledání nejbližšího je stejný jako při průchodu všemi hranami).
+ */
+const frontMemo = new WeakMap();
+function frontStates(state, o) {
+  const edges = frontEdges(state);
+  let m = frontMemo.get(edges);
+  if (!m || m.ctrl !== state.ctrl || m.wars !== state.mil.wars) { m = { ctrl: state.ctrl, wars: state.mil.wars, by: new Map() }; frontMemo.set(edges, m); }
+  let list = m.by.get(o);
+  if (!list) {
+    const w = getWorld(), foes = new Set(enemiesOf(state.mil, o)), seen = new Set();
+    list = [];
+    const add = (mine, theirs) => {
+      if (state.ctrl[mine] !== o || !foes.has(state.ctrl[theirs])) return;
+      const st = w.provState[mine];
+      if (!seen.has(st)) { seen.add(st); list.push(st); }
+    };
+    for (const k of edges) { const a = Math.floor(k / 4096), b = k % 4096; add(a, b); add(b, a); }
+    m.by.set(o, list);
+  }
+  return list;
+}
+
+export function frontState(state, o, from, range) {
   let best = 0, bk = Infinity;
-  for (const k of frontEdges(state)) {
-    const a = Math.floor(k / 4096), b = k % 4096;
-    for (const [mine, theirs] of [[a, b], [b, a]]) {
-      if (state.ctrl[mine] !== o || !foes.has(state.ctrl[theirs])) continue;
-      const s = w.provState[mine], km = stateKm(from, s);
-      if (km <= range && km < bk) { bk = km; best = s; }
-    }
+  for (const s of frontStates(state, o)) {
+    const km = stateKm(from, s);
+    if (km <= range && km < bk) { bk = km; best = s; }
   }
   return best;
 }
 
+/** O2: nepřátelské státy země `o` v pořadí indexu – paměť podle vlastníků států a válek. */
+const foeMemo = new WeakMap();
+function foeStates(state, o) {
+  let m = foeMemo.get(state.stateOwner);
+  if (!m || m.wars !== state.mil.wars) { m = { wars: state.mil.wars, by: new Map() }; foeMemo.set(state.stateOwner, m); }
+  let list = m.by.get(o);
+  if (!list) {
+    const w = getWorld(), foes = new Set(enemiesOf(state.mil, o));
+    list = [];
+    for (let s = 1; s < w.states.length; s++) if (foes.has(state.stateOwner[s])) list.push(s);
+    m.by.set(o, list);
+  }
+  return list;
+}
+
 /** Nepřátelský stát v doletu s nejvíc továrnami (cíl bombardování); 0 = žádný. */
-function bombTarget(state, o, from, range) {
-  const w = getWorld(), foes = new Set(enemiesOf(state.mil, o));
+export function bombTarget(state, o, from, range) {
+  const w = getWorld();
   let best = 0, bk = -1;
-  for (let s = 1; s < w.states.length; s++) {
-    if (!foes.has(state.stateOwner[s]) || stateKm(from, s) > range) continue;
+  for (const s of foeStates(state, o)) {
+    if (stateKm(from, s) > range) continue;
     const e = state.ind.st[s];
     const k = e.civ + e.mil * 1.5 + 0.01 * w.states[s].p;
     if (k > bk) { bk = k; best = s; }
@@ -91,7 +125,7 @@ export function aiAir(state, o) {
   const air = state.air;
   const have = {};
   for (const t of PLANE_IDS) have[t] = PLANES[t].carrier ? 0 : (air.pool[o][t] || 0);   // M90: palubní letouny nepotřebují letiště
-  for (const wg of air.wings) if (wg && wg.o === o) have[wg.t] += wg.n;
+  for (const wg of wingsOf(air.wings, o)) have[wg.t] += wg.n;
   const total = PLANE_IDS.reduce((a, t) => a + have[t], 0);
   const bases = basesOf(state, o);
   const cap = bases.reduce((a, b) => a + b.cap, 0);
@@ -135,8 +169,7 @@ export function aiAir(state, o) {
   }
   // mise: křídla bez mise (nebo s neplatným cílem) dostanou úkol
   const dry = fuelRatio(state, o) < FUEL.LOW;   // M87: při vážném nedostatku paliva se nebombarduje
-  for (const wg of state.air.wings) {
-    if (!wg || wg.o !== o) continue;
+  for (const wg of wingsOf(state.air.wings, o)) {
     const range = PLANES[wg.t].range;
     if (dry && wg.m === 'bomb') { state = setMission(state, wg.id, null); continue; }   // M87: bez paliva bombardéry nelétají
     if (wg.m) {

@@ -24,6 +24,19 @@ export function stateKm(a, b) {
   return w.kmBetween(ca[0], ca[1], cb[0], cb[1]);
 }
 
+/** O2: křídla země `o` v pořadí pole (jedno projití pro všechny země; pole křídel se mění jen kopií, paměť podle něj). */
+const wingsMemo = new WeakMap();
+const NO_WINGS = Object.freeze([]);
+export function wingsOf(wings, o) {
+  let by = wingsMemo.get(wings);
+  if (!by) {
+    by = [];
+    for (const wg of wings) if (wg) (by[wg.o] || (by[wg.o] = [])).push(wg);
+    wingsMemo.set(wings, by);
+  }
+  return by[o] || NO_WINGS;
+}
+
 /** Úroveň techniky letounu země. */
 export const levelOf = (state, o, t) => (state.mil.lv[o] && state.mil.lv[o][t]) || 1;
 export const levelMult = (state, o, t) => 1 + AIR.LV_MULT * (levelOf(state, o, t) - 1);

@@ -47,6 +47,34 @@ export function edgeData(w = getWorld()) {
   return adj;
 }
 
+/**
+ * O2: hrany pro hledání cest v typovaných polích (CSR) – pro každou provincii souvislý úsek `start[p]…start[p+1]` ve stejném pořadí jako `adjacency`,
+ * bez průlivů (druh 2, pro pěší neprůchozí). `h` = hodiny kroku pěšáka, `hr` = hodiny po železnici (`h / (1 + RAIL_SPEED * rl)`, stejný výpočet jako dřív),
+ * `rail` = 1, když mezi provinciemi vede železnice, `kind` = druh hrany (0 souš, 1 přes řeku). Stejné pořadí hran = stejné pořadí v haldě = stejné cesty.
+ */
+const graphMemo = new WeakMap();
+export function pathGraph(w = getWorld()) {
+  const adj = edgeData(w);
+  let G = graphMemo.get(adj);
+  if (G) return G;
+  let n = 0;
+  for (let p = 1; p <= w.L; p++) for (const e of adj[p]) if (e.kind !== 2) n++;
+  const start = new Int32Array(w.L + 2), to = new Int32Array(n), h = new Float64Array(n), hr = new Float64Array(n), rail = new Uint8Array(n), kind = new Uint8Array(n);
+  let k = 0;
+  for (let p = 1; p <= w.L; p++) {
+    start[p] = k;
+    for (const e of adj[p]) {
+      if (e.kind === 2) continue;
+      to[k] = e.to; h[k] = e.h; hr[k] = e.rl ? e.h / (1 + C.RAIL_SPEED * e.rl) : e.h; rail[k] = e.rl ? 1 : 0; kind[k] = e.kind;
+      k++;
+    }
+  }
+  start[w.L + 1] = k;
+  G = { start, to, h, hr, rail, kind };
+  graphMemo.set(adj, G);
+  return G;
+}
+
 /** `canEnter` pro jednu zemi a jeden stav válek (F2): výsledek podle majitele provincie se pamatuje (pole podle indexu země). */
 function enterTest(mil, o, dip) {
   const memo = new Int8Array(getWorld().owners.length + 1).fill(-1);
@@ -65,12 +93,13 @@ function enterTest(mil, o, dip) {
  * @param {object} [opts] { maxHours, dip } (`dip` = diplomacie: přes území spojenců a loutek se smí procházet)
  */
 export function findPath(mil, ctrl, o, from, to, opts = {}) {
-  const w = getWorld(), adj = edgeData(w);
+  const w = getWorld();
   if (from === to || !w.isLand(from) || !w.isLand(to)) return null;
   const dip = opts.dip;
   const enter = enterTest(mil, o, dip);
   if (!enter(ctrl[to])) return null;
   const maxH = opts.maxHours ?? Infinity;
+  const { start, to: eTo, h: eH, hr: eHr, rail: eRail } = pathGraph(w);   // O2: typovaná pole hran
   const dist = new Float64Array(w.L + 1).fill(Infinity);   // Float32 by zaokrouhlením uložených vzdáleností pod klíč haldy přeskočil uzly (dlouhé cesty se nenašly)
   const prev = new Int32Array(w.L + 1);
   const heap = new Heap();
@@ -81,11 +110,10 @@ export function findPath(mil, ctrl, o, from, to, opts = {}) {
     if (d > dist[p]) continue;
     if (p === to) break;
     const own = ctrl[p] === o;
-    for (const e of adj[p]) {
-      const q = e.to;
-      if (e.kind === 2) continue;
-      if (!enter(ctrl[q])) continue;
-      const nd = d + (own && e.rl && ctrl[q] === o ? e.h / (1 + C.RAIL_SPEED * e.rl) : e.h);   // = stepHoursFor (M46)
+    for (let k = start[p], k1 = start[p + 1]; k < k1; k++) {
+      const q = eTo[k], c = ctrl[q];
+      if (!enter(c)) continue;
+      const nd = d + (own && eRail[k] && c === o ? eHr[k] : eH[k]);   // = stepHoursFor (M46)
       if (nd < dist[q] && nd <= maxH) { dist[q] = nd; prev[q] = p; heap.push(nd, q); }
     }
   }
@@ -101,8 +129,8 @@ export function findPath(mil, ctrl, o, from, to, opts = {}) {
  * `mil`, `ctrl` a `dip` se během používání nesmějí změnit.
  */
 export function pathSearch(mil, ctrl, o, from, dip) {
-  const w = getWorld(), adj = edgeData(w);
-  const enter = enterTest(mil, o, dip);
+  const w = getWorld(), { start, to: eTo, h: eH, hr: eHr, rail: eRail } = pathGraph(w);   // O2: typovaná pole hran
+  const enter = enterTest(mil, o, dip), memo = new Int8Array(w.owners.length + 1).fill(-1);
   const land = w.isLand(from);
   let dist = null, prev = null, done = null, heap = null, pending = 0;
   const init = () => {
@@ -115,11 +143,12 @@ export function pathSearch(mil, ctrl, o, from, dip) {
   };
   const expand = (p, d) => {
     const own = ctrl[p] === o;
-    for (const e of adj[p]) {
-      const q = e.to;
-      if (e.kind === 2) continue;
-      if (!enter(ctrl[q])) continue;
-      const nd = d + (own && e.rl && ctrl[q] === o ? e.h / (1 + C.RAIL_SPEED * e.rl) : e.h);
+    for (let k = start[p], k1 = start[p + 1]; k < k1; k++) {
+      const q = eTo[k], c = ctrl[q];
+      let v = memo[c];   // = enter(c), vloženo (nejčastější krok hledání)
+      if (v < 0) { v = canEnter(mil, o, c, dip) ? 1 : 0; memo[c] = v; }
+      if (v === 0) continue;
+      const nd = d + (own && eRail[k] && c === o ? eHr[k] : eH[k]);
       if (nd < dist[q]) { dist[q] = nd; prev[q] = p; heap.push(nd, q); }
     }
   };

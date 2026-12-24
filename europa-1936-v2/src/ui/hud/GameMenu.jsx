@@ -11,6 +11,7 @@ import { mapController } from '../map/controller.js';
 import { goMenu, setHelp, setMenuOpen, openSaveDialog, setAchOpen, newsEnabled, setNewsEnabled, setNotifyOpen } from '../actions.js';
 import { AUTOSAVE_OPTS, autoSaveEvery, setAutoSaveEvery } from '../saves.js';
 import { UI_SCALE_OPTS, uiScalePref, setUiScalePref } from '../scale.js';
+import { PERF_OPTS, perfPref, setPerfPref } from '../pace.js';
 
 /** Nabídka ve hře (Esc): pokračovat, ovládání, zpět do hlavního menu. */
 export function GameMenu() {
@@ -26,6 +27,7 @@ export function GameMenu() {
   const [mus, setMus] = useState(musicOn());
   const [mvol, setMvol] = useState(Math.round(musicVolume() * 100));
   const [auto, setAuto] = useState(autoSaveEvery());
+  const [perf, setPerf] = useState(perfPref());   // O2: výkon (snímky za sekundu a rozlišení mapy)
   const [ui, setUiPref] = useState(uiScalePref());   // UI: velikost rozhraní   // F3: interval automatického ukládání
   useEffect(() => { if (open) setNews(newsEnabled()); }, [open]);
   useEffect(() => { if (!open) setConfirm(false); }, [open]);
@@ -65,6 +67,9 @@ export function GameMenu() {
           <button className="btn" title="U každé skupiny zpráv: jen deník, oznámit, nebo oznámit a pozastavit hru" onClick={() => setNotifyOpen(true)}>Nastavení upozornění…</button>
           <button className="btn" aria-pressed={news} title="Noviny ze světa (válka, kapitulace, změny vlád) – hra se při nich zastaví" onClick={() => { setNewsEnabled(!news); setNews(!news); }}>Noviny ze světa: {news ? 'zapnuté' : 'vypnuté'}</button>
           <button className="btn" aria-pressed={fx} title="Reliéf terénu, hloubka moře, den a noc a ztmavení mimo dohled" onClick={() => { setMapEffects(!fx); setFx(!fx); mapController.setEffects(!fx); }}>Efekty mapy: {fx ? 'zapnuté' : 'vypnuté'}</button>
+          <button className="btn" title="Pro slabší počítače: úsporný = 30 snímků za sekundu a 75 % rozlišení mapy, nejnižší = 20 snímků a 50 %. Při omezení snímků dostane výpočet hry víc času."
+            onClick={() => { const i = PERF_OPTS.findIndex(([id]) => id === perf); const next = PERF_OPTS[(i + 1) % PERF_OPTS.length][0]; setPerfPref(next); setPerf(next); }}>
+            Výkon: {PERF_OPTS.find(([id]) => id === perf)[1]}</button>
           <p className="muted menu-rules" aria-label="Pravidla hry">Pravidla: {RULE_IDS.map((id) => `${RULES[id].n.toLowerCase()} ${(RULES[id].opts.find(([v]) => v === ruleOf({ rules }, id)) || [0, '?'])[1]}`).join(' · ')}</p>
           {confirm ? (
             <div className="confirm">
