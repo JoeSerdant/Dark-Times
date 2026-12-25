@@ -63,6 +63,31 @@ export function nightGridSlow(frame, tick, res = NIGHT_RES) {
   return { w, h, night: out };
 }
 
+/**
+ * O4: buňky masky, které ve výřezu světa `view` něco ztmaví – obdélník [x0, y0, x1, y1) v buňkách (s okrajem 2 buněk nulové masky),
+ * nebo null, když je ve výřezu všude nula. Vrstva se pak kreslí jen přes tento obdélník: mimo něj by zvětšený obrázek měl nulovou
+ * neprůhlednost (vyhlazení míchá jen sousední buňky), takže vzhled zůstane stejný.
+ */
+export function activeCells(alpha, w, h, view, res) {
+  const M = 2;
+  const cx0 = Math.max(0, Math.floor(view[0] / res) - M), cy0 = Math.max(0, Math.floor(view[1] / res) - M);
+  const cx1 = Math.min(w, Math.ceil(view[2] / res) + M), cy1 = Math.min(h, Math.ceil(view[3] / res) + M);
+  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+  for (let y = cy0; y < cy1; y++) {
+    const row = y * w;
+    let a = -1, b = -1;
+    for (let x = cx0; x < cx1; x++) if (alpha[row + x]) { a = x; break; }
+    if (a < 0) continue;
+    for (let x = cx1 - 1; x >= a; x--) if (alpha[row + x]) { b = x; break; }
+    if (a < x0) x0 = a;
+    if (b > x1) x1 = b;
+    if (y < y0) y0 = y;
+    y1 = y;
+  }
+  if (x1 < 0) return null;
+  return [Math.max(0, x0 - M), Math.max(0, y0 - M), Math.min(w, x1 + 1 + M), Math.min(h, y1 + 1 + M)];
+}
+
 /** Vrstva mlhy války a noci pro renderer. */
 export class ShadeLayer {
   constructor(world, geo) {
@@ -92,6 +117,8 @@ export class ShadeLayer {
     const img = c.createImageData(w, h);
     for (let i = 0; i < mask.length; i++) { img.data[i * 4] = 6; img.data[i * 4 + 1] = 10; img.data[i * 4 + 2] = 18; img.data[i * 4 + 3] = mask[i]; }
     c.putImageData(img, 0, 0);
+    this.fogAlpha = mask;   // O4: pro ořez kreslení na ztmavené buňky
+    this.fogVer = (this.fogVer || 0) + 1;   // O4: mlha je součástí podkladu mapy – nová maska ho zneplatní
     this.fogKey = land; this.fogAt = now;
     return true;
   }
@@ -103,12 +130,15 @@ export class ShadeLayer {
     if (!this.nightCanvas) { this.nightCanvas = document.createElement('canvas'); this.nightCanvas.width = g.w; this.nightCanvas.height = g.h; }
     const c = this.nightCanvas.getContext('2d');
     const img = c.createImageData(g.w, g.h);
+    const al = new Uint8Array(g.night.length);
     let sum = 0, max = 0;
     for (let i = 0; i < g.night.length; i++) {
       const a = g.night[i];
       sum += a; if (a > max) max = a;
-      img.data[i * 4] = NIGHT_RGB[0]; img.data[i * 4 + 1] = NIGHT_RGB[1]; img.data[i * 4 + 2] = NIGHT_RGB[2]; img.data[i * 4 + 3] = Math.round(a * NIGHT_ALPHA * 255);
+      al[i] = Math.max(0, Math.min(255, Math.round(a * NIGHT_ALPHA * 255)));
+      img.data[i * 4] = NIGHT_RGB[0]; img.data[i * 4 + 1] = NIGHT_RGB[1]; img.data[i * 4 + 2] = NIGHT_RGB[2]; img.data[i * 4 + 3] = al[i];
     }
+    this.nightAlpha = al;   // O4: pro ořez kreslení na tmavé buňky
     c.putImageData(img, 0, 0);
     this.night = sum / g.night.length;
     this.nightMax = max;
@@ -126,10 +156,15 @@ export class ShadeLayer {
   }
 
   /** Vykreslí masku (mlhu nebo noc, `res` pixelů světa na buňku) přes mapový list; `ctx` má nastavenou transformaci světa. */
-  drawWorld(ctx, canvas, res) {
+  drawWorld(ctx, canvas, res, alpha = null, view = null) {
     if (!canvas) return;
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, canvas.width * res, canvas.height * res);
+    if (!alpha || !view) { ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, canvas.width * res, canvas.height * res); return; }
+    // O4: jen obdélník buněk, které ve výřezu něco ztmaví (ve dne nebo bez mlhy ve výřezu se nekreslí nic)
+    const r = activeCells(alpha, canvas.width, canvas.height, view, res);
+    if (!r) return;
+    const [x0, y0, x1, y1] = r;
+    ctx.drawImage(canvas, x0, y0, x1 - x0, y1 - y0, x0 * res, y0 * res, (x1 - x0) * res, (y1 - y0) * res);
   }
 
   /** Předkreslená záře světel města (jednou). */

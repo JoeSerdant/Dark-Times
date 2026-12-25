@@ -35,13 +35,13 @@ await page.evaluate(() => {
   window.__fr = []; let last = performance.now(); const f = (t) => { window.__fr.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
   // rozpad snímku: kreslení mapy a oznámení změny stavu (React, oznámení) – zbytek je engine a prohlížeč
   const r = window.__e1936.map.renderer, draw = r.draw.bind(r);
-  window.__map = []; window.__units = []; r.draw = (...a) => { const t0 = performance.now(); draw(...a); window.__map.push(performance.now() - t0); window.__units.push(r.stats.unitsMs || 0); };
+  window.__map = []; window.__units = []; window.__hit = []; r.draw = (...a) => { const t0 = performance.now(), h0 = r.stats.baseHits || 0; draw(...a); window.__map.push(performance.now() - t0); window.__units.push(r.stats.unitsMs || 0); window.__hit.push((r.stats.baseHits || 0) > h0 ? 1 : 0); };
   const gs = window.__e1936.gameStore, set = gs.setState.bind(gs);
   window.__set = []; gs.setState = (x) => { const t0 = performance.now(); set(x); window.__set.push(performance.now() - t0); };
 });
 
 async function run(speed) {
-  await page.evaluate((sp) => { const { gameStore, engine } = window.__e1936; gameStore.setState(engine.setSpeed({ ...gameStore.getState(), paused: false }, sp)); window.__fr = []; window.__map = []; window.__units = []; window.__set = []; window.__e1936.loopMs = []; window.__e1936.applyMs = []; window.__e1936.applyOps = []; window.__t0 = gameStore.getState().tick; }, speed);
+  await page.evaluate((sp) => { const { gameStore, engine } = window.__e1936; gameStore.setState(engine.setSpeed({ ...gameStore.getState(), paused: false }, sp)); window.__fr = []; window.__map = []; window.__units = []; window.__hit = []; window.__set = []; window.__e1936.loopMs = []; window.__e1936.applyMs = []; window.__e1936.applyOps = []; window.__t0 = gameStore.getState().tick; }, speed);
   const t0 = Date.now();
   while (Date.now() - t0 < SECS * 1000) {
     await page.waitForTimeout(400);
@@ -65,7 +65,7 @@ async function run(speed) {
       eng: window.__e1936.engineMode === 'worker'   // O3: hlavní vlákno engine nepočítá, jen přebírá rozdíly stavu
         ? `engine ve vlákně; převzetí stavu ${(window.__e1936.applyMs || []).length}× p95 ${q(window.__e1936.applyMs || [], 0.95).toFixed(0)} ms (operací p95 ${q(window.__e1936.applyOps || [], 0.95).toFixed(0)})`
         : `engine ve snímku p95 ${q(window.__e1936.loopMs || [], 0.95).toFixed(0)} ms, nejvíc ${q(window.__e1936.loopMs || [], 1).toFixed(0)} ms`,
-      map: `mapa ${window.__map.length}× p95 ${q(window.__map, 0.95).toFixed(0)} ms (z toho jednotky p95 ${q(window.__units, 0.95).toFixed(0)} ms), nejvíc ${q(window.__map, 1).toFixed(0)} ms`, set: `změna stavu (React) p95 ${q(window.__set, 0.95).toFixed(0)} ms, nejvíc ${q(window.__set, 1).toFixed(0)} ms` };
+      map: `mapa ${window.__map.length}× medián ${q(window.__map, 0.5).toFixed(1)} ms, p95 ${q(window.__map, 0.95).toFixed(0)} ms (z toho jednotky p95 ${q(window.__units, 0.95).toFixed(0)} ms; podklad z paměti ${window.__hit.reduce((a, b) => a + b, 0)}×, mapa bez kreslení ${q(window.__map.filter((_, i) => window.__hit[i]), 0.5).toFixed(1)} ms), nejvíc ${q(window.__map, 1).toFixed(0)} ms`, set: `změna stavu (React) p95 ${q(window.__set, 0.95).toFixed(0)} ms, nejvíc ${q(window.__set, 1).toFixed(0)} ms` };
   }, SECS);
 }
 
