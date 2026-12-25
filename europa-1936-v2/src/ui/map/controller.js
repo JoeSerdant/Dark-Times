@@ -209,7 +209,9 @@ export class MapController {
   }
   setOptions(o) {
     if (!this.renderer) return;
-    Object.assign(this.renderer.options, o); this.dirty = true;
+    const r = this.renderer, rails = r.options.rails;
+    Object.assign(r.options, o); this.dirty = true;
+    if (r.options.rails !== rails) r.invalidate();   // železnice je v dlaždicích (O4: i v uloženém podkladu)
   }
   /** M91: efekty mapy (reliéf, den a noc, ztmavení mimo dohled) zapnout nebo vypnout. */
   setEffects(on) {

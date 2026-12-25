@@ -116,9 +116,14 @@ function countPill(ctx, n, x, y, s) {
  * @param opts    { s, rel: 'own'|'enemy'|'other', sel: 0|1|2 (0 nic, 1 část, 2 celý), hover }
  */
 export function drawCounter(ctx, c, x, y, look, opts) {
+  const w = COUNTER.W * opts.s, h = COUNTER.H * opts.s;
+  drawCounterAt(ctx, c, Math.round(x - w / 2), Math.round(y - h / 2), look, opts, true);
+}
+
+/** Žeton s levým horním rohem těla v (x0, y0); `bars` = i ukazatele síly a organizace (bez nich pro předkreslený obrázek, O4). */
+function drawCounterAt(ctx, c, x0, y0, look, opts, bars) {
   const { s, rel, sel, hover } = opts;
   const w = COUNTER.W * s, h = COUNTER.H * s;
-  const x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2);
   // stín
   ctx.fillStyle = 'rgba(0,0,0,0.38)';
   roundRect(ctx, x0 + 1.5, y0 + 2, w, h + (2 * COUNTER.BAR + COUNTER.GAP + 1.5) * s, 3.5 * s); ctx.fill();
@@ -150,7 +155,7 @@ export function drawCounter(ctx, c, x, y, look, opts) {
     roundRect(ctx, x0, y0, w, h, 3 * s); ctx.stroke();
   }
   drawSymbol(ctx, c.cls, x0, y0, w, h, s, look.sym);
-  drawBars(ctx, x0, y0 + h + COUNTER.GAP * s, w, s, c.hp, c.org);
+  if (bars) drawBars(ctx, x0, y0 + h + COUNTER.GAP * s, w, s, c.hp, c.org);
   if (c.n > 1) countPill(ctx, c.n, x0 + w + 4 * s, y0 - 5.5 * s, s);
   // odznaky stavu v levém horním rohu
   const r = 5.2 * Math.max(0.85, s);
@@ -159,6 +164,51 @@ export function drawCounter(ctx, c, x, y, look, opts) {
   if (c.enc) { badge(ctx, 'enc', bx, by, r); bx += r * 2 + 1; }   // P24
   if (c.lack) { badge(ctx, 'lack', bx, by, r); bx += r * 2 + 1; }
   if (c.retreat && !c.fight) badge(ctx, 'retreat', bx, by, r);
+}
+
+/**
+ * O4: předkreslené žetony. Žeton je asi dvacet vektorových tvarů (stín, přechod, okraj, značka, odznaky) a na frontě jich jsou stovky –
+ * proto se každá podoba (barvy země, vztah, druh, počet, odznaky) nakreslí jednou do malého obrázku a snímek ho jen zkopíruje;
+ * ukazatele síly a organizace se kreslí živě. Obrázek leží na celých pixelech, takže vypadá stejně jako přímé kreslení.
+ * Při změně měřítka (přibližování) se mezipaměť zahodí a do ustálení se kreslí přímo.
+ */
+export class CounterSprites {
+  constructor(max = 600) {
+    this.max = max; this.map = new Map(); this.s = 0; this.dpr = 0;
+    this.ok = typeof document !== 'undefined';
+    if (this.ok && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => this.map.clear());   // písmo počtu divizí
+  }
+
+  /** Připraví mezipaměť pro snímek; vrací, zda se smí kreslit z obrázků (ustálené měřítko, celočíselná hustota pixelů). */
+  frame(s, dpr) {
+    if (!this.ok || !Number.isInteger(dpr)) return false;
+    if (s !== this.s || dpr !== this.dpr) { this.s = s; this.dpr = dpr; this.map.clear(); return false; }
+    return true;
+  }
+
+  /** Nakreslí žeton (bez výběru a zvýraznění) z obrázku; stejné parametry jako `drawCounter`. */
+  draw(ctx, c, x, y, look, rel) {
+    const s = this.s, dpr = this.dpr;
+    const w = COUNTER.W * s, h = COUNTER.H * s;
+    const x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2);
+    const key = `${look.fill}${look.top}${look.sym}|${rel}|${c.cls}|${c.n > 1 ? c.n : 1}|${c.fight ? 1 : 0}${c.enc ? 1 : 0}${c.lack ? 1 : 0}${c.retreat ? 1 : 0}`;
+    let sp = this.map.get(key);
+    const P = 15;   // okraj obrázku pro stín, odznaky a počet divizí (v obrazovkových pixelech)
+    if (!sp) {
+      if (this.map.size >= this.max) this.map.clear();
+      const cv = document.createElement('canvas');
+      cv.width = Math.ceil((w + 2 * P) * dpr); cv.height = Math.ceil((h + 10 * s + 4 + 2 * P) * dpr);
+      const g = cv.getContext('2d');
+      if (!g) return false;
+      g.setTransform(dpr, 0, 0, dpr, P * dpr, P * dpr);
+      drawCounterAt(g, c, 0, 0, look, { s, rel, sel: 0, hover: false }, false);
+      sp = cv;
+      this.map.set(key, sp);
+    }
+    ctx.drawImage(sp, x0 - P, y0 - P, sp.width / dpr, sp.height / dpr);
+    drawBars(ctx, x0, y0 + h + COUNTER.GAP * s, w, s, c.hp, c.org);
+    return true;
+  }
 }
 
 /**

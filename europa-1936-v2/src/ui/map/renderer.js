@@ -73,7 +73,11 @@ export class MapRenderer {
     this.pool = [];
     this.stamp = new Int32Array(world.nLabel);
     this.stampId = 0;
-    this.stats = { drawn: 0, rendered: 0, pending: 0, ms: 0, unitsMs: 0 };
+    this.stats = { drawn: 0, rendered: 0, pending: 0, ms: 0, unitsMs: 0, baseHits: 0, baseMiss: 0 };
+    // O4: hotový podklad (dlaždice všech kopií mapy) při stojící kameře – snímek pak dlaždice znovu neskládá, jen ho jednou zkopíruje
+    // dva obrázky ve velikosti plátna: { canvas, ctx, key } – dlaždice samotné a dlaždice s mlhou války; key = kamera + verze ('' = neplatí)
+    this.bases = { tiles: { canvas: null, ctx: null, key: '' }, fog: { canvas: null, ctx: null, key: '' } };
+    this.lastCamKey = '';    // kamera minulého snímku (podklad se uloží až při druhém snímku se stejnou kamerou, ne při posunu)
     this.widthCache = new Map();
     // armáda: vrstva jednotek, okupace (kdo provincii drží, když není vlastník), fronta, plán armády a náhled trasy
     this.units = new UnitLayer(world);
@@ -216,7 +220,7 @@ export class MapRenderer {
       const x0 = tile.tx * size - m, y0 = tile.ty * size - m, x1 = x0 + size + 2 * m, y1 = y0 + size + 2 * m;
       for (const p of list) {
         const b = w.land[p].b;
-        if (b[0] <= x1 && b[2] >= x0 && b[1] <= y1 && b[3] >= y0) { tile.ver = -1; break; }
+        if (b[0] <= x1 && b[2] >= x0 && b[1] <= y1 && b[3] >= y0) { tile.ver = -1; break; }   // O4: podklad zůstává, zastaralá dlaždice se do něj dokreslí
       }
     }
     // F2: bez `urgent` – do dokreslení se ukazuje stará dlaždice a nové se kreslí v rozpočtu snímku (TILE_BUDGET_MS); ve válce se kontrola
@@ -502,7 +506,7 @@ export class MapRenderer {
     ctx.restore();
   }
 
-  drawTiles(cam, dpr, view, used = new Set(), acc = false, fin = true) {
+  drawTiles(cam, dpr, view, used = new Set(), acc = false, fin = true, bases = null, rects = null) {
     const { ctx, world } = this;
     const lvl = levelFor(cam.zoom, dpr);
     const s = cam.zoom * dpr;
@@ -521,15 +525,18 @@ export class MapRenderer {
         const key = tileKey(lvl, tx, ty);
         used.add(key);
         const t = this.tiles.get(key);
-        if (t && t.ver === this.version) { this.blit(t, rectOf(lvl, tx, ty)); drawn++; } else need.push({ tx, ty, t });
+        if (t && t.ver === this.version) { if (!bases) this.blit(t, rectOf(lvl, tx, ty)); drawn++; } else need.push({ tx, ty, t });
       }
     }
-    // co ještě není hotové: zastaralá dlaždice, jinak náhrada z jiné úrovně
-    for (const n of need) {
-      const r = rectOf(lvl, n.tx, n.ty);
-      if (n.t) this.blit(n.t, r); else this.drawFallback(lvl, n.tx, n.ty, r, rectOf);
+    // co ještě není hotové: zastaralá dlaždice, jinak náhrada z jiné úrovně (O4: s podkladem je stará podoba už v něm)
+    if (!bases) {
+      for (const n of need) {
+        const r = rectOf(lvl, n.tx, n.ty);
+        if (n.t) this.blit(n.t, r); else this.drawFallback(lvl, n.tx, n.ty, r, rectOf);
+      }
     }
     let rendered = 0;
+    const redo = [];   // O4: obdélníky nově nakreslených dlaždic (jen při kreslení s podkladem)
     if (need.length) {
       const cx = (view[0] + view[2]) / 2, cy = (view[1] + view[3]) / 2, sz = tileSize(lvl);
       const dist = (n) => ((n.tx + 0.5) * sz - cx) ** 2 + ((n.ty + 0.5) * sz - cy) ** 2;
@@ -538,10 +545,36 @@ export class MapRenderer {
       const budget = this.urgent ? Infinity : TILE_BUDGET_MS;
       for (const n of need) {
         if (rendered > 0 && performance.now() - t0 > budget) break;
-        const tile = this.renderTile(lvl, n.tx, n.ty);
-        this.blit(tile, rectOf(lvl, n.tx, n.ty));
+        const tile = this.renderTile(lvl, n.tx, n.ty), r = rectOf(lvl, n.tx, n.ty);
+        if (bases) redo.push(r); else this.blit(tile, r);
         rendered++;
       }
+    }
+    // O4: s podkladem se překreslí jen okolí nových dlaždic (o pixel širší – sousední dlaždice se překrývají), a to všemi dlaždicemi
+    // v něm ve stejném pořadí jako při skládání celého snímku; do plátna i do podkladů. Výsledek je stejný jako kreslení od nuly.
+    if (redo.length) {
+      const clip = redo.map((r) => [r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1]);
+      const touches = (r) => clip.some((c) => r[0] < c[2] && r[2] > c[0] && r[1] < c[3] && r[3] > c[1]);
+      const list = [];
+      for (let ty = ty0; ty <= ty1; ty++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const t = this.tiles.peek(tileKey(lvl, tx, ty));
+          if (!t) continue;
+          const r = rectOf(lvl, tx, ty);
+          if (touches(r)) list.push([t, r]);
+        }
+      }
+      for (const g of [ctx, ...bases]) {
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.beginPath();
+        for (const c of clip) g.rect(c[0], c[1], c[2] - c[0], c[3] - c[1]);
+        g.clip();
+        g.imageSmoothingEnabled = true;
+        for (const [t, r] of list) g.drawImage(t.canvas, 0, 0, TILE, TILE, r[0], r[1], r[2] - r[0], r[3] - r[1]);
+        g.restore();
+      }
+      if (rects) rects.push(...clip);
     }
     // W1: u více kopií mapy se počty sčítají (acc) a mezipaměť se čistí až po poslední kopii (fin)
     this.pending = (acc ? this.pending : 0) + need.length - rendered;
@@ -560,17 +593,43 @@ export class MapRenderer {
     const view = viewRect(cam);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = OUTER;
-    ctx.fillRect(0, 0, w, h);
     // W1: mapa dokola – každá kopie světa ve výřezu se kreslí s kamerou posunutou o násobek šířky mapy
     const W = this.world.frame.w;
     const copies = wrapCopies(cam, view).map((k) => {
       const c = k ? { ...cam, x: cam.x - k * W } : cam;
       return { k, cam: c, view: k ? viewRect(c) : view };
     });
+    // O4: podklad – složené dlaždice (a nad nimi mlha války) se při stojící kameře (běh hry, jednotky, noc) jen zkopírují.
+    // Dva uložené obrázky: dlaždice samotné a dlaždice s mlhou; změna mlhy (nejvýš dvakrát za sekundu) tak stojí kopii a mlhu, ne skládání dlaždic.
+    const fog = this.updateFog();
+    const camKey = `${w}x${h}@${dpr}|${cam.x}|${cam.y}|${z}`, tKey = `${camKey}|${this.version}`, fKey = `${tKey}|${this.shade.fogVer}`;
+    const still = camKey === this.lastCamKey;   // kamera stojí od minulého snímku (při posunu se nic neukládá)
+    const tb = this.bases.tiles, fb = this.bases.fog;
     const used = new Set();
-    copies.forEach((cp, i) => this.drawTiles(cp.cam, dpr, cp.view, used, i > 0, i === copies.length - 1));
-    if (this.reliefJob && !this.relief && this.options.relief) this.pending = Math.max(this.pending, 1);   // M91: smyčka kreslí dál, dokud se nepostaví reliéf
+    const tiles = (targets, rects) => copies.forEach((cp, i) => this.drawTiles(cp.cam, dpr, cp.view, used, i > 0, i === copies.length - 1, targets, rects));
+    if (tb.key === tKey && (!fog || fb.key === fKey)) {
+      ctx.drawImage((fog ? fb : tb).canvas, 0, 0);
+      this.stats.baseHits++;
+      // zastaralé dlaždice (změna okupace) se překreslí v rozpočtu snímku do plátna i do podkladů (i s mlhou); do té doby podklad ukazuje starou
+      const rects = [];
+      tiles(fog ? [tb.ctx, fb.ctx] : [tb.ctx], rects);
+      if (fog && rects.length) { this.drawFog(ctx, copies, dpr, rects); this.drawFog(fb.ctx, copies, dpr, rects); }
+    } else if (fog && tb.key === tKey) {   // změnila se jen mlha
+      ctx.drawImage(tb.canvas, 0, 0);
+      tiles([tb.ctx], null);
+      this.drawFog(ctx, copies, dpr, null);
+      this.saveBase(fb, w, h, fKey);
+      this.stats.baseHits++;
+    } else {
+      this.stats.baseMiss++;
+      ctx.fillStyle = OUTER;
+      ctx.fillRect(0, 0, w, h);
+      tiles(null, null);
+      if (this.reliefJob && !this.relief && this.options.relief) this.pending = Math.max(this.pending, 1);   // M91: smyčka kreslí dál, dokud se nepostaví reliéf
+      if (still) this.saveBase(tb, w, h, tKey); else tb.key = '';   // nedokreslené dlaždice se pak dokreslí i do podkladu
+      if (fog) { this.drawFog(ctx, copies, dpr, null); if (still) this.saveBase(fb, w, h, fKey); else fb.key = ''; }
+    }
+    this.lastCamKey = camKey;
 
     // zvýraznění označené oblasti a oblasti pod kurzorem (ve světových souřadnicích)
     const px = 1 / z;
@@ -603,6 +662,46 @@ export class MapRenderer {
     this.stats.ms = performance.now() - t0;
   }
 
+  /** M91/O4: přepočítá masku mlhy války (když je vidět); vrací true, když se mlha kreslí. */
+  updateFog() {
+    const game = this.game;
+    if (!game || !this.options.fogShade || !this.showUnits || !game.player || !fogOn(game)) return false;
+    const me = this.world.ownerIdx[game.player];
+    if (!me) return false;
+    this.shade.updateFog(visibleLand(game, me), visibleSeas(game, me), typeof performance !== 'undefined' ? performance.now() : 0);
+    return !!this.shade.fogCanvas;
+  }
+
+  /** O4: mlha války přes všechny kopie mapy do `g` (plátno nebo podklad); `rects` = jen tyto obdélníky (pixely plátna), jinak všude. */
+  drawFog(g, copies, dpr, rects) {
+    const z = copies[0].cam.zoom;
+    for (const cp of copies) {
+      const c = cp.cam;
+      g.save();
+      if (rects) {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.beginPath();
+        for (const r of rects) g.rect(r[0], r[1], r[2] - r[0], r[3] - r[1]);
+        g.clip();
+      }
+      g.setTransform(z * dpr, 0, 0, z * dpr, (c.w / 2 - c.x * z) * dpr, (c.h / 2 - c.y * z) * dpr);
+      this.shade.drawWorld(g, this.shade.fogCanvas, FOG_RES, this.shade.fogAlpha, cp.view);
+      g.restore();
+    }
+  }
+
+  /** O4: uloží obsah plátna do podkladu `slot` (dlaždice, nebo dlaždice s mlhou) pro další snímky se stejnou kamerou. */
+  saveBase(slot, w, h, key) {
+    if (typeof document === 'undefined') return;
+    if (!slot.canvas) { slot.canvas = document.createElement('canvas'); slot.ctx = slot.canvas.getContext('2d', { alpha: false }); }
+    if (!slot.ctx) return;
+    if (slot.canvas.width !== w || slot.canvas.height !== h) { slot.canvas.width = w; slot.canvas.height = h; }
+    slot.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    slot.ctx.drawImage(this.canvas, 0, 0);
+    slot.key = key;
+  }
+
+
   /**
    * M91: stínové vrstvy nad dlaždicemi – ztmavení mimo dohled (mlha války, jen ve hře) a noc podle herní hodiny se světly měst.
    * Každá vrstva je jeden zvětšený obrázek (přepočítá se jen při změně), světla měst jsou předkreslené sprity.
@@ -610,18 +709,11 @@ export class MapRenderer {
   drawShades(cam, dpr, view) {
     const { ctx, game } = this;
     if (!game) return;
-    const now = typeof performance !== 'undefined' ? performance.now() : 0;
-    if (this.options.fogShade && this.showUnits && game.player && fogOn(game)) {
-      const me = this.world.ownerIdx[game.player];
-      if (me) {
-        this.shade.updateFog(visibleLand(game, me), visibleSeas(game, me), now);
-        this.shade.drawWorld(ctx, this.shade.fogCanvas, FOG_RES);
-      }
-    }
+    // mlha války je v podkladu mapy (O4: `drawFog`, kreslí se jen při změně dohledu nebo kamery)
     if (!this.options.daynight) return;
     this.shade.updateNight(game.tick);
     if (this.shade.nightMax < 0.01) return;   // všude den
-    this.shade.drawWorld(ctx, this.shade.nightCanvas, NIGHT_RES);
+    this.shade.drawWorld(ctx, this.shade.nightCanvas, NIGHT_RES, this.shade.nightAlpha, view);
     // světla měst v noci (velikost podle vítězných bodů, jas podle tmy v místě)
     const z = cam.zoom, glow = this.shade.glowSprite(), world = this.world;
     const [vx0, vy0, vx1, vy1] = view;

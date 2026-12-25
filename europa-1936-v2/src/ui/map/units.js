@@ -5,7 +5,7 @@ import { geo, deriveStats, atWar, fogOn, visibleLand, sameFaction, getWorld, mar
 import { fmtEta } from '../format.js';
 import { labelPath } from './geometry.js';
 import { worldToScreen } from './camera.js';
-import { drawCounter, counterLook, counterScale, counterSize, arrowHead, etaPill, COUNTER } from './counters.js';
+import { drawCounter, counterLook, counterScale, counterSize, arrowHead, etaPill, COUNTER, CounterSprites } from './counters.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const SUP_WARN_HOURS = 48;       // žeton ukáže varování, když divize bez zásob čerpá batoh a zbývá méně hodin
@@ -275,6 +275,7 @@ export class UnitLayer {
     this.fleetSrc = null; this.fleetTokens = []; this.fleetRoutes = []; this.fleetSel = 0; this.fleetHits = [];   // M27: flotily
     this.airSrc = null; this.airPlayer = null; this.air = { lines: [], bases: [] };   // M30: letectvo
     this.stats = { counters: 0, shown: 0, ms: 0 };
+    this.sprites = new CounterSprites();   // O4: předkreslené žetony
   }
 
   /** Přebere nový stav hry; vrací true, když se vzhled vrstvy změnil. */
@@ -583,12 +584,17 @@ export class UnitLayer {
     // vzadu severní, vpředu jižní žetony; vybrané a pod kurzorem nakonec
     const rank = (c) => (this.isHover(c) ? 2e6 : this.selCount(c) ? 1e6 : 0) + c.y;
     shown.sort((a, b) => rank(a) - rank(b));
+    // O4: běžné žetony z předkreslených obrázků (jen při plné viditelnosti – při prolínání v dálce by obrázek splynul jinak)
+    const sprites = lod.alpha >= 1 && this.sprites.frame(s, ctx.getTransform().a);
     for (const c of shown) {
       const [sx, sy] = worldToScreen(cam, c.x, c.y);
-      const sc = this.selCount(c);
-      drawCounter(ctx, c, sx, sy, this.looks[c.o], { s, rel: this.relation(c.o), sel: sc === 0 ? 0 : sc >= c.n ? 2 : 1, hover: this.isHover(c) });
+      const sc = this.selCount(c), hov = this.isHover(c), rel = this.relation(c.o);
+      if (!(sprites && !sc && !hov && this.sprites.draw(ctx, c, sx, sy, this.looks[c.o], rel))) {
+        drawCounter(ctx, c, sx, sy, this.looks[c.o], { s, rel, sel: sc === 0 ? 0 : sc >= c.n ? 2 : 1, hover: hov });
+      }
       this.hits.push({ x0: sx - w / 2 - 1, y0: sy - COUNTER.H * s / 2 - 1, x1: sx + w / 2 + 1, y1: sy - COUNTER.H * s / 2 + total, c });
     }
+    if (sprites) ctx.lineJoin = 'round';   // jako po přímém kreslení žetonu (další vrstvy na tom stavu plátna stojí)
     this.drawEta(ctx, cam, view, s);   // F3: odhady příjezdu nad žetony
     // flotily: žetony ve středech mořských oblastí
     if (this.fleetTokens.length) {
